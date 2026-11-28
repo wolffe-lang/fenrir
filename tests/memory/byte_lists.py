@@ -107,24 +107,25 @@ def warm_get():
     # Calls have the same base pointer and the two callees place their int
     # result at the same offset. Seed all eight bytes immediately before a
     # one-byte runtime read: an uninitialized high word cannot pass by luck.
-    code = ['list 10 0 0 0', 'const 1 0 1 0 0', 'const 1 0 1 0 0', 'push 0 0 0 2 0 2']
+    code = ['list 10 0 0 0', 'const 1 0 1 0 0', 'const 1 0 1 0 0', 'push 0 0 0 2 0 2',
+            'const 1 0 1 1 0', 'slice 10 0 0 3 0 1 4']
     n = len(code)
-    for value in (0, 127, 128, 255):
-        code += [f'const 1 0 1 {value} 0', f'set 0 0 0 3 0 1 {n}',
-                 'call 1 0 1 1 1 0', 'call 1 0 1 2 1 0', f'print 0 0 0 1 {n + 3}']
+    for value in (0, 127, 128, 255, -1, 256, 511):
+        code += [f'const 1 0 1 {value} 0', f'set 0 0 0 3 5 1 {n}',
+                 'call 1 0 1 1 1 5', 'call 1 0 1 2 1 5', f'print 0 0 0 1 {n + 3}']
         n += 5
     code += ['const 1 0 1 0 0', f'return 0 0 0 1 {n}']
     text = module(8, ['bytes 1 1'], code).replace('functions 1\n', 'functions 3\n')
     seed = helper([10], [([10], ['const 1 0 1 0 0', 'const 1 0 1 -1 0', 'return 0 0 0 1 2'])])
     read = helper([10], [([10], ['const 1 0 1 0 0', 'get 1 0 0 2 0 1', 'return 0 0 0 1 2'])])
-    return text.replace('end\n', seed + read + 'end\n'), '0\n127\n128\n255\n'
+    return text.replace('end\n', seed + read + 'end\n'), '0\n127\n128\n255\n255\n0\n255\n'
 
 
 def warm_options():
     shapes = ['bytes 1 1', 'struct 1 1', 'struct 0', 'enum 2 11 12']
     code = ['list 10 0 0 0']
     n = len(code)
-    for value in (0, 127, 128, 255):
+    for value in (0, 127, 128, 255, -1, 256, 511):
         code += [f'const 1 0 1 {value} 0', f'push 0 0 0 2 0 {n}',
                  'call 1 0 1 1 1 0', 'call 1 0 1 2 1 0', f'print 0 0 0 1 {n + 3}',
                  'call 1 0 1 1 1 0', 'call 1 0 1 3 1 0', f'print 0 0 0 1 {n + 6}']
@@ -139,7 +140,7 @@ def warm_options():
                                       'case 0 0 4 0 1 2 0 1 3']),
                              ([11], ['field 1 0 1 0 1 0', 'return 0 0 0 1 1']),
                              ([], ['const 1 0 1 -2 0', 'return 0 0 0 1 0'])])
-    return text.replace('end\n', seed + reader('read') + reader('pop') + 'end\n'), '0\n0\n127\n127\n128\n128\n255\n255\n'
+    return text.replace('end\n', seed + reader('read') + reader('pop') + 'end\n'), '0\n0\n127\n127\n128\n128\n255\n255\n255\n255\n0\n0\n255\n255\n'
 
 
 def malformed_rows():
