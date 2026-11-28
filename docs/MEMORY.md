@@ -94,10 +94,12 @@ proc (`[mem.region.cap.3]`) need the scheduler and are F7's. The trait and
    rule mirrors the runtime's as observed (element bytes by FIR type, growth
    history kept; docs/FIR.md), so every relational fact the corpus prints
    (grew, stable, reclaimed, at the cap) holds on both engines. Raw ledger
-   numbers are never comparison surface. One relation does not hold yet: a
-   `List[byte]` is stored, and charged, in 8-byte words on both engines, so its
-   ledger cannot show the byte width (`corpus/memory/byte_list_ledger.lu`, a
-   named difference until one width-1 layout lands).
+   numbers are never comparison surface. FIR edition 8 gives `List[byte]` an
+   explicit width-1 container shape on both engines; the interpreter's separate
+   physical resource budget still charges its word-backed buffers. The original
+   `byte_list_ledger` relations now pass on both engines. Aggregate copy-charge
+   ratios are not specified, so copy checks use values, independence and the
+   owned native allocation-width contract instead (docs/FIR.md).
 7. **Memory class is measured, not assumed.** "Identical in RSS class" means:
    the child's peak RSS at N, 10N and 100N, measured by `wait4` from a small
    parent with the floor (an empty program's peak) stated; the class
@@ -132,6 +134,7 @@ re-measured at every re-pin.
 | native "cannot compile this yet" on `memory/region_iso_edge_ok`, `region_value_container`, `region_value_elem` | outside parity |
 | wolf-lang#927: `copy` of a `List[byte]` parameter refused natively when the caller passed `.bytes()` | copy-depth tables |
 | wolf-lang#1092: a first-class region is never freed natively | `rss-region-value-loop`; any `live_region_bytes` read after a value's last use |
+| wolf-interp#392: `byte as Octet` for a nominal byte adapter is unsupported by lupin | byte-list reference row pins its exact answer, with zero interpreter parity credit; candidate execution follows the adapter rule and released wolf |
 | wolf-lang#644: region exit frees to malloc; the reference links glibc, fenrir musl | RSS rows compare class, not bytes |
 
 ## The anchors
@@ -317,13 +320,16 @@ engine, until a named step lands. The census classes a listed row
 `named-difference`, outside the core and outside every corpus run. The census
 gate fails a listed row that stops typing or that the census puts anywhere
 else. The list's count is held, so adding an entry is a visible change. Its
-one entry is `memory/byte_list_ledger`. It needs one width-1 layout for
-`List[byte]` across the list literal, the constructor, `bytes()`, `copy` and
-slicing, with native reads that zero-extend.
+former byte-ledger entry is closed by the separately measured
+[byte-layout delta](../tests/types/byte-layout-language-delta.json): all old 423
+rows and `memory/byte_list_ledger` are `same` on both engines. The original F3c
+46-row delta and every sealed historical input remain unchanged; the current
+F3c membership has 47 rows. This storage prerequisite is not a new syntax or
+milestone-completion claim.
 
 ## F3's membership
 
-`tests/types/f3-membership.json` freezes F3's rows: 204 native-comparable run
+`tests/types/f3-membership.json` freezes F3's rows: 205 native-comparable run
 rows, placed by unit at the last unit among each row's blockers. The census
 (`tools/census`) records every blocker a row meets in the census's scope model
 (`blockers`), and the membership gate checks the frozen lists against it in
