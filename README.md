@@ -40,14 +40,17 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 423 core run rows; all
-423 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 424 core run rows; all
+424 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **51.97% of the released corpus's 814 run rows** (wolf 0.2.40), not whole-corpus parity.
-The [latest delta](tests/types/f3c-language-delta.json) names the 46 rows the
-memory model's region tier added, frozen in advance, and every changed
-typing/classification observation (150); all 377 previously passing rows remain
-passing. The [value-tier delta](tests/types/f3b-language-delta.json) before it
+That is **52.09% of the released corpus's 814 run rows** (wolf 0.2.40), not whole-corpus parity.
+The [latest delta](tests/types/byte-layout-language-delta.json) restores the
+byte-ledger row after width-1 storage on both engines, with no other gain or
+regression. Its sole classification change is `named-difference` to `core`, not
+new typing admission. The original [region-tier delta](tests/types/f3c-language-delta.json)
+names the 46 rows the memory model's region tier added, frozen in advance, and
+every changed typing/classification observation (150); its historical inputs
+remain unchanged. All 377 rows before that tier remain passing. The [value-tier delta](tests/types/f3b-language-delta.json) before it
 names the 87 rows `mut`, `take`, `move` and `copy` added. The [float delta](tests/types/fn09b-language-delta.json) before it names
 the 15 rows the float tranche added, and the
 [delta before that](tests/types/fn09-language-delta.json) names the 33 rows the
@@ -129,21 +132,25 @@ and lupin's answer without earning native parity credit.
 The bounded interpreter traps `region-fault` on a read of a
 freed region's storage, a check of fenrir's own.
 
-The two tiers' 87 and 46 frozen rows are in the core, each `same` on both
-engines. The region tier's 47th row, `memory/byte_list_ledger`, is a
-[named difference](tests/types/core-differences.json): fenrir stores a
-`List[byte]` in 8-byte words on both engines, so its ledger cannot show the byte
-width yet. [MEMORY](docs/MEMORY.md) gives each of the memory chapter's 145
-clauses its run-time meaning on both engines and the piece of F3 that lowers it.
-F3's [frozen membership](tests/types/f3-membership.json) places 204
-native-comparable run rows by piece (87, 46, 16, 50 and 5), checked against
+The two tiers' 87 and 47 current members are in the core, each `same` on both
+engines. The region tier's `memory/byte_list_ledger` now passes with packed
+`List[byte]` storage. FIR edition 8 keeps byte-container identity distinct from
+legacy word lists, including adapter elements, copies, slices and materialized
+byte windows; reads zero-extend. The reference interpreter's byte-adapter cast
+[capability gap](https://github.com/wolffe-lang/wolf-interp/issues/392) is pinned
+separately with no interpreter parity credit. This storage prerequisite adds no
+source syntax or milestone completion. [MEMORY](docs/MEMORY.md) gives each of
+the memory chapter's 145 clauses its run-time meaning on both engines and the
+piece of F3 that lowers it.
+F3's [frozen membership](tests/types/f3-membership.json) places 205
+native-comparable run rows by piece (87, 47, 16, 50 and 5), checked against
 every blocker the census records for each row; 14 of them expect undefined
-behavior and earn no parity credit, so F3 would end at 480 of 814.
+behavior and earn no parity credit, so F3 would end at 481 of 814.
 The typed coverage holds every memory clause: the 75 the core now runs have
 positive and negative rows, and each negative the reference refuses with a
 memory-tier code fenrir does not check yet is a
 [named difference](tests/types/memory-differences.json), counted and closed at F6.
-The 423 do not mean fenrir refuses what the reference refuses: fenrir accepts 127
+The 424 do not mean fenrir refuses what the reference refuses: fenrir accepts 127
 corpus programs the reference refuses.
 - 43 of them came with the region tier. 41 break a region rule that fenrir
   does not check until F6 (E1010 36, E1004 3, E1011 1, E1005 1). Two are rows
