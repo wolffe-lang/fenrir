@@ -50,6 +50,13 @@ fn allocate(m: fir.Module, f: fir.Function) -> Frame ! {Bad(str)} {
     Frame { blocks: move blocks, slots: move slots, slot_types: copy f.slots, size: size, scratch: scratch }
 }
 
+// A packed byte list is distinct from the legacy int-word list. This query
+// controls every FIR list allocation, including text window materialization.
+fn list_storage_bytes(m: fir.Module, ty: int) -> int {
+    if fir.is_bytes(m, ty) { return 1 }
+    fir.words(m, fir.list_element(m, ty)) * 8
+}
+
 /// The widest copy written as straight-line moves: two instructions a word, so at most 32 for
 /// one copy. A wider copy is one counted loop of five instructions whatever its width, so the
 /// text of a copy never grows with the value: the assembler's memory follows the text, and one
