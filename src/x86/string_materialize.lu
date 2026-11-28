@@ -11,13 +11,14 @@ fn text_materialize_emit(mut out: List[byte], m: fir.Module, frame: Frame, slots
     let third = scratch + 16
     let fourth = scratch + 24
     let fifth = scratch + 32
+    let size = list_storage_bytes(m, ins.ty)
     let length = slots.offsets[ins.uses[0]] + 8
     load(mut out, slots, ins.uses[1], "rax")
     load(mut out, slots, ins.uses[2], "rcx")
     fir.text(mut out, "cmpq %rcx, %rax\nja {label}_material_bad\ncmpq {length}(%rbp), %rcx\nja {label}_material_bad\n")
     if ins.data[1] == 0 {
         save(mut out, second, "rax"); save(mut out, third, "rcx")
-        fir.text(mut out, "movq $8, %rdi\ncall __wolf_rt_list_new\n")
+        fir.text(mut out, "movq ${size}, %rdi\ncall __wolf_rt_list_new\n")
         save(mut out, scratch, "rax")
         fir.text(mut out, "{label}_octets:\nmovq {second}(%rbp), %rcx\ncmpq {third}(%rbp), %rcx\njae {label}_octets_done\n")
         load(mut out, slots, ins.uses[0], "rax")
@@ -30,7 +31,7 @@ fn text_materialize_emit(mut out: List[byte], m: fir.Module, frame: Frame, slots
         load(mut out, slots, ins.uses[2], "rcx")
         fir.text(mut out, "leaq {scratch}(%rbp), %r8\ncall __wolf_rt_str_get\ncmpq $0, %rax\nje {label}_material_bad\nmovq {scratch}(%rbp), %rdi\nmovq {second}(%rbp), %rsi\ncall __wolf_rt_str_chars\n")
         save(mut out, scratch, "rax")
-        fir.text(mut out, "movq $8, %rdi\ncall __wolf_rt_list_new\n")
+        fir.text(mut out, "movq ${size}, %rdi\ncall __wolf_rt_list_new\n")
         save(mut out, second, "rax")
         fir.text(mut out, "movq {scratch}(%rbp), %rdi\ncall __wolf_rt_list_len\n")
         save(mut out, third, "rax")
@@ -46,27 +47,31 @@ fn text_materialize_emit(mut out: List[byte], m: fir.Module, frame: Frame, slots
     fir.text(mut out, "{label}_material_end:\n")
 }
 
-// Operation 16 adapts the FIR word list to the runtime's one-byte list through
-// the public list entries: each word is read into scratch and pushed, which
-// copies its low byte. The entry returns 0 for valid UTF-8, having written the
-// fresh str pair as the option's payload; anything else is the empty option.
+// Operation 16 accepts a packed byte handle directly, or preserves the legacy
+// word-list adapter. The runtime returns 0 after writing a fresh str pair;
+// anything else becomes the existing canonical empty option.
 fn text_construct_emit(mut out: List[byte], m: fir.Module, frame: Frame, slots: Slots, ins: fir.Inst, dest: int, label: str) {
     let bytes = frame.scratch
     let index = bytes + 8
     let count = bytes + 16
     let word = bytes + 24
     let payload = dest + 8
-    fir.text(mut out, "movq $1, %rdi\ncall __wolf_rt_list_new\n")
-    save(mut out, bytes, "rax")
-    load(mut out, slots, ins.uses[0], "rdi")
-    fir.text(mut out, "call __wolf_rt_list_len\n")
-    save(mut out, count, "rax")
-    fir.text(mut out, "movq $0, %rax\n")
-    save(mut out, index, "rax")
-    fir.text(mut out, "{label}_words:\nmovq {index}(%rbp), %rsi\ncmpq {count}(%rbp), %rsi\njae {label}_words_done\n")
-    load(mut out, slots, ins.uses[0], "rdi")
-    fir.text(mut out, "leaq {word}(%rbp), %rdx\ncall __wolf_rt_list_read\nmovq {bytes}(%rbp), %rdi\nleaq {word}(%rbp), %rsi\ncall __wolf_rt_list_push\naddq $1, {index}(%rbp)\njmp {label}_words\n")
-    fir.text(mut out, "{label}_words_done:\nmovq {bytes}(%rbp), %rdi\nleaq {payload}(%rbp), %rsi\ncall __wolf_rt_str_from_utf8\n")
+    if fir.is_bytes(m, slots.types[ins.uses[0]]) {
+        load(mut out, slots, ins.uses[0], "rdi")
+        fir.text(mut out, "leaq {payload}(%rbp), %rsi\ncall __wolf_rt_str_from_utf8\n")
+    } else {
+        fir.text(mut out, "movq $1, %rdi\ncall __wolf_rt_list_new\n")
+        save(mut out, bytes, "rax")
+        load(mut out, slots, ins.uses[0], "rdi")
+        fir.text(mut out, "call __wolf_rt_list_len\n")
+        save(mut out, count, "rax")
+        fir.text(mut out, "movq $0, %rax\n")
+        save(mut out, index, "rax")
+        fir.text(mut out, "{label}_words:\nmovq {index}(%rbp), %rsi\ncmpq {count}(%rbp), %rsi\njae {label}_words_done\n")
+        load(mut out, slots, ins.uses[0], "rdi")
+        fir.text(mut out, "leaq {word}(%rbp), %rdx\ncall __wolf_rt_list_read\nmovq {bytes}(%rbp), %rdi\nleaq {word}(%rbp), %rsi\ncall __wolf_rt_list_push\naddq $1, {index}(%rbp)\njmp {label}_words\n")
+        fir.text(mut out, "{label}_words_done:\nmovq {bytes}(%rbp), %rdi\nleaq {payload}(%rbp), %rsi\ncall __wolf_rt_str_from_utf8\n")
+    }
     fir.text(mut out, "cmpq $0, %rax\nsetne %al\nmovzbq %al, %rax\nxorq $1, %rax\n")
     option(mut out, m, ins, dest, label)
 }
@@ -85,9 +90,9 @@ fn text_write_emit(mut out: List[byte], slots: Slots, ins: fir.Inst) {
     if mode == 1 { fir.text(mut out, "leaq .Lnewline(%rip), %rsi\nmovq $1, %rdx\nmovq $2, %rdi\nmovq $0, %rcx\ncall __wolf_rt_write_str\n") }
 }
 
-// Operations 18 and 19 walk the word list through `list_read` into scratch and
-// compare each word with the byte. A find whose start lies outside `0..len`
-// (one unsigned compare) is the empty option without reading anything.
+// Operations 18 and 19 walk canonical words or packed bytes through list_read.
+// A packed read clears its word before the one-byte write. A find whose start
+// lies outside `0..len` is the empty option without reading anything.
 fn text_scan_emit(mut out: List[byte], m: fir.Module, frame: Frame, slots: Slots, ins: fir.Inst, dest: int, label: str) {
     let index = frame.scratch
     let count = index + 8
@@ -106,6 +111,7 @@ fn text_scan_emit(mut out: List[byte], m: fir.Module, frame: Frame, slots: Slots
     } else { save(mut out, index, "rax") }
     fir.text(mut out, "{label}_scan:\nmovq {index}(%rbp), %rsi\ncmpq {length}(%rbp), %rsi\njae {label}_scan_done\n")
     load(mut out, slots, ins.uses[0], "rdi")
+    if fir.is_bytes(m, slots.types[ins.uses[0]]) { fir.text(mut out, "movq $0, {word}(%rbp)\n") }
     fir.text(mut out, "leaq {word}(%rbp), %rdx\ncall __wolf_rt_list_read\nmovq {word}(%rbp), %rax\n")
     load(mut out, slots, ins.uses[1], "rcx")
     if find {
