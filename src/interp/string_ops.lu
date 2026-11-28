@@ -74,7 +74,7 @@ fn text_operation(m: fir.Module, mut s: State, mut cursor: Cursor, ins: fir.Inst
     }
     if op == 10 {
         let separator = string_value(m, s, right)
-        let id = list_new(mut s, 2, 16)
+        let id = list_new(mut s, 2, 16, false)
         if id < 0 { return false }
         var from: int = 0
         while true {

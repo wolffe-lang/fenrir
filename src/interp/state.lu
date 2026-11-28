@@ -20,7 +20,8 @@ struct BlockPlan { offsets: List[int], types: List[int] }
 struct Plan { blocks: List[BlockPlan], slots: List[int], scratch: int, words: int }
 // A list's elements, `width` words each, flat; `capacity` counts elements. `home` is the region ambient where
 // it was made (0 the root) and `elem` its element's bytes in the region ledger.
-struct ListState { values: List[int], width: int, length: int, capacity: int, home: int, elem: int }
+// `packed` marks FIR8 byte writes; backing values and resource charges remain words.
+struct ListState { values: List[int], width: int, length: int, capacity: int, home: int, elem: int, packed: bool }
 // A map's entries in insertion order, each its key's words then its value's,
 // flat; `index` is an open-addressed table of entry number + 1 (0 is empty),
 // rebuilt when it fills past half or an entry is removed.

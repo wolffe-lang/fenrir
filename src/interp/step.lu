@@ -131,7 +131,9 @@ fn step(m: fir.Module, mut s: State, mut cursor: Cursor, ins: fir.Inst) -> bool 
         if !render(m, mut s, function, block, base, ins, dest)? { return false }
     } else if op == "list" {
         let element = fir.list_element(m, ins.ty)
-        let id = list_new(mut s, fir.words(m, element), element_bytes(m, element))
+        let packed = fir.is_bytes(m, ins.ty)
+        let elem = if packed then 1 else element_bytes(m, element)
+        let id = list_new(mut s, fir.words(m, element), elem, packed)
         if id < 0 { return false }
         s.stack[dest] = id
     } else if op == "push" {
