@@ -73,7 +73,7 @@ there, and no block follows it either ([type.fn.never]).
 `b` against `a` and one branch to a join that receives `b` when it is smaller
 and `a` otherwise, so equal operands answer `a`. `print_raw`, `eprint` and
 `eprint_raw` are text operation 17; `bytes_find` and `bytes_count` are text
-operations 18 and 19 over the byte list's words (docs/FIR.md).
+operations 18 and 19 over the byte list's elements (docs/FIR.md).
 
 **Deferred statements.** `defer e` and `errdefer e` emit nothing where they
 stand: the block records them in order ([mem.model.order]). When a block that
@@ -128,9 +128,14 @@ so earlier operands around it are held in slots as for `if`.
 
 ## Lists, maps, tuples and error rows
 
-**Shapes.** A list or map is one FIR handle: `List[int]` is FIR type 4 and
-every other list or map gets an edition-3 `list` or `map` shape after the
-types it holds. A tuple is a FIR struct of its items. A result `T ! R` is a
+**Shapes.** A list or map is one FIR handle: `List[int]` is FIR type 4.
+A list of `byte`, including a nominal adapter whose scalar base is `byte`,
+uses one shared edition-8 `bytes` shape. Its storage identity is chosen before
+scalar erasure: byte values still use FIR's int carrier, but byte containers
+must not become legacy type 4. The shape is cached once per lowering, and
+materialized byte windows and byte-view slices retain it. `chars()` retains
+legacy type 4. Other lists and maps keep their existing placement after the
+types they hold. A tuple is a FIR struct of its items. A result `T ! R` is a
 FIR enum whose variant 0 carries the ok record and whose next variants carry
 the payload records of `R`'s tags, in the row's order; a caught row is the
 enum of its tags' records alone. Records are shared: one ok record per FIR ok
