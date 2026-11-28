@@ -1,13 +1,13 @@
 {
  "counts": {
   "F3b": 87,
-  "F3c": 46,
+  "F3c": 47,
   "F3d": 16,
   "F3e-1": 50,
   "F3e-2": 5,
-  "members": 204,
+  "members": 205,
   "owed": 9,
-  "parity": 190,
+  "parity": 191,
   "ub": 14
  },
  "cumulative": {
@@ -119,6 +119,7 @@
    "corpus/kernels/hot_header.lu",
    "corpus/lints/region_call_allocates.lu",
    "corpus/lints/region_never_allocates.lu",
+   "corpus/memory/byte_list_ledger.lu",
    "corpus/memory/consumed_walk_charges_nothing.lu",
    "corpus/memory/list_reserve.lu",
    "corpus/memory/list_reset.lu",
@@ -241,9 +242,6 @@
  },
  "met_through": "F3c",
  "outside": {
-  "F3c, a named difference (tests/types/core-differences.json): a List[byte] is stored in 8-byte words on both engines, so its ledger cannot show the byte width; it joins when one width-1 layout lands": [
-   "corpus/memory/byte_list_ledger.lu"
-  ],
   "F7: compile-time evaluation of module constants, by the earlier membership rule compile-time-evaluation (tests/types/fn08-membership.json)": [
    "corpus/memory/static_const_let.lu",
    "corpus/memory/static_str_literals.lu",
