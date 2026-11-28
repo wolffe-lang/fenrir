@@ -328,7 +328,7 @@ def source_cases():
     return SOURCES + [('ledger', (ROOT / '.wolf-bin/reference/corpus/memory/byte_list_ledger.lu').read_text(), LEDGER)]
 
 
-def check(compiler, engine, out, smoke=False):
+def check(compiler, engine, out, smoke=False, fir_only=False):
     failures = format_rows(compiler, out)
     fixtures = [('zero-extension', *packed_values())]
     if not smoke:
@@ -344,6 +344,9 @@ def check(compiler, engine, out, smoke=False):
         failures += fact(ok, 'byte-fir-' + name + '-' + engine,
                          'exit=' + str(p.returncode) + ' outcome=' + repr(outcome)
                          + ('' if ok else ' stdout=' + repr(p.stdout[:240]) + ' stderr=' + repr(p.stderr[:180])))
+    if fir_only:
+        print('INFO byte-list-scope FIR fixtures only', flush=True)
+        return failures
     for name, text, expected in source_cases():
         if smoke and name not in ('values', 'outer-copy-width'):
             continue
@@ -431,6 +434,7 @@ def main():
     parser.add_argument('--engine', choices=['interpreter', 'native'])
     parser.add_argument('--out', type=Path)
     parser.add_argument('--smoke', action='store_true')
+    parser.add_argument('--fir-only', action='store_true')
     a = parser.parse_args()
     if a.mode == 'selftest':
         return selftest()
@@ -451,7 +455,7 @@ def main():
             parser.error('check requires --compiler and --engine')
         if a.engine == 'native' and sys.platform != 'linux':
             parser.error('native execution requires Linux; not a skip')
-        failed = check(a.compiler.resolve(), a.engine, out, a.smoke)
+        failed = check(a.compiler.resolve(), a.engine, out, a.smoke, a.fir_only)
     return int(bool(failed))
 
 
