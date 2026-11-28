@@ -194,14 +194,15 @@ fn emit_instruction(mut out: List[byte], m: fir.Module, frame: Frame, function: 
     } else if op == "format" {
         render(mut out, slots, ins, dest)
     } else if op == "list" {
-        // Elements are their words, flat: a str is its {pointer, length} pair.
-        let size = fir.words(m, fir.list_element(m, ins.ty)) * 8
+        // Packed bytes have a distinct stride; every other element keeps its words.
+        let size = list_storage_bytes(m, ins.ty)
         fir.text(mut out, "movq ${size}, %rdi\ncall __wolf_rt_list_new\n"); save(mut out, dest, "rax")
     } else if op == "push" {
         load(mut out, slots, ins.uses[0], "rdi"); address(mut out, slots, ins.uses[1], "rsi")
         fir.text(mut out, "call __wolf_rt_list_push\n")
     } else if op == "get" {
         load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi")
+        if fir.is_bytes(m, slots.types[ins.uses[0]]) { fir.text(mut out, "movq $0, {dest}(%rbp)\n") }
         fir.text(mut out, "leaq {dest}(%rbp), %rdx\ncall __wolf_rt_list_read\ncmpq $0, %rax\njne {label}_ok\n")
         trap(mut out, m, ins.site, 3)
         fir.text(mut out, "{label}_ok:\n")
@@ -214,6 +215,7 @@ fn emit_instruction(mut out: List[byte], m: fir.Module, frame: Frame, function: 
         // The runtime writes the element after the option's tag word on a hit.
         let payload = dest + 8
         load(mut out, slots, ins.uses[0], "rdi")
+        if fir.is_bytes(m, slots.types[ins.uses[0]]) { fir.text(mut out, "movq $0, {payload}(%rbp)\n") }
         if op == "read" {
             load(mut out, slots, ins.uses[1], "rsi")
             fir.text(mut out, "leaq {payload}(%rbp), %rdx\ncall __wolf_rt_list_read\n")
