@@ -2,7 +2,9 @@
 """Frozen packed-byte list rows. Run both engines; refusals are failures, never skips.
 
 The edition-7 rejection must name edition 8, and an edition-8 old-only
-module must print its minimal edition. Source value rows can already pass
+module must print its minimal edition. A named released-interpreter capability
+gap is pinned without parity credit; the candidate still executes that row on
+both engines. Source value rows can already pass
 before storage is repaired; their separate shape checks and ledger rows
 expose the missing packed representation without inventing a wrong value.
 """
@@ -329,7 +331,13 @@ def format_rows(compiler, out):
     return failed
 
 
+def capability_matches(record, gap):
+    return gap['parity_credit'] == 0 and record.get('impl_version') == gap['pinned_version'] \
+        and all(key in record and record[key] == value for key, value in gap['answer'].items())
+
+
 def reference_cases(out):
+    gaps = json.loads((ROOT / 'tests/memory/byte-reference-gaps.json').read_text())['gaps']
     failures = 0
     for name, text, expected in source_cases():
         work = out / 'reference' / name
@@ -342,11 +350,16 @@ def reference_cases(out):
             record = json.loads(lupin.stdout)
         except ValueError:
             record = {}
-        ok = native.returncode == 0 and native.stdout.decode(errors='replace') == expected \
-            and lupin.returncode == 0 and record.get('verdict') == 'exit(0)' \
-            and record.get('stdout_inline') == expected
+        native_ok = native.returncode == 0 and native.stdout.decode(errors='replace') == expected
+        if name in gaps:
+            lupin_ok = lupin.returncode == 0 and capability_matches(record, gaps[name])
+            detail = 'native execution; interpreter capability ' + gaps[name]['issue'] + '; no interpreter parity credit'
+        else:
+            lupin_ok = lupin.returncode == 0 and record.get('verdict') == 'exit(0)' and record.get('stdout_inline') == expected
+            detail = 'both oracles execute'
+        ok = native_ok and lupin_ok
         failures += fact(ok, 'byte-reference-' + name,
-                         'both oracles execute' if ok else 'native=' + str(native.returncode)
+                         detail if ok else 'native=' + str(native.returncode)
                          + ' lupin=' + str(lupin.returncode) + ' stderr=' + repr(native.stderr[:240])
                          + ' record=' + repr(record))
     return failures
@@ -451,6 +464,19 @@ def selftest():
             print('PASS byte-schema-detector-rejects-' + name, flush=True)
         else:
             raise AssertionError('schema detector accepted ' + name)
+    gaps = json.loads((ROOT / 'tests/memory/byte-reference-gaps.json').read_text())['gaps']
+    assert set(gaps) == {'byte-adapter'} and gaps['byte-adapter']['issue'] == 'wolf-interp#392'
+    gap = gaps['byte-adapter']
+    observed = dict(gap['answer'], impl_version=gap['pinned_version'])
+    assert capability_matches(observed, gap)
+    fixed = dict(observed, verdict='exit(0)', stdout_inline='128\n')
+    assert not capability_matches(fixed, gap), 'closed capability gap must turn red'
+    altered = dict(observed, **{'x-unsupported': 'different unsupported reason'})
+    assert not capability_matches(altered, gap)
+    missing = dict(observed)
+    del missing['stdout_sha256']
+    assert not capability_matches(missing, gap)
+    print('PASS byte-capability-gap-detector-controls', flush=True)
     print('PASS byte-list-fixture-selftest', flush=True)
     return 0
 

@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "gaps": {
+    "byte-adapter": {
+      "issue": "wolf-interp#392",
+      "parity_credit": 0,
+      "pinned_version": "0.1.62",
+      "also_observed_version": "0.1.63",
+      "answer": {
+        "impl": "lupin",
+        "verdict": "unsupported",
+        "phase_reached": "resolve",
+        "diagnostics": [],
+        "warnings": [],
+        "stdout_inline": null,
+        "stdout_sha256": null,
+        "x-unsupported": "`byte as Octet` is outside the cast set — `byte as int` is the total direction ([type.byte.cast], a zero-extension); other widths cast through `int`, and there is no `byte as f64`",
+        "x-unsupported-at": "run"
+      },
+      "expected_execution": "specification and released wolf: exit 0, stdout 128 followed by newline; unsupported is not interpreter parity"
+    }
+  }
+}
