@@ -136,7 +136,7 @@ fn string_method(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> in
     if code == 118 || code == 119 {
         let zero = constant(mut l, 1, 0, at)
         let length = put(mut l, "text", 1, at, [0, 0], uses)
-        return put(mut l, "text", 4, at, [13, code - 118], [uses[0], zero, length])
+        return put(mut l, "text", result, at, [13, code - 118], [uses[0], zero, length])
     }
     if code == 117 {
         let length = put(mut l, "text", 1, at, [0, 0], uses)
