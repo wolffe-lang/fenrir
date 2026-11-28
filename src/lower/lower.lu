@@ -46,6 +46,7 @@ struct Lowering {
     shapes: List[fir.Shape]
     functions: List[fir.Function]
     type_map: List[int]
+    bytes_fir: int // one lazily placed packed shape, shared after scalar-adapter erasure
     struct_fir: List[int]
     field_map: List[int]
     payload_fir: List[int]
@@ -1544,7 +1545,7 @@ fn main_error(t: types.Typed, mut l: Lowering, r: int, full: int) {
 pub fn lower(s: front.Syntax, t: types.Typed) -> fir.Module ! {Bad(str)} {
     if t.main < 0 { return Bad("lowering needs a main function") }
     var l = Lowering { failure: "", blobs: [s.file], sites: List[fir.Site](), shapes: List[fir.Shape](),
-        functions: List[fir.Function](), type_map: List[int](), struct_fir: filled(t.decls.len, -1),
+        functions: List[fir.Function](), type_map: List[int](), bytes_fir: -1, struct_fir: filled(t.decls.len, -1),
         field_map: filled(t.decls.len, -1), payload_fir: filled(t.decls.len, -1), payload_first: filled(t.decls.len, -1),
         payload_map: List[int](), fn_map: filled(t.decls.len, -1), slot_of: filled(t.decls.len, -1),
         site_of: filled(s.nodes.len, -1), splits: filled(s.nodes.len, -1), blocks: List[fir.Block](),

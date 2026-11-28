@@ -65,7 +65,9 @@ fn place(t: types.Typed, mut l: Lowering, ty: int) -> int {
     } else if k == "list" {
         if open_type(t, ty) { return -1 }
         let inner = t.types[ty].inner
-        if waits(t, l, inner) {
+        if scalar_kind(t, inner) == "byte" {
+            out = byte_list_type(mut l)
+        } else if waits(t, l, inner) {
             out = add_shape(mut l, "list", [0], [0], 1)
             wait(mut l, out, 0, inner)
         } else {
@@ -142,6 +144,16 @@ fn open_type(t: types.Typed, ty: int) -> bool {
 }
 
 fn item(t: types.Typed, ty: int, i: int) -> int { t.type_params[t.types[ty].first + i] }
+
+// Byte and byte-adapter lists share their erased packed representation, but
+// never the fixed legacy int/char word-list type. No type-table scan per use.
+fn byte_list_type(mut l: Lowering) -> int {
+    if l.bytes_fir < 0 {
+        let shape = add_shape(mut l, "bytes", [1], [0], 1)
+        l.bytes_fir = shape
+    }
+    l.bytes_fir
+}
 
 fn add_shape(mut l: Lowering, kind: str, fields: List[int], offsets: List[int], words: int) -> int {
     (mut l.shapes).push(fir.Shape { kind: kind, fields: copy fields, offsets: copy offsets, words: words })
@@ -375,7 +387,10 @@ fn list_slice_value(s: front.Syntax, t: types.Typed, mut l: Lowering, xs: int, r
         let step = constant(mut l, 1, 1, at)
         b = numeric_put(mut l, 1, "wrapping[int]", "wrapping[int]", at, [b, step])
     }
-    if text { return put(mut l, "text", 4, at, [13, 0], [list, start_at, b]) }
+    if text {
+        let result = byte_list_type(mut l)
+        return put(mut l, "text", result, at, [13, 0], [list, start_at, b])
+    }
     put(mut l, "slice", rf, at, List[int](), [list, start_at, b])
 }
 
