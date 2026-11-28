@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Store byte lists at width 1 through the explicit FIR edition-8 `bytes` shape;
+  preserve legacy word lists, zero-extend reads and retain canonical-word
+  interpreter resource charges. Restore the byte-ledger row after fresh
+  matching 424-row native/interpreter measurements, with separate closure
+  accounting that preserves the original F3c record.
+
 - Copy active enum, result and row payloads deeply, including outward string
   materialization, without reading inactive payload storage.
 
