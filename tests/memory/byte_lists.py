@@ -172,6 +172,30 @@ def warm_options():
     return text.replace('end\n', seed + reader('read') + reader('pop') + 'end\n'), '0\n0\n127\n127\n128\n128\n255\n255\n255\n255\n0\n0\n255\n255\n'
 
 
+def packed_scans():
+    shapes = ['bytes 1 1', 'struct 1 1', 'struct 0', 'enum 2 11 12']
+    code = ['list 10 0 0 0']
+    for value in (0, 128, 255):
+        n = len(code)
+        code += [f'const 1 0 1 {value} 0', f'push 0 0 0 2 0 {n}']
+    for needle in (0, 128, 255, -1, 256, 511):
+        n = len(code)
+        code += [f'const 1 0 1 {needle} 0', f'text 1 0 2 19 0 2 0 {n}',
+                 f'print 0 0 0 1 {n + 1}', f'call 1 0 1 1 2 0 {n}',
+                 f'print 0 0 0 1 {n + 3}']
+    n = len(code)
+    code += ['clear 0 0 0 1 0', 'const 1 0 1 255 0',
+             f'text 1 0 2 19 0 2 0 {n + 1}', f'print 0 0 0 1 {n + 2}',
+             f'call 1 0 1 1 2 0 {n + 1}', f'print 0 0 0 1 {n + 4}',
+             'const 1 0 1 0 0', f'return 0 0 0 1 {n + 6}']
+    text = module(8, shapes, code).replace('functions 1\n', 'functions 2\n')
+    find = helper([10, 1], [([10, 1], ['const 1 0 1 0 0', 'text 13 0 2 18 0 3 0 1 2',
+                                      'case 0 0 4 0 1 2 0 1 3']),
+                            ([11], ['field 1 0 1 0 1 0', 'return 0 0 0 1 1']),
+                            ([], ['const 1 0 1 -1 0', 'return 0 0 0 1 0'])])
+    return text.replace('end\n', find + 'end\n'), '1\n0\n1\n1\n1\n2\n0\n-1\n0\n-1\n0\n-1\n0\n-1\n'
+
+
 def malformed_rows():
     zero = 'const 1 0 1 0 0'
 
@@ -373,7 +397,8 @@ def check(compiler, engine, out, smoke=False, fir_only=False):
     failures = format_rows(compiler, out)
     fixtures = [('zero-extension', *packed_values())]
     if not smoke:
-        fixtures += [('warm-get', *warm_get()), ('warm-options', *warm_options())]
+        fixtures += [('warm-get', *warm_get()), ('warm-options', *warm_options()),
+                     ('full-needle-scans', *packed_scans())]
     for name, text, expected in fixtures:
         validate_record_counts(text)
         work = out / ('fir-' + name)
@@ -452,7 +477,7 @@ def selftest():
     validate_rejections(cases)
     for _, fixture, _ in cases:
         validate_record_counts(fixture)
-    for fixture, _ in (packed_values(), warm_get(), warm_options()):
+    for fixture, _ in (packed_values(), warm_get(), warm_options(), packed_scans()):
         validate_record_counts(fixture)
     wrong = list(cases)
     name, text, _ = wrong[0]
