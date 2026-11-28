@@ -53,7 +53,7 @@ fn allocate(m: fir.Module, f: fir.Function) -> Frame ! {Bad(str)} {
 // A packed byte list is distinct from the legacy int-word list. This query
 // controls every FIR list allocation, including text window materialization.
 fn list_storage_bytes(m: fir.Module, ty: int) -> int {
-    if fir.is_bytes(m, ty) { return 1 }
+    if fir.is_bytes(m, ty) { return 8 }
     fir.words(m, fir.list_element(m, ty)) * 8
 }
 
