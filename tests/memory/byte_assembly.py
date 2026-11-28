@@ -88,12 +88,16 @@ def capture(compiler, out):
         asm = invoke(compiler, 'asm', source, home)
         repeated = invoke(compiler, 'asm', source, home)
         assert asm == repeated, 'nondeterministic baseline assembly: ' + name
+        for folder, suffix, content in (('assembly', '.s', asm), ('typed', '.typed', typed.encode())):
+            saved = out / folder / Path(name).with_suffix(suffix)
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            saved.write_bytes(content)
         reasons = byte_reasons(typed, data.decode())
         rows.append(dict(file=name, source_sha256=digest(data), asm_sha256=digest(asm), asm_bytes=len(asm),
                          allowed_change=bool(reasons), reasons=reasons))
         print('PASS byte-assembly-baseline ' + name + ' allowed=' + str(bool(reasons)).lower(), flush=True)
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    result = dict(format=1, baseline_head=head, selection_count=423,
+    result = dict(format=1, baseline_head=head, baseline_compiler_sha256=digest(compiler.read_bytes()), selection_count=423,
                   scope='old core; byte-list representation changes only; no observed post-change result',
                   source_argument_prefix='.wolf-bin/reference/',
                   toolchain_sha256=digest((ROOT / 'wolf-toolchain.toml').read_bytes()), rows=rows)
