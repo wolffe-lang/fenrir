@@ -270,6 +270,13 @@ pub fn verify(m: Module) -> () ! {Bad(str)} {
             t += 1
             continue
         }
+        if shape.kind == "bytes" {
+            if shape.fields.len != 1 || shape.fields[0] != 1 || shape.words != 1 || shape.offsets[0] != 0 {
+                return Bad("FIR_TYPE inconsistent bytes shape")
+            }
+            t += 1
+            continue
+        }
         if shape.kind == "list" || shape.kind == "map" {
             // One opaque runtime handle; its element, key and value types are
             // non-unit types, and a list of `int` is the fixed type 4. From edition 6 a
