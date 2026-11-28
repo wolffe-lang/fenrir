@@ -68,8 +68,10 @@ integer kind fills a whole word in canonical form: an `i32` sign-extended and a
 is a word containing 0 or 1. A str is `{pointer, byte_length}` (two words)
 naming immutable, valid UTF-8. It is not NUL-terminated. A list or map is one
 opaque handle; fenrir never inspects its runtime header. A list's elements
-are their FIR words, flat, so a `List[str]` element is the str's two words.
-A map entry is its key's words, then its value's. Structs use
+are their FIR words, flat, so a `List[str]` element is the str's two words,
+except that edition 8's `bytes` shape stores one octet per element. Its reads
+zero-extend into the existing int word; SSA, stack slots, handles and internal
+calls remain word-based. A map entry is its key's words, then its value's. Structs use
 declaration-order whole-word fields, recursively, without inter-field padding;
 a struct with no fields occupies no words. A stack slot holds its type's words
 in the function's frame, after every block's values. This internal layout is
@@ -210,7 +212,9 @@ stride is the same 16-byte pair as FIR str; modes are 0 split, 1 words,
 returns a native char list with four-byte cells. Scalar materialization reads
 each cell through `list_read` into a zeroed eight-byte scratch word, then pushes
 that word into a FIR list. Byte materialization reads the string's bytes directly
-into eight-byte FIR words. Neither adapter inspects a runtime list header.
+into canonical scratch words, then pushes one byte into an edition-8 `bytes`
+list, or a whole word for the legacy type-4 form. Neither adapter inspects a
+runtime list header.
 The case and UTF-8 entries are not from runtime documentation: their meanings
 were established by C probes linked against the pinned release archive and
 observed only through their results. `str_case` writes a fresh str pair
@@ -224,7 +228,9 @@ do not change; for anything else, including any other element size, it
 returns 1 and leaves the output alone. fenrir adapts its word list to it
 through the public list entries only: a fresh one-byte list from `list_new(1)`,
 then `list_read` of each word into scratch and `list_push` of that scratch,
-which copies the word's low byte. The result becomes the option's tag.
+which copies the word's low byte. Edition-8 byte handles are already width 1
+and pass directly to this same entry; its prototype and independent-string
+result do not change. The result becomes the option's tag.
 `write_str` was probed the same way: it writes the bytes to standard error
 when `stream` is 2 and to standard output for every other value, through the
 same flushed streams `print_str` uses, so writes keep program order. `spec` 0
@@ -232,9 +238,13 @@ writes the bytes raw. `print_str` writes the bytes with no newline; `print`
 appends one with a second call, `print_raw` does not, `eprint` is
 `write_str(2, …)` and then a newline, and `eprint_raw` is the write alone.
 The byte scans read each canonical word through `list_read` into scratch and
-compare it with the byte; they call no scan entry of the runtime.
-A list is constructed with its element's size in bytes, eight per FIR word. Push copies
-one element during the call. Read and write copy one element and return 1 on
+compare it with the byte; packed byte reads clear the scratch word before the
+one-byte write. They call no scan entry of the runtime. A list is constructed
+with its element's size in bytes: one for the explicit `bytes` shape, eight per
+FIR word for the unchanged legacy shapes. Push copies
+one element during the call. For packed bytes it copies the scalar word's low
+byte; get/read/pop clear their destination word so the result zero-extends.
+Read and write copy one element and return 1 on
 success, 0 out of bounds; fenrir checks that result and traps `bounds` at the
 FIR `get` or `set` instruction, and turns it into the option's tag for
 `read`. Pop returns 1 with the last element written, or 0 for an empty list.
@@ -337,6 +347,12 @@ is refused.
 `bundle/sysroot`. Arguments are separate argv entries, never shell text.
 
 ## Interface change record
+
+- **For FIR edition 8's `bytes` shape:** width-1 element storage through the
+  existing list entries, zero-extended read words and direct packed UTF-8 input.
+  No runtime entry or C signature is added. Handles, scalar carriers, legacy
+  type 4 and the internal call plan are unchanged. The linked musl boundary
+  witness is `tests/memory/byte_runtime.py`.
 
 - **For FIR edition 7's operations `region` and `reserve`:** the region
   entries and `list_reserve`, with their signatures read from the pinned
