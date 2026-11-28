@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 423
+    "same": 424
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 423,
-    "same": 423
+    "run_rows": 424,
+    "same": 424
   },
   "identity": {
     "oracle_pins_sha256": "82006682d267c5b643c21e9f1b604e21487f400e4cf9e23d43d8b55710ca8590",
@@ -483,6 +483,11 @@
     {
       "expected": "run(exit=0, stdout=\"12\\n\")",
       "file": "corpus/lints/zip_own.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"payload 65536 | holds_payload true | growth_bound true | width_retired true | small true | monotone true\")",
+      "file": "corpus/memory/byte_list_ledger.lu",
       "verdict": "same"
     },
     {
