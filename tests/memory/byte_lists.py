@@ -23,6 +23,33 @@ PUSH = '''    var xs = List[byte]()
     (mut xs).push(255 as byte)
 '''
 SOURCES = [
+    ('byte-adapter', '''type Octet = distinct byte
+fn main() {
+    var xs = List[Octet]()
+    (mut xs).push((128 as byte) as Octet)
+    let value = (xs[0] as byte) as int
+    print("{value}")
+}
+''', '128\n'),
+    ('enum-copy', '''enum E { A(List[byte]), B }
+fn first(e: E) -> int { match e { A(xs) => xs[0] as int, B => -1 } }
+fn change(mut e: E) {
+    match e {
+        A(xs) => {
+            var ys = move xs
+            ys[0] = 255 as byte
+            e = E.A(move ys)
+        },
+        B => { e = E.B }
+    }
+}
+fn main() {
+    let a = E.A([128 as byte])
+    var b = copy a
+    change(mut b)
+    print("{first(a)} {first(b)}")
+}
+''', '128 255\n'),
     ('values', 'fn main() {\n' + PUSH + '''    print("{xs[0] as int} {xs[1] as int} {xs[2] as int} {xs[3] as int}")
 }
 ''', '0 127 128 255\n'),
@@ -407,7 +434,7 @@ def selftest():
     assert expected == '0\n127\n128\n255\n255\n0\n255\n'
     assert minimal(1).startswith('fir 1\n') and 'structs 0\n' in minimal(1)
     assert minimal(8).startswith('fir 8\n') and 'shapes 0\n' in minimal(8)
-    assert {name for name, _, _ in SOURCES} == {'values', 'copy-slice', 'options-reset', 'materialized-text', 'outer-copy-width'}
+    assert {name for name, _, _ in SOURCES} == {'byte-adapter', 'enum-copy', 'values', 'copy-slice', 'options-reset', 'materialized-text', 'outer-copy-width'}
     cases = list(malformed_rows())
     validate_rejections(cases)
     for _, fixture, _ in cases:
