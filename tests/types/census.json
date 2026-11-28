@@ -430,9 +430,9 @@
   ]
  ],
  "counts": {
-  "core": 423,
+  "core": 424,
   "files": 1354,
-  "named-difference": 1,
+  "named-difference": 0,
   "oracle-refused": 239,
   "oracle-refused-fenrir-accepts": 127,
   "oracle-refused-same-code": 112,
@@ -15155,7 +15155,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/byte_list_ledger.lu",
