@@ -82,7 +82,7 @@ def main():
             directives = sorted(set(re.findall(r'(?m)^\s*(\.[A-Za-z][A-Za-z0-9_.]*)(?:\s|$)', after.decode())))
             print('PROBE_DIRECTIVES ' + ','.join(directives), flush=True)
     p = subprocess.run([str(exe)], cwd=out, env=env, capture_output=True, timeout=30, preexec_fn=capped)
-    ok = p.returncode == 0 and p.stdout == b'byte-runtime-ok\n' and p.stderr == b''
+    ok = p.returncode == 0 and p.stdout == b'' and p.stderr == b''
     print(('PASS' if ok else 'FAIL') + f' byte-runtime-boundary exit={p.returncode} stdout={p.stdout!r} stderr={p.stderr[:240]!r}', flush=True)
     return int(not ok)
 

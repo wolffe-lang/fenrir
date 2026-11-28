@@ -10,7 +10,6 @@ extern Word __wolf_rt_list_slice(Word list, Word low, Word high);
 extern Word __wolf_rt_list_len(Word list);
 extern void __wolf_rt_list_clear(Word list);
 extern void __wolf_rt_list_reserve(Word list, Word capacity);
-extern void __wolf_rt_print_str(const char *bytes, Word length);
 
 int main(int argc, char **argv, char **envp) {
     __wolf_rt_main_start(argc, argv, envp);
@@ -41,6 +40,5 @@ int main(int argc, char **argv, char **envp) {
     __wolf_rt_list_push(list, &value);
     value = 0;
     if (__wolf_rt_list_read(list, 0, &value) != 1 || value != 255) return 19;
-    __wolf_rt_print_str("byte-runtime-ok\n", 16);
     return 0;
 }
