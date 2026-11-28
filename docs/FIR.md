@@ -810,6 +810,17 @@ The official `byte_list_ledger` corpus row and its own specified expectations
 remain unchanged. This amendment changes the new copy witness, not the oracle
 answers, pinned versions or existing corpus evidence.
 
+### Reference capability amendment
+
+The byte-adapter row follows the specification's same-layout, free bidirectional
+adapter-cast rule and released wolf's execution answer. The released reference
+interpreter reports `unsupported` for `byte as Octet`; this capability gap is
+[wolf-interp#392](https://github.com/wolffe-lang/wolf-interp/issues/392).
+`tests/memory/byte-reference-gaps.json` pins its exact verdict and reason, with
+zero interpreter parity credit. Fenrir must still execute the row correctly on
+both engines. If the reference interpreter starts executing it, the pinned gap
+row deliberately fails until reviewed; the case is neither dropped nor tuned.
+
 ### Frozen checks and expected delta
 
 Before implementation the rows include:
