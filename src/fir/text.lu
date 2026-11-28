@@ -72,6 +72,10 @@ fn shape_of(m: Module, kind: str, fields: List[int], id: int) -> Shape ! {Bad(st
         if widest > 1048575 { return Bad("FIR_TYPE enum exceeds word limit") }
         return Shape { kind: "enum", fields: copy fields, offsets: move offsets, words: 1 + widest }
     }
+    if kind == "bytes" {
+        if fields.len != 1 || fields[0] != 1 { return Bad("FIR_TYPE bytes needs the int carrier") }
+        return Shape { kind: "bytes", fields: copy fields, offsets: [0], words: 1 }
+    }
     if kind == "list" || kind == "map" {
         // One opaque handle word; the verifier checks the member types.
         for ty in fields { (mut offsets).push(0) }
@@ -89,7 +93,7 @@ fn shape_of(m: Module, kind: str, fields: List[int], id: int) -> Shape ! {Bad(st
     Shape { kind: "struct", fields: copy fields, offsets: move offsets, words: size }
 }
 
-/// Parse FIR 1, 2 or 3 and verify all invariants; Bad names invalid input.
+/// Parse FIR editions 1 through 8 and verify every invariant; Bad names invalid input.
 /// Edition 1's `structs` table cannot carry an enum, and its code cannot
 /// carry `enum` or `case`. Editions 1 and 2 cannot carry a list or map shape,
 /// a struct field of the list handle, or an edition-3 instruction.
@@ -97,10 +101,11 @@ pub fn parse(source: str) -> Module ! {Bad(str)} {
     var r = Reader { tokens: source.words(), pos: 0 }
     expect(mut r, "fir")?
     let edition = token(mut r)?
-    if edition != "1" && edition != "2" && edition != "3" && edition != "4" && edition != "5" && edition != "6" && edition != "7" { return Bad("FIR_SYNTAX unknown edition {edition}") }
-    let third = edition == "3" || edition == "4" || edition == "5" || edition == "6" || edition == "7"
-    // Edition 7 carries every earlier edition's form; the float and later-component gates read it as 6.
-    let sixth = edition == "6" || edition == "7"
+    if edition != "1" && edition != "2" && edition != "3" && edition != "4" && edition != "5" && edition != "6" && edition != "7" && edition != "8" { return Bad("FIR_SYNTAX unknown edition {edition}") }
+    let eighth = edition == "8"
+    let third = edition == "3" || edition == "4" || edition == "5" || edition == "6" || edition == "7" || eighth
+    // Later editions carry the older features without changing their meanings.
+    let sixth = edition == "6" || edition == "7" || eighth
     var m = Module { blobs: List[str](), sites: List[Site](), shapes: List[Shape](), functions: List[Function]() }
     expect(mut r, "blobs")?
     let nb = count(mut r)?
@@ -125,8 +130,9 @@ pub fn parse(source: str) -> Module ! {Bad(str)} {
     let nt = count(mut r)?
     i = 0
     while i < nt {
-        let kind = if edition == "1" then "struct" else token(mut r)?
-        if edition == "1" { expect(mut r, "struct")? }
+        let kind = token(mut r)?
+        if kind == "bytes" && !eighth { return Bad("FIR_SYNTAX a bytes shape needs edition 8") }
+        if edition == "1" && kind != "struct" { return Bad("FIR_SYNTAX expected struct") }
         let fields = numbers(mut r)?
         if !third && (kind == "list" || kind == "map") { return Bad("FIR_SYNTAX a {kind} shape needs edition 3") }
         if !third && kind == "struct" { for ty in fields { if ty == 4 { return Bad("FIR_TYPE invalid struct field") } } }
@@ -161,7 +167,7 @@ pub fn parse(source: str) -> Module ! {Bad(str)} {
                 if !third && third_edition_op(op) { return Bad("FIR_SYNTAX {op} needs edition 3") }
                 if edition != "4" && edition != "5" && !sixth && op == "text" { return Bad("FIR_SYNTAX text needs edition 4") }
                 if edition != "5" && !sixth && op == "numeric" { return Bad("FIR_SYNTAX numeric needs edition 5") }
-                if edition != "7" && seventh_edition_op(op) { return Bad("FIR_OPCODE {op} needs edition 7") }
+                if edition != "7" && !eighth && seventh_edition_op(op) { return Bad("FIR_OPCODE {op} needs edition 7") }
                 let ty = integer(mut r)?
                 let site = integer(mut r)?
                 let data = numbers(mut r)?
