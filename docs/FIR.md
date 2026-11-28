@@ -894,3 +894,8 @@ is not a new syntax or milestone-completion claim.
   handle, and `reserve`. The interpreter keeps a per-region ledger and traps
   `alloc-contract` on a cap breach. Header `fir 7`, printed only for a module
   that needs it.
+- **Edition 8** (packed byte lists): the explicit `bytes 1 1` shape, low-eight-bit
+  writes and zero-extended reads, plus typed byte-container overloads for existing
+  text operations 13/0, 16, 18 and 19. No opcode or fixed type is added; type 4
+  remains word-backed. A byte shape requires `fir 8` even when unused, and mixed
+  features print their maximum required edition. No runtime C signature changes.
