@@ -144,6 +144,7 @@ step fn09-delta python3 -I tests/types/fn09_delta.py --self-test
 step fn09b-delta python3 -I tests/types/fn09b_delta.py --self-test
 step f3b-delta python3 -I tests/types/f3b_delta.py --self-test
 step f3c-delta python3 -I tests/types/f3c_delta.py --self-test
+step byte-layout-delta python3 -I tests/types/byte_layout_delta.py --self-test
 fi
 for ((shard = 1; shard <= shards; shard++)); do
     if want corpus-$shard; then

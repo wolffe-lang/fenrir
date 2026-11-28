@@ -1,0 +1,166 @@
+{
+  "base": "3aa3f0929fc785d3bd36c01f8a8ea3f16bca21a6",
+  "counts": {
+    "baseline_same": 423,
+    "corpus_files": 1354,
+    "current_same": 424,
+    "execution_gains": 1,
+    "gains_by_tranche": {
+      "F3c": 1
+    },
+    "predicted_gains": 1,
+    "predicted_gains_realized": 1,
+    "regressions": 0,
+    "run_rows": 814,
+    "typing_changes": 1,
+    "unselected_run_rows": 390
+  },
+  "execution_changes": [
+    {
+      "after": "same",
+      "before": "unselected",
+      "file": "corpus/memory/byte_list_ledger.lu",
+      "sha256": "fdd688bc9816195c9b73fb62808607115d2bab75402e946f1151f80a7569b363",
+      "tranche": "F3c"
+    }
+  ],
+  "format": 1,
+  "gains_by_tranche": {
+    "F3c": [
+      "corpus/memory/byte_list_ledger.lu"
+    ]
+  },
+  "identity": {
+    "oracle_pins_sha256": "82006682d267c5b643c21e9f1b604e21487f400e4cf9e23d43d8b55710ca8590",
+    "reference_rev": "b333b9da8560e4e1dfd6e30099d14d98e752f9e1"
+  },
+  "inputs_sha256": {
+    "after_census": "161f4a9cb135d6ef312125ad1d079af268e4e3e2807599f731c4a76e90c25358",
+    "before_census": "65e13f9e084081c29161204a88a3d5b57fba7077b59bced9d5ccf66ea37f9779",
+    "before_verdicts": "f15ef38e78054b0139f775d73a8a96632b11ab2ab0b2853242c1dfe0168007a7",
+    "interpreter": "de3c11d116afc2259a4463e296448a1c27644720abbfa6c2b06f541b08f1825c",
+    "measurement": "e1c582a3750c7b5f04661c4cfec976e39ffb2f1a91760e35eb92f8cbc8ce8a3a",
+    "membership": "59d1ac7f26f2c5a0d25cf2d276d98959e52d35c6ef3910b71e2b8ad04451dd1a",
+    "native": "de3c11d116afc2259a4463e296448a1c27644720abbfa6c2b06f541b08f1825c",
+    "oracle": "bac85a9a664c4bef3b1ce233980be24a020159997d5e71d03590c872023951b2"
+  },
+  "measurement_head": "a2b26573cf93c21380b005210b0afd9058c9a6e4",
+  "measurement_record_sha256": "f590038a5c89883680b2b8d4c75411b8ce9dc1749ed9271354d41473411e2c5a",
+  "measurement_records_sha256": {
+    "interpreter": "dbcf51c90b69c382fd3ff9af3fd635838a94004dda1f26ace3cfb5edadd7ba88",
+    "native": "f590038a5c89883680b2b8d4c75411b8ce9dc1749ed9271354d41473411e2c5a"
+  },
+  "percentage": "52.09%",
+  "remaining_F2_by_tranche": {
+    "F3b": [],
+    "F3c": [],
+    "F3d": [
+      "corpus/memory/elem_header_methods_after_move_pool.lu",
+      "corpus/memory/elem_pool_handle_revive.lu",
+      "corpus/memory/handle_stale.lu",
+      "corpus/memory/pool_accessors.lu",
+      "corpus/memory/pool_place_write.lu",
+      "corpus/memory/region_container_freeze_ok.lu",
+      "corpus/memory/region_copyout_exits.lu",
+      "corpus/memory/region_copyout_loop.lu",
+      "corpus/memory/region_copyout_map.lu",
+      "corpus/memory/region_copyout_struct.lu",
+      "corpus/memory/region_freeze_ok.lu",
+      "corpus/memory/region_kept_arg_legal.lu",
+      "corpus/memory/region_multiopen_swap.lu",
+      "corpus/memory/region_scalar_freeze.lu",
+      "corpus/memory/store_rhs_first_pool.lu",
+      "corpus/regions.lu"
+    ],
+    "F3e-1": [
+      "corpus/lints/assume_reassigned.lu",
+      "corpus/lints/safety_comment_missing.lu",
+      "corpus/membrane/export_called.lu",
+      "corpus/membrane/extern_let_image.lu",
+      "corpus/membrane/extern_libc.lu",
+      "corpus/memory/ctl_store_order_raw.lu",
+      "corpus/memory/packed_field_raw_read.lu",
+      "corpus/memory/packed_fields_at_offset_of.lu",
+      "corpus/memory/prov_addr_with_addr.lu",
+      "corpus/memory/prov_cast_round_trip.lu",
+      "corpus/memory/prov_expose_round_trip.lu",
+      "corpus/memory/prov_is_null.lu",
+      "corpus/memory/prov_narrow_cast.lu",
+      "corpus/memory/prov_narrow_cast_trap.lu",
+      "corpus/memory/raw_aligned_control.lu",
+      "corpus/memory/raw_compound_assign.lu",
+      "corpus/memory/raw_deref.lu",
+      "corpus/memory/raw_deref_signed.lu",
+      "corpus/memory/raw_field_store.lu",
+      "corpus/memory/raw_field_store_compound.lu",
+      "corpus/memory/raw_field_store_nested.lu",
+      "corpus/memory/raw_field_store_packed.lu",
+      "corpus/memory/raw_lshr_top_bits.lu",
+      "corpus/memory/raw_ptr_mut_param.lu",
+      "corpus/memory/raw_ptr_private_sig.lu",
+      "corpus/memory/raw_repr_align_layout.lu",
+      "corpus/memory/raw_repr_c_layout.lu",
+      "corpus/memory/raw_repr_packed_layout.lu",
+      "corpus/memory/raw_store_call_writes.lu",
+      "corpus/memory/raw_ub_misaligned_repr_c_field.lu",
+      "corpus/memory/raw_ub_misaligned_repr_c_field_store.lu",
+      "corpus/memory/raw_ub_misaligned_u16_read.lu",
+      "corpus/memory/raw_ub_misaligned_u16_write.lu",
+      "corpus/memory/raw_ub_misaligned_u32_read.lu",
+      "corpus/memory/raw_ub_misaligned_u32_write.lu",
+      "corpus/memory/raw_ub_misaligned_u64_read.lu",
+      "corpus/memory/raw_ub_misaligned_u64_write.lu",
+      "corpus/memory/region_copyout_raw_ub.lu",
+      "corpus/memory/static_var.lu",
+      "corpus/memory/static_var_call_deep.lu",
+      "corpus/memory/static_var_call_writes.lu",
+      "corpus/memory/static_wrapping.lu",
+      "corpus/memory/unsafe_c_alloc_native.lu",
+      "corpus/memory/unsafe_creation_not_use.lu",
+      "corpus/memory/unsafe_noalias.lu",
+      "corpus/memory/unsafe_ub_uaf.lu",
+      "corpus/memory/volatile_ub_misaligned.lu",
+      "corpus/memory/volatile_ub_uaf.lu",
+      "corpus/memory/volatile_widths.lu",
+      "corpus/typecheck/fn_never_extern.lu"
+    ],
+    "F3e-2": [
+      "corpus/conc/atomic_fence.lu",
+      "corpus/conc/atomic_orders.lu",
+      "corpus/conc/atomic_ub_misaligned.lu",
+      "corpus/conc/atomic_ub_uaf.lu",
+      "corpus/conc/atomic_widths.lu"
+    ]
+  },
+  "scope": "Byte-layout prerequisite closure of one named storage difference; no new source syntax or milestone completion.",
+  "typing_changes": [
+    {
+      "after": {
+        "ast": 0,
+        "at": null,
+        "blockers": [],
+        "cls": "core",
+        "code": null,
+        "construct": null,
+        "oracle": "accepted",
+        "oracle_at": null,
+        "oracle_code": null,
+        "typed": 0
+      },
+      "before": {
+        "ast": 0,
+        "at": null,
+        "blockers": [],
+        "cls": "named-difference",
+        "code": null,
+        "construct": null,
+        "oracle": "accepted",
+        "oracle_at": null,
+        "oracle_code": null,
+        "typed": 0
+      },
+      "file": "corpus/memory/byte_list_ledger.lu",
+      "sha256": "fdd688bc9816195c9b73fb62808607115d2bab75402e946f1151f80a7569b363"
+    }
+  ]
+}

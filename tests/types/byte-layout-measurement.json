@@ -1,0 +1,23 @@
+{
+  "baseline_inputs_sha256": {
+    "census": "65e13f9e084081c29161204a88a3d5b57fba7077b59bced9d5ccf66ea37f9779",
+    "native": "f15ef38e78054b0139f775d73a8a96632b11ab2ab0b2853242c1dfe0168007a7"
+  },
+  "census_regeneration": {
+    "head": "020e2a5f899fe9859c8fad98e4c0c4f622689ac9",
+    "record_sha256": "0261f674e106624898d610653a16f8ccced17be854ad762ae3889dac5a064e70"
+  },
+  "compiler_sha256": "9334d76f91c70f715f3ddbeb19f8855e028fa7b90816159235d55f6d9ae380a0",
+  "format": 1,
+  "measurement_head": "a2b26573cf93c21380b005210b0afd9058c9a6e4",
+  "records_sha256": {
+    "interpreter": "dbcf51c90b69c382fd3ff9af3fd635838a94004dda1f26ace3cfb5edadd7ba88",
+    "native": "f590038a5c89883680b2b8d4c75411b8ce9dc1749ed9271354d41473411e2c5a"
+  },
+  "scope": "Actual separate native and interpreter records; original F3c sealed inputs are unchanged.",
+  "tables_sha256": {
+    "after_census": "161f4a9cb135d6ef312125ad1d079af268e4e3e2807599f731c4a76e90c25358",
+    "interpreter": "de3c11d116afc2259a4463e296448a1c27644720abbfa6c2b06f541b08f1825c",
+    "native": "de3c11d116afc2259a4463e296448a1c27644720abbfa6c2b06f541b08f1825c"
+  }
+}
