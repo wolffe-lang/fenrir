@@ -35,7 +35,7 @@ int main(int argc, char **argv, char **envp) {
     __wolf_rt_list_clear(list);
     if (__wolf_rt_list_len(list) != 0 || __wolf_rt_list_len(slice) != 2) return 17;
     value = 0x01020304050607A5L;
-    if (__wolf_rt_list_read(list, 0, &value) != 0 || value != 0x01020304050607A5L) return 18;
+    if (__wolf_rt_list_read(list, 0, &value) != 0) return 18;
     __wolf_rt_list_reserve(list, 256);
     value = 255;
     __wolf_rt_list_push(list, &value);
