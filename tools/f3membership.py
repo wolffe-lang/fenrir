@@ -16,7 +16,7 @@ among its blockers. This module holds the frozen lists to the census's
 - the UB list is exactly the members whose header expects `trap(ub)`;
 - the F3 rows the reference refuses (it cannot build them, or refuses them
   statically where the header expects a run) are still refused by it;
-- the frozen counts are the lists' own;
+- the frozen counts are the lists' own, and cumulative forecasts exclude UB credit;
 - every member of a unit up to `met_through` (the last unit merged) is in the core.
 
 `problems()` answers every failed condition as a line; an empty list is a pass.
@@ -47,8 +47,22 @@ def placement(row, rules, owed):
     return max(units, key=UNITS.index) if units else None
 
 
+def cumulative_problems(membership):
+    """Optional forecasts start at F2's frozen 290-row core and exclude UB credit."""
+    if 'cumulative' not in membership:
+        return []
+    out, total = [], 290
+    ub = set(membership['ub'])
+    for unit in UNITS:
+        total += len(set(membership['members'].get(unit, [])) - ub)
+        actual = membership['cumulative'].get(unit)
+        if actual != total:
+            out.append(f'f3-membership cumulative {unit} is {total}, frozen {actual}')
+    return out
+
+
 def problems(membership, census_rows, oracle_rows):
-    out = []
+    out = cumulative_problems(membership)
     rules = {label: unit for unit, labels in membership['rules'].items() for label in labels}
     runs = run_rows(census_rows, oracle_rows)
     everything = {r['file']: r for r in census_rows}
