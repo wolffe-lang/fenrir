@@ -89,7 +89,9 @@ fn finish(root: str, directory: str, output: str) -> int {
     if !invoke(directory, ["{root}/bin/clef", "--64", "-o", object, assembly]) { return 2 }
     if !nonempty(object) { eprint("fenrir: FIR_LINK assembler produced no object"); return 2 }
     env_set("LIGATURE_SYSROOT", "{root}/bundle/sysroot") else |_| { eprint("fenrir: FIR_LINK invalid sysroot path"); return 2 }
-    if !invoke(directory, ["{root}/bin/ligature", "-o", candidate, object, "{root}/musl/libwolf_rt.a", "-lpthread", "-ldl", "-lm", "-Wl,--gc-sections"]) { return 2 }
+    // The provenance stays inside the executable, so the output is one file and the
+    // staging directory holds only the four files cleanup names.
+    if !invoke(directory, ["{root}/bin/ligature", "--provenance=embed", "-o", candidate, object, "{root}/musl/libwolf_rt.a", "-lpthread", "-ldl", "-lm", "-Wl,--gc-sections"]) { return 2 }
     if !elf_header(candidate) { eprint("fenrir: FIR_LINK linker produced no static x86-64 ELF"); return 2 }
     // Ligature verifies segment coverage, entry placement and provenance, beyond
     // the independently checked ELF class/machine/type header above.
