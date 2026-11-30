@@ -1,5 +1,12 @@
 ## Unreleased
 
+- A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold
+  their own value (fenrir#31): an element store through such a binding is
+  accepted and writes only that value, a binding that only reads costs no copy,
+  and a list read copies an element that holds a list or map. An arm binding of
+  a `read` parameter's value is lent, so a store through it is E1014. The
+  fifteen rows held for this join the core: 459 of 861 run rows.
+
 - `fenrir --version` prints `fenrir 0.1.0`, what `version()` in `src/main.lu`
   returns, and exits 0; the driver row holds the printed line to that
   constant. Any other use of `--version` is a usage error, as before.
