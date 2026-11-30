@@ -573,7 +573,7 @@ fn resolve_assignment(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
         if dk == "let" {
             let how = if r.loop_bound[d] then "by `for`" else "with `let`"
             if root == place { fail(mut r, "E0410", "`{text}` is bound {how}, so it cannot be assigned", place) }
-            else if !indexed { fail(mut r, "E0410", "`{text}` is bound {how}, so its fields cannot be assigned either", place) }
+            else if !indexed || r.loop_bound[d] { fail(mut r, "E0410", "`{text}` is bound {how}, so its fields cannot be assigned either", place) }
         } else if dk == "param" && r.param_mode[d] == "" {
             fail(mut r, "E1014", "`{text}` is `read` for the whole call, so it cannot be assigned", place)
         } else if dk != "var" && dk != "candidate" && dk != "param" {
