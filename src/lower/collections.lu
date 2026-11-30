@@ -489,7 +489,7 @@ fn method(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
     if code == 4 {
         let zero = constant(mut l, 1, 0, at)
         let hit = put(mut l, "read", result, at, List[int](), [xs, zero])
-        return copied(t, mut l, hit, t.node_type[n], at)
+        return hit
     }
     if code == 5 {
         let slot = new_slot(mut l, rf)
