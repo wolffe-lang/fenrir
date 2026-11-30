@@ -116,8 +116,8 @@ for rows in string_rows format_rows string_range_rows ruled_rows or_rows row_con
 done
 step types-analysis python3 -I tests/types/analysis.py --fenrir "$root/target/fenrir" --work "$root/target/types-analysis"
 step types-census tools/census check
-step byte-layout-delta python3 -I tests/types/byte_layout_delta.py --self-test
 step numeric-membership python3 -I tests/numeric/membership.py --verdicts tests/lower/core-verdicts.json --self-test
+step pin-ledger python3 -I tests/types/pin_delta.py --check tests/types/fn-0.2.42-pin-delta.json
 step numeric-delta python3 -I tests/numeric/delta.py --self-test
 step types-determinism python3 -I tests/types/determinism.py "$root/target/fenrir"
 if [[ $(uname -s) == Linux ]]; then
