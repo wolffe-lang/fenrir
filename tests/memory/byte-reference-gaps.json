@@ -4,8 +4,8 @@
     "byte-adapter": {
       "issue": "wolf-interp#392",
       "parity_credit": 0,
-      "pinned_version": "0.1.62",
-      "also_observed_version": "0.1.63",
+      "pinned_version": "0.1.63",
+      "also_observed_version": "0.1.62",
       "answer": {
         "impl": "lupin",
         "verdict": "unsupported",
