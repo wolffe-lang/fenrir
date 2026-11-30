@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 444
+    "same": 459
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 444,
-    "same": 444
+    "run_rows": 459,
+    "same": 459
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -516,6 +516,11 @@
       "verdict": "same"
     },
     {
+      "expected": "run(exit=0, stdout=\"1\\n\")",
+      "file": "corpus/memory/copy_enum_payload.lu",
+      "verdict": "same"
+    },
+    {
       "expected": "run(exit=0, stdout=\"value\\nidx\\n20\\nidx\\n10\\nreturn\\nidx\\n20\\nidx\\n9\\n\")",
       "file": "corpus/memory/ctl_index_else_once.lu",
       "verdict": "same"
@@ -816,13 +821,78 @@
       "verdict": "same"
     },
     {
+      "expected": "run(exit=0, stdout=\"1 5\\n\")",
+      "file": "corpus/memory/for_binding_elem_move.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"2 2\\n\")",
+      "file": "corpus/memory/for_binding_lend.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 3\\n\")",
+      "file": "corpus/memory/for_binding_let_move.lu",
+      "verdict": "same"
+    },
+    {
       "expected": "run(exit=0, stdout=\"1 3\\n\")",
       "file": "corpus/memory/for_binding_outer_assign.lu",
       "verdict": "same"
     },
     {
+      "expected": "run(exit=0, stdout=\"1\\n\")",
+      "file": "corpus/memory/for_binding_return_mut.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 3\\n\")",
+      "file": "corpus/memory/for_binding_store.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1\\n\")",
+      "file": "corpus/memory/for_binding_store_arm.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 3\\n\")",
+      "file": "corpus/memory/for_binding_store_field.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 2\\n\")",
+      "file": "corpus/memory/for_binding_store_map.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 5\\n\")",
+      "file": "corpus/memory/for_binding_store_nested.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"inside: 11 13 after: 1 3\\n\")",
+      "file": "corpus/memory/for_binding_store_read.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1\\n\")",
+      "file": "corpus/memory/for_binding_store_tuple.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 3\\n\")",
+      "file": "corpus/memory/for_binding_struct_init.lu",
+      "verdict": "same"
+    },
+    {
       "expected": "run(exit=0, stdout=\"1 3\\n\")",
       "file": "corpus/memory/for_binding_take_arg.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"2 2\\n\")",
+      "file": "corpus/memory/for_binding_var_lend.lu",
       "verdict": "same"
     },
     {
@@ -863,6 +933,11 @@
     {
       "expected": "run(exit=0, stdout=\"2 3\\nnone\\n7 8 9 10\")",
       "file": "corpus/memory/list_pop_empty.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"first_of: yss00=1 o00=9\\nloop: rows100=3 keep0=9\\nstore first: rows00=1 out00=7\\nbind first: rows00=1 a0=7\\nstore get: rows00=1 out00=7\\nbind last: rows00=1 a0=7\\nstruct: bs0=1 b0=7\\ncallee: yss00=1\\nmut param: yss00=1 t0=9\\nsource write: a0=1 rows00=9\\n\")",
+      "file": "corpus/memory/list_read_answers_own_value.lu",
       "verdict": "same"
     },
     {
