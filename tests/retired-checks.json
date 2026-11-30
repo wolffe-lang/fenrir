@@ -152,6 +152,7 @@
    "name": "abi3-assembly-delta",
    "protected": "every core row sealed before the wolf-abi-3 port emits the assembly and FIR text it emitted then, apart from the rewritten list calls",
    "record": "tests/backend/abi3-assembly-baseline.json",
+   "retired_by": "0be3d5ce5d027171da43d62766ff663ec8ccc4b6",
    "why": "fenrir#31 changes the emitted text of a row it seals (memory/enum_union_take: its arm binding is now copied), which no list-call normalization can allow; own-value-delta seals the text of all 444 core rows byte for byte at the compiler before fenrir#31 and allows a change only on the rows listed in advance in tests/backend/own-value-changes.json"
   }
  ],
