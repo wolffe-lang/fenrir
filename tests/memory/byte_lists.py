@@ -431,7 +431,7 @@ def check(compiler, engine, out, smoke=False, fir_only=False):
         if engine == 'native' and name == 'outer-copy-width':
             assembly = run([compiler, '--emit=asm', source], work)
             lines = assembly.stdout.decode(errors='replace').splitlines()
-            calls = [i for i, line in enumerate(lines) if line.strip() == 'call __wolf_rt_list_new']
+            calls = [i for i, line in enumerate(lines) if line.strip() == 'call __wolf_rt_list32_new']
             # This source makes byte lists only. Their own FIR8 storage contract,
             # not a cross-oracle ledger ratio, requires each allocation to use1.
             width_ok = assembly.returncode == 0 and bool(calls) \
