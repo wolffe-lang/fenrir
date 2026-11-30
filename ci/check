@@ -70,6 +70,7 @@ step byte-list-api python3 -I tests/memory/byte_lists.py api --out "$root/target
 step byte-list-reference python3 -I tests/memory/byte_lists.py reference --out "$root/target/byte-list-reference"
 step byte-list-interpreter python3 -I tests/memory/byte_lists.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/byte-list-interpreter"
 step abi3-assembly-delta python3 -I tests/backend/abi3_delta.py check --compiler "$root/target/fenrir"
+step own-value-delta python3 -I tests/backend/own_value_delta.py check --compiler "$root/target/fenrir"
 step string-fir python3 -I tests/backend/strings.py "$root/target/fenrir" --out "$root/target/evidence/string-fir"
 step string-views python3 -I tests/strings/views.py "$root/target/fenrir" --out "$root/target/evidence/string-views"
 step string-formats python3 -I tests/strings/format.py "$root/target/fenrir" --out "$root/target/evidence/string-formats" --reference
