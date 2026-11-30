@@ -53,6 +53,10 @@
       "how": "resolves its output root and names every file absolutely",
       "evidence": "out = a.out.resolve()"
     },
+    "tests/memory/own_values.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/memory/region_cases.py": {
       "how": "resolves its output root (region_cases.py paths)",
       "evidence": "return Path(out).resolve()"
