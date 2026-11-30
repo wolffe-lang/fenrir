@@ -2,20 +2,20 @@
  "counts": {
   "F3b": 87,
   "F3c": 47,
-  "F3d": 16,
+  "F3d": 17,
   "F3e-1": 50,
   "F3e-2": 5,
-  "members": 205,
+  "members": 206,
   "owed": 9,
-  "parity": 191,
+  "parity": 192,
   "ub": 14
  },
  "cumulative": {
   "F3b": 377,
   "F3c": 424,
-  "F3d": 440,
-  "F3e-1": 478,
-  "F3e-2": 481
+  "F3d": 441,
+  "F3e-1": 479,
+  "F3e-2": 482
  },
  "format": 1,
  "inputs_sha256": {
@@ -167,6 +167,7 @@
    "corpus/memory/elem_pool_handle_revive.lu",
    "corpus/memory/handle_stale.lu",
    "corpus/memory/pool_accessors.lu",
+   "corpus/memory/pool_init_copies_value.lu",
    "corpus/memory/pool_place_write.lu",
    "corpus/memory/region_container_freeze_ok.lu",
    "corpus/memory/region_copyout_exits.lu",
