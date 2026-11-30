@@ -1,0 +1,30 @@
+{
+ "format": 1,
+ "scope": "the core rows whose assembly or FIR text fenrir#31 changes, read in advance against the predicate in the contract (a `for` or match arm binding that holds a container and has a use that is not a read; a `get`, `first` or `last` hit on an element that holds a container). Committed before any source change and never edited after it: a row that changes outside this list is a finding, not an edit.",
+ "rows": [
+  {
+   "file": "corpus/memory/enum_union_take.lu",
+   "why": "match arm `L(xs)` hands `xs` on with `take` (line 21): not a read, so the arm binding gets its own copy"
+  },
+  {
+   "file": "corpus/memory/for_binding_outer_assign.lu",
+   "why": "`for row in rows` assigns `last = row` (line 14): a container on the right of an assignment is not a read, so the binding gets its own copy"
+  },
+  {
+   "file": "corpus/memory/for_binding_take_arg.lu",
+   "why": "`for row in rows` hands `row` on with `take` (line 17): not a read, so the binding gets its own copy"
+  },
+  {
+   "file": "corpus/memory/push_fresh_only.lu",
+   "why": "`first`/`get` hits on `List[List[int]]` elements (lines 32-52) copy the element; and `for row in rows` builds `S { a: row }` (line 73), a struct field initialiser, which is not a read"
+  },
+  {
+   "file": "corpus/memory/release_range_join_literal.lu",
+   "why": "`rows.get(0)` (line 12) hits a `List[int]` element of a `List[List[int]]`, which is copied"
+  },
+  {
+   "file": "corpus/memory/release_range_map_walk.lu",
+   "why": "`for pair in m.pairs()` returns `pair.1`, a `List[int]` (line 15): a container returned is not a read, so the binding gets its own copy"
+  }
+ ]
+}
