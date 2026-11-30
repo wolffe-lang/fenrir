@@ -11,7 +11,7 @@ The answer is the native compiler's, with two exceptions, each listed and counte
 - `KNOWN_COMPILER_DIFFERENCES`: a case where the specification settles the meaning against the
   native compiler (a store through a `for` binding holds the binding's own value, wolf-lang#1169).
   Its answer is lupin's, and the capture fails if the compiler stops differing. F3b has none:
-  fenrir keeps every store through a `for` binding refused (E0410), so no case here makes one.
+  A store through a `for` binding writes only the binding's own value (fenrir#31; tests/memory/own_values.py).
 - `NATIVE_DEFECTS`: a program the released Linux compiler cannot build (its `copy` refusals,
   wolf-lang#404). Its answer is lupin's, and the capture fails if the compiler builds it.
 
