@@ -18,7 +18,7 @@ use types
 
 /// Whether every use of binding `d` inside `scope` only reads it.
 fn reads_only(s: front.Syntax, t: types.Typed, l: Lowering, d: int, within: int) -> bool {
-    within < 0 || reads_in(s, t, l, d, within, false)
+    within < 0 && reads_in(s, t, l, d, within, false)
 }
 
 fn rooted_at(s: front.Syntax, t: types.Typed, n: int, d: int) -> bool {
