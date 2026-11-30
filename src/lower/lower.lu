@@ -92,6 +92,7 @@ struct Lowering {
     frames: List[RegionFrame]
     hidden: List[int]
     outer_node: int
+    own_scope: int   // fenrir#31: the loop body whose uses decide a `for` binding's copy (src/lower/reads.lu), else -1
     outer_slot: int
 }
 
@@ -1555,7 +1556,7 @@ pub fn lower(s: front.Syntax, t: types.Typed) -> fir.Module ! {Bad(str)} {
         placing: 0, pending: List[Pending](), draining: false, origin: resolve.origins(s), scopes: List[Cleanup](), returned: -1,
         vr_of: filled(t.decls.len, -1), vr: -1, muts: List[int](), mut_types: List[int](),
         region_exits: List[RegionExit](), region_pending: -1, outer: outer_plan(s, t), frames: List[RegionFrame](),
-        hidden: filled(t.decls.len, -1), outer_node: -1, outer_slot: -1 }
+        hidden: filled(t.decls.len, -1), outer_node: -1, outer_slot: -1, own_scope: -1 }
     if l.outer.refused >= 0 { return Bad(l.outer.message) }
     for ty in t.types { (mut l.type_map).push(-1) }
     for sd in t.structs { place_struct(t, mut l, sd) }
