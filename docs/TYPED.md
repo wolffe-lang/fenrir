@@ -400,11 +400,13 @@ These are the facts the lowering may rely on after a successful check.
    assigned (E0410), however deep the path, and neither is a parameter (E1014).
    An element reached through an index is not a field: `xs[i] = v`,
    `h.items[i] += v` and `m[k] = v` store through a `let` binding exactly as
-   through a `var` (`[gram.item.let]`). That holds for a `let` statement only. A
-   `for` loop's binding and a `match` arm's binding keep every write refused
-   (E0410): the released compiler and interpreter disagree on what a store
-   through a `for` binding reaches (the list, or a copy of its element), so
-   fenrir does not take a side. An assignment's place is a `var` local,
+   through a `var` (`[gram.item.let]`). A `for` loop's binding and a `match`
+   arm's binding are such bindings too, and each holds its own value
+   (`[gram.pat.let]`, wolf-lang#1169): an element store through one is legal
+   and writes only that value, never the walked list or the scrutinee; the
+   binding and its field paths stay E0410. An arm binding of a `read`
+   parameter's value is lent (`[mem.tier0.mode.read]`), so an element store
+   through it is E1014. An assignment's place is a `var` local,
    a field path rooted at one, or an element of a container reached from a
    `var` or `let` local; it holds the right-hand side's type. A
    local's scope runs from the end of its binder to the end of its block; a
@@ -528,7 +530,9 @@ list is E0827 at the second binding, with the first identified. Each D63 comma
 group entry is a separate pattern, so ordinary shadowing remains legal. Literal patterns obey their inferred or expected integer type's range (E0415
 at the literal); there is no wrapping or silently unreachable value. A binding
 is a local of declaration kind `bind` and
-is immutable for its guard/body, including field and index writes (E0410).
+is immutable for its guard/body, and so are its fields (E0410); an element store
+through it writes the arm's own value (fenrir#31), or is E1014 when the scrutinee is a
+`read` parameter's value.
 A `var x = x` shadow is a new mutable local, not a write to the matched value.
 Bindings are scoped to that arm's guard and body, and shadow outer names only when
 they actually bind. A bare pattern name is resolved against
