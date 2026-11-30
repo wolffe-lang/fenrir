@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `fenrir --version` prints `fenrir 0.1.0`, the `VERSION` constant in
+  `src/main.lu`, and exits 0; the driver row holds the printed line to that
+  constant. Any other use of `--version` is a usage error, as before.
+
 - Store byte lists at width 1 through the explicit FIR edition-8 `bytes` shape;
   preserve legacy word lists, zero-extend reads and retain canonical-word
   interpreter resource charges. Restore the byte-ledger row after fresh
