@@ -100,6 +100,12 @@ fn check_match_in(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: i
         return set(mut c, n, unit_type())
     }
     (mut c.matches).push(n)
+    // [mem.tier0.mode.read]: a match binding of a `read` parameter's value is lent (fenrir#31).
+    let outer_lent = c.lent_scrutinee
+    var root = value
+    while kind_of(s, root) == "Member" || kind_of(s, root) == "Index" || kind_of(s, root) == "Group" { root = first_of(s, root) }
+    let rd = if kind_of(s, root) == "Name" then r.node_decl[root] else -1
+    c.lent_scrutinee = rd >= 0 && r.decls[rd].kind == "param" && r.param_mode[rd] == ""
     var joined = never_type()
     var arm = next_of(s, value)
     while arm >= 0 && c.code == "" {
@@ -119,6 +125,7 @@ fn check_match_in(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: i
         }
         arm = next_of(s, arm)
     }
+    c.lent_scrutinee = outer_lent
     arm = next_of(s, value)
     while arm >= 0 { let _ = set(mut c, arm, joined); arm = next_of(s, arm) }
     set(mut c, n, joined)
@@ -133,6 +140,7 @@ fn bind_candidate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, d: i
     }
     remember_pattern(r, mut c, d)
     c.settle[d] = 1
+    c.lent[d] = c.lent_scrutinee
     c.redirect[d] = -1
     c.decl_type[d] = t
     r.decls[d].node = node
