@@ -2,7 +2,10 @@
 
 Sources: Wolf `spec/04-abi.md` at `3fc86f77`, especially §1 and
 `[abi.target.main]`; the public `extern "C"` signatures and documentation in
-that revision's `wolf_rt`; System V AMD64 psABI §3.2; Intel SDM instruction
+that revision's `wolf_rt`; for the list entries of `wolf-abi-3` (wolf 0.2.42),
+`spec/04-abi.md` at `5c45289c`, `[abi.native.list]` and
+`[abi.native.list.entries]`, and the symbol index of the 0.2.42 musl
+`libwolf_rt.a`; System V AMD64 psABI §3.2; Intel SDM instruction
 semantics. No compiler implementation is an ABI reference for this backend.
 
 ## Internal calls
@@ -145,15 +148,15 @@ __wolf_rt_str_chars(ptr, len) -> i64
 __wolf_rt_str_case(ptr, len, mode, out) -> unit
 __wolf_rt_str_from_utf8(handle, out) -> i64
 __wolf_rt_write_str(stream, ptr, len, spec) -> unit
-__wolf_rt_list_new(elem_size) -> i64
-__wolf_rt_list_push(handle, elem_ptr) -> unit
-__wolf_rt_list_read(handle, index, out) -> i64
+__wolf_rt_list32_new(elem) -> i64
+__wolf_rt_list32_push(handle, elem, src) -> unit
+__wolf_rt_list32_read(handle, index, elem, dst) -> i64
 __wolf_rt_list_len(handle) -> i64
-__wolf_rt_list_write(handle, index, elem_ptr) -> i64
-__wolf_rt_list_pop(handle, out) -> i64
-__wolf_rt_list_slice(handle, lo, hi) -> i64
+__wolf_rt_list32_write(handle, index, elem, src) -> i64
+__wolf_rt_list32_pop(handle, elem, dst) -> i64
+__wolf_rt_list32_slice(handle, lo, hi, elem) -> i64
 __wolf_rt_list_clear(handle) -> unit
-__wolf_rt_list_reserve(handle, capacity) -> unit
+__wolf_rt_list32_reserve(handle, count, elem) -> unit
 __wolf_rt_map_new(key_kind, key_size, value_offset, value_size, entry_size) -> i64
 __wolf_rt_map_set(handle, entry) -> unit
 __wolf_rt_map_get(handle, entry) -> i64
@@ -210,8 +213,8 @@ pointer on the stack. Split returns a runtime `List[str]`, whose element
 stride is the same 16-byte pair as FIR str; modes are 0 split, 1 words,
 2 lines, with view elements and allocation only for the list. `str_chars`
 returns a native char list with four-byte cells. Scalar materialization reads
-each cell through `list_read` into a zeroed eight-byte scratch word, then pushes
-that word into a FIR list. Byte materialization reads the string's bytes directly
+each cell through `list32_read` with `elem` 4 into a zeroed eight-byte scratch
+word, then pushes that word into a FIR list. Byte materialization reads the string's bytes directly
 into canonical scratch words, then pushes one byte into an edition-8 `bytes`
 list, or a whole word for the legacy type-4 form. Neither adapter inspects a
 runtime list header.
@@ -226,9 +229,9 @@ mapped, and the bounded interpreter's host methods are the same runtime's.
 UTF-8 it returns 0 and writes a fresh str pair that later writes to the list
 do not change; for anything else, including any other element size, it
 returns 1 and leaves the output alone. fenrir adapts its word list to it
-through the public list entries only: a fresh one-byte list from `list_new(1)`,
-then `list_read` of each word into scratch and `list_push` of that scratch,
-which copies the word's low byte. Edition-8 byte handles are already width 1
+through the public list entries only: a fresh one-byte list from
+`list32_new(1)`, then `list32_read` of each word (`elem` 8) into scratch and
+`list32_push` of that scratch with `elem` 1, which copies the word's low byte. Edition-8 byte handles are already width 1
 and pass directly to this same entry; its prototype and independent-string
 result do not change. The result becomes the option's tag.
 `write_str` was probed the same way: it writes the bytes to standard error
@@ -237,11 +240,16 @@ same flushed streams `print_str` uses, so writes keep program order. `spec` 0
 writes the bytes raw. `print_str` writes the bytes with no newline; `print`
 appends one with a second call, `print_raw` does not, `eprint` is
 `write_str(2, …)` and then a newline, and `eprint_raw` is the write alone.
-The byte scans read each canonical word through `list_read` into scratch and
+The byte scans read each canonical word through `list32_read` into scratch and
 compare it with the byte; packed byte reads clear the scratch word before the
 one-byte write. They call no scan entry of the runtime. A list is constructed
-with its element's size in bytes: one for the explicit `bytes` shape, eight per
-FIR word for the unchanged legacy shapes. Push copies
+with its element's size in bytes, `elem`: one for the explicit `bytes` shape,
+eight per FIR word for the unchanged legacy shapes. The header does not keep
+it (`[abi.native.list]`), so every call that moves elements (push, read, write,
+pop, slice, reserve) passes the same `elem` again, computed from the list's
+FIR type at the call; a list the runtime made (`str_split`'s 16-byte `str`
+pairs, `map_pairs`' entries, `str_chars`' four-byte cells) is passed the size
+its maker documents. Push copies
 one element during the call. For packed bytes it copies the scalar word's low
 byte; get/read/pop clear their destination word so the result zero-extends.
 Read and write copy one element and return 1 on
@@ -250,16 +258,22 @@ FIR `get` or `set` instruction, and turns it into the option's tag for
 `read`. Pop returns 1 with the last element written, or 0 for an empty list.
 A slice's bounds are checked before the call (two unsigned compares, so a
 negative bound fails too), and the call returns a fresh list. Clear keeps
-the storage, and a list's `reset` is that call. `list_reserve` grows a list's
-storage to hold at least `capacity` elements.
+the storage, and a list's `reset` is that call. `list32_reserve` grows a list's
+storage to exactly `count` elements when it holds fewer, and otherwise does
+nothing.
 
 A list is an opaque handle: nothing fenrir emits reads its header, assumes its
 size or a field's offset, or reads its capacity. A list crosses the boundary
 only through the entries above, and an element only by pointer, in fenrir's
-own element layout. A runtime that reshapes the header therefore changes no
-emitted instruction. One that also renames entries changes only the names in
-this table. Every `__wolf_rt_` name in `src/` is listed here, and a frame row
-in `tests/frame.py` holds that.
+own element layout. `wolf-abi-3` reshaped the header (32 bytes, with no element
+size) and renamed the entries whose contract changed; the reshaping itself
+changed no instruction fenrir emits, and the contract change is the `elem`
+argument above, one `movq` of a constant per call. fenrir never needs a list's
+region, so it calls neither `list32_enter` nor `list32_copy` (it copies by type
+itself, docs/MEMORY.md). Every `__wolf_rt_` name in `src/` is listed in the
+table above, and the pinned runtime archive's symbol index defines each of
+them: two frame rows in `tests/frame.py` hold both, on every host, before any
+link.
 
 A map is made with `key_kind` 1 for `str` keys (compared as strings) and 0
 for the others (compared by their bytes), the key's size, the value's offset
@@ -328,8 +342,11 @@ comparator checks section bytes, relocation tuples and structural symbols
 against pinned GNU as; symbol/string-table serialization order need not match.
 This is not a claim that the entire object files have identical serialization.
 
-Ligature receives `-o OUTPUT OBJECT libwolf_rt.a -lpthread -ldl -lm
--Wl,--gc-sections`, with `LIGATURE_SYSROOT` naming the licensed musl bundle.
+Ligature receives `--provenance=embed -o OUTPUT OBJECT libwolf_rt.a -lpthread
+-ldl -lm -Wl,--gc-sections`, with `LIGATURE_SYSROOT` naming the licensed musl
+bundle. The embedded provenance keeps the output one file, as ligature wrote it
+before its `OUTPUT.provenance` sidecar became the default, so the staging
+directory holds only the four files cleanup names.
 The runtime must be the matching release's **musl** archive, not its GNU/Linux
 archive. Ligature supplies musl CRT/libc from that sysroot and produces static
 non-PIE ELF64 x86-64. No external assembler or linker fallback is permitted.
@@ -347,6 +364,16 @@ is refused.
 `bundle/sysroot`. Arguments are separate argv entries, never shell text.
 
 ## Interface change record
+
+- **For `wolf-abi-3` (wolf 0.2.42):** `list_new`, `list_push`, `list_read`,
+  `list_write`, `list_pop`, `list_slice` and `list_reserve` are not defined by
+  the 0.2.42 runtime. Their successors `list32_new`, `list32_push`,
+  `list32_read`, `list32_write`, `list32_pop`, `list32_slice` and
+  `list32_reserve` take the element size `elem` in the positions
+  `[abi.native.list.entries]` gives, and fenrir passes it to every call.
+  `list_len` and `list_clear` keep their names and contracts. Values, element
+  layouts, handles and the internal call plan are unchanged. The linked musl
+  boundary witness is `tests/memory/byte_runtime.py`.
 
 - **For FIR edition 8's `bytes` shape:** width-1 element storage through the
   existing list entries, zero-extended read words and direct packed UTF-8 input.
