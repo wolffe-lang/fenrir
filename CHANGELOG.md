@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `fenrir --version` prints `fenrir 0.1.0`, the `VERSION` constant in
+  `src/main.lu`, and exits 0; the driver row holds the printed line to that
+  constant. Any other use of `--version` is a usage error, as before.
+
 - Move to wolf 0.2.42 and its native ABI `wolf-abi-3`, with lupin 0.1.63, the
   reference at its release commit and the 0.2.42 musl runtime, together: every
   list call goes to the `list32_*` entry and passes the element size the header
