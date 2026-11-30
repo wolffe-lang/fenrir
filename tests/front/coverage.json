@@ -45,6 +45,7 @@
   "attribute",
   "bare_item",
   "binder",
+  "binding_header",
   "bitand_expr",
   "bitor_expr",
   "bitxor_expr",
@@ -164,6 +165,7 @@
   "gram.expr.conc",
   "gram.expr.flow",
   "gram.expr.if",
+  "gram.expr.if.head",
   "gram.expr.index.origin",
   "gram.expr.list",
   "gram.expr.prec",
@@ -256,6 +258,34 @@
   "gram.version.1",
   "gram.version.anchor",
   "gram.version.enforce"
+ ],
+ "pending": [
+  {
+   "target": "binding_header",
+   "kind": "production",
+   "reason": "the pinned grammar states the scoped binding header, and no released compiler accepts it: the spec marks it planned for a later release and stages its programs under spec/pending/binding-headers/",
+   "witnesses": [
+    "pending/binding-headers/if_errors.lu",
+    "pending/binding-headers/if_let_chain.lu",
+    "pending/binding-headers/if_shadow_destructure.lu",
+    "pending/binding-headers/if_var.lu",
+    "pending/binding-headers/while_header_jumps.lu",
+    "pending/binding-headers/while_rebind.lu"
+   ]
+  },
+  {
+   "target": "gram.expr.if.head",
+   "kind": "anchor",
+   "reason": "the pinned grammar states the scoped binding header, and no released compiler accepts it: the spec marks it planned for a later release and stages its programs under spec/pending/binding-headers/",
+   "witnesses": [
+    "pending/binding-headers/if_errors.lu",
+    "pending/binding-headers/if_let_chain.lu",
+    "pending/binding-headers/if_shadow_destructure.lu",
+    "pending/binding-headers/if_var.lu",
+    "pending/binding-headers/while_header_jumps.lu",
+    "pending/binding-headers/while_rebind.lu"
+   ]
+  }
  ],
  "families": {
   "scalar": {
