@@ -343,6 +343,20 @@ class Oracle(unittest.TestCase):
         with self.assertRaises(ValueError):
             reconcile(first, second)
 
+    def test_oracle_capture_refuses_uid_zero(self):
+        # A capture as uid 0 answers the privilege rows (os/chroot_rows.lu) for a privileged process.
+        import importlib.machinery
+        import importlib.util
+        loader = importlib.machinery.SourceFileLoader('differ_uid_fixture', str(ROOT / 'tools/differ'))
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        tool = importlib.util.module_from_spec(spec)
+        loader.exec_module(tool)
+        with self.assertRaises(SystemExit) as refused:
+            tool.refuse_privileged(0)
+        self.assertIn('uid 0', str(refused.exception))
+        self.assertIsNone(tool.refuse_privileged(1000))
+        print('PASS oracle-capture-refuses-uid-zero', flush=True)
+
     def test_construct_lexer_ignores_comments_and_names_literals(self):
         kinds = [kind for kind, _ in lex('/* outer /* enum */ nested */ fn f() { let s = r#"enum"#; 1 + 2.0 }')]
         self.assertNotIn('keyword:enum', kinds)

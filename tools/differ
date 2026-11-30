@@ -39,11 +39,20 @@ def capture_manifest(data, text):
     return data
 
 
+def refuse_privileged(uid):
+    """Corpus rows about privilege (`os/chroot_rows.lu` asks for a process that is not privileged) answer
+    differently as uid 0, so a capture runs as an ordinary user, inside the container too."""
+    if uid == 0:
+        raise SystemExit('oracle recording refuses to run as uid 0; run the container as an ordinary user '
+                         '(for rootless podman, --userns=keep-id)')
+
+
 def oracle(args):
     if platform.system() != 'Linux' or platform.machine() != 'x86_64':
         raise SystemExit('oracle recording requires Linux x86-64 (not a skip)')
     if not os.environ.get('FENRIR_ORACLE_SANDBOX'):
         raise SystemExit('oracle recording requires an isolated container; set FENRIR_ORACLE_SANDBOX=1 inside it')
+    refuse_privileged(os.geteuid())
     rows = corpus_rows(STAGE / 'reference/corpus')
     if args.file:
         selected = set(args.file)
