@@ -1623,6 +1623,7 @@ fn compact(mut r: resolve.Resolved, mut c: Checker) {
     }
     var decls = List[resolve.Decl]()
     (mut decls).reserve(next)
+    var modes = List[str]()   // fenrir#35: the parameter modes go with their declarations
     i = 0
     while i < r.decls.len {
         if !(r.decls[i].kind == "candidate" && c.settle[i] == 2) {
@@ -1630,10 +1631,12 @@ fn compact(mut r: resolve.Resolved, mut c: Checker) {
             if d.kind == "candidate" { d.kind = "bind" }
             if d.owner >= 0 { d.owner = map[d.owner] }
             (mut decls).push(d)
+            (mut modes).push(copy r.param_mode[i])
         }
         i += 1
     }
     r.decls = decls
+    r.param_mode = modes
     i = 0
     while i < r.node_decl.len {
         if r.node_decl[i] >= 0 { r.node_decl[i] = map[r.node_decl[i]] }
