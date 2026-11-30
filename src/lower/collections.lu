@@ -478,13 +478,18 @@ fn method(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
         if code == 1 { let _ = put(mut l, "push", 0, at, List[int](), [base, arg]); return -1 }
         // [type.list.reserve]: capacity in the list's own region; length and elements unchanged.
         if code == 12 { let _ = put(mut l, "reserve", 0, at, List[int](), [base, arg]); return -1 }
-        if code == 3 { return put(mut l, "read", result, at, List[int](), [base, arg]) }
+        // [mem.list.pop] (wolf-lang#1184): a hit answers a value of its own; an element holding a list or map is copied.
+        if code == 3 {
+            let hit = put(mut l, "read", result, at, List[int](), [base, arg])
+            return copied(t, mut l, hit, t.node_type[n], at)
+        }
         return put(mut l, "remove", result, at, List[int](), [base, arg])
     }
     if code == 2 { return put(mut l, "pop", result, at, List[int](), [xs]) }
     if code == 4 {
         let zero = constant(mut l, 1, 0, at)
-        return put(mut l, "read", result, at, List[int](), [xs, zero])
+        let hit = put(mut l, "read", result, at, List[int](), [xs, zero])
+        return copied(t, mut l, hit, t.node_type[n], at)
     }
     if code == 5 {
         let slot = new_slot(mut l, rf)
@@ -493,7 +498,8 @@ fn method(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
         let one = constant(mut l, 1, 1, at)
         let i = put(mut l, "sub", 1, at, List[int](), [n0, one])
         let again = load(mut l, slot, List[int](), rf, at)
-        return put(mut l, "read", result, at, List[int](), [again, i])
+        let hit = put(mut l, "read", result, at, List[int](), [again, i])
+        return copied(t, mut l, hit, t.node_type[n], at)
     }
     if code == 6 {
         let n0 = put(mut l, "len", 1, at, List[int](), [xs])
@@ -554,7 +560,9 @@ fn bind_value(s: front.Syntax, t: types.Typed, mut l: Lowering, pat: int, v: int
     let k = kind_of(s, pat)
     let f = place(t, mut l, ty)
     if k == "NamePattern" {
-        bind_name(mut l, t.node_decl[first_of(s, first_of(s, pat))], f, v, at)
+        let d = t.node_decl[first_of(s, first_of(s, pat))]
+        let w = owned(s, t, mut l, d, v, ty, at)
+        bind_name(mut l, d, f, w, at)
         return
     }
     if k == "StructPattern" {
@@ -569,7 +577,10 @@ fn bind_value(s: front.Syntax, t: types.Typed, mut l: Lowering, pat: int, v: int
             let fname = first_of(s, p)
             let sub = next_of(s, fname)
             if sub >= 0 { bind_value(s, t, mut l, sub, x, ft, at) }
-            else { bind_name(mut l, t.node_decl[fname], ff, x, at) }
+            else {
+                let w = owned(s, t, mut l, t.node_decl[fname], x, ft, at)
+                bind_name(mut l, t.node_decl[fname], ff, w, at)
+            }
         }
         return
     }
@@ -675,7 +686,10 @@ fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
     } else {
         x = load(mut l, index, List[int](), kind, at)
     }
+    // fenrir#31: a binding of a list's element holds its own value; it is copied unless the body only reads it.
+    if source >= 0 && view < 0 { l.own_scope = body }
     bind_value(s, t, mut l, pat, x, item_ty, at)
+    l.own_scope = -1
     (mut l.loops).push(Loop { header: step, exit: exit })
     let _ = value(s, t, mut l, body)
     (mut l.loops).pop() else Loop { header: -1, exit: -1 }
