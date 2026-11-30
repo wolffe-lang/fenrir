@@ -19014,14 +19014,14 @@
             "phase_reached": "run",
             "protocol": 1,
             "seeded": false,
-            "stdout_inline": "240151\n",
-            "stdout_sha256": "57277c0fd096b0fe0b300916033f5bc071fbf2771b2f4a882569c1e33b0acf82",
+            "stdout_inline": "400000\n",
+            "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
             "verdict": "exit(0)",
             "warnings": []
           },
           "stderr": "",
-          "stdout": "240151\n",
-          "stdout_sha256": "57277c0fd096b0fe0b300916033f5bc071fbf2771b2f4a882569c1e33b0acf82",
+          "stdout": "400000\n",
+          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
           "tool_exit": 0,
           "trap_kind": null,
           "trap_message": null,
@@ -19149,14 +19149,14 @@
             "phase_reached": "run",
             "protocol": 1,
             "seeded": false,
-            "stdout_inline": "194467\n",
-            "stdout_sha256": "95a20b88245d92b151ced9690ecd2b753fb5a5e815c6e6cda69abe267fcb3744",
+            "stdout_inline": "400000\n",
+            "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
             "verdict": "exit(0)",
             "warnings": []
           },
           "stderr": "",
-          "stdout": "194467\n",
-          "stdout_sha256": "95a20b88245d92b151ced9690ecd2b753fb5a5e815c6e6cda69abe267fcb3744",
+          "stdout": "400000\n",
+          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
           "tool_exit": 0,
           "trap_kind": null,
           "trap_message": null,
@@ -19208,9 +19208,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "298865\n",
-        "stdout_base64": "Mjk4ODY1Cg==",
-        "stdout_sha256": "78662dff077a9562c4e792da707a7d00c3963e9257943a05ba76335e72f9cacd",
+        "stdout": "223241\n",
+        "stdout_base64": "MjIzMjQxCg==",
+        "stdout_sha256": "8a0880f3ee843c997a17e894815334520e05bb037cbfcb372be1d3c57debbfbb",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
@@ -19239,14 +19239,14 @@
           "phase_reached": "run",
           "protocol": 1,
           "seeded": false,
-          "stdout_inline": "194467\n",
-          "stdout_sha256": "95a20b88245d92b151ced9690ecd2b753fb5a5e815c6e6cda69abe267fcb3744",
+          "stdout_inline": "400000\n",
+          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
           "verdict": "exit(0)",
           "warnings": []
         },
         "stderr": "",
-        "stdout": "194467\n",
-        "stdout_sha256": "95a20b88245d92b151ced9690ecd2b753fb5a5e815c6e6cda69abe267fcb3744",
+        "stdout": "400000\n",
+        "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
         "tool_exit": 0,
         "trap_kind": null,
         "trap_message": null,
@@ -19273,14 +19273,14 @@
           "phase_reached": "run",
           "protocol": 1,
           "seeded": false,
-          "stdout_inline": "240151\n",
-          "stdout_sha256": "57277c0fd096b0fe0b300916033f5bc071fbf2771b2f4a882569c1e33b0acf82",
+          "stdout_inline": "400000\n",
+          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
           "verdict": "exit(0)",
           "warnings": []
         },
         "stderr": "",
-        "stdout": "240151\n",
-        "stdout_sha256": "57277c0fd096b0fe0b300916033f5bc071fbf2771b2f4a882569c1e33b0acf82",
+        "stdout": "400000\n",
+        "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
         "tool_exit": 0,
         "trap_kind": null,
         "trap_message": null,
@@ -19664,7 +19664,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 19,
+          "exit": 81,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -19676,7 +19676,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(19)",
+            "verdict": "exit(81)",
             "warnings": []
           },
           "stderr": "",
@@ -19686,7 +19686,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(19)"
+          "verdict": "exit(81)"
         }
       },
       "directives": {
@@ -19752,7 +19752,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 69,
+        "exit": 208,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19760,7 +19760,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(69)"
+        "verdict": "exit(208)"
       },
       "package_after": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
       "package_before": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
@@ -19812,7 +19812,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 33,
+          "exit": 174,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -19824,7 +19824,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(33)",
+            "verdict": "exit(174)",
             "warnings": []
           },
           "stderr": "",
@@ -19834,7 +19834,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(33)"
+          "verdict": "exit(174)"
         }
       },
       "repeat_lupin": {
@@ -19892,7 +19892,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 218,
+        "exit": 223,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19900,7 +19900,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(218)"
+        "verdict": "exit(223)"
       },
       "repeat_package_after": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
       "repeat_package_before": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
@@ -19915,7 +19915,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 218,
+        "exit": 223,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19923,7 +19923,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(218)"
+        "verdict": "exit(223)"
       },
       "sha256": "b50266d29efc19e0eb18fc51673f98b4f71487f25caaa3326463b2342d56170c",
       "wolf": {
@@ -19935,7 +19935,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 69,
+        "exit": 208,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19943,7 +19943,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(69)"
+        "verdict": "exit(208)"
       }
     },
     {
@@ -318367,7 +318367,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 47,
+          "exit": 140,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -318379,7 +318379,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(47)",
+            "verdict": "exit(140)",
             "warnings": []
           },
           "stderr": "",
@@ -318389,7 +318389,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(47)"
+          "verdict": "exit(140)"
         }
       },
       "directives": {
@@ -318455,7 +318455,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 205,
+        "exit": 40,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318463,7 +318463,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(205)"
+        "verdict": "exit(40)"
       },
       "package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -318515,7 +318515,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 144,
+          "exit": 56,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -318527,7 +318527,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(144)",
+            "verdict": "exit(56)",
             "warnings": []
           },
           "stderr": "",
@@ -318537,7 +318537,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(144)"
+          "verdict": "exit(56)"
         }
       },
       "repeat_lupin": {
@@ -318595,7 +318595,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 218,
+        "exit": 245,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318603,7 +318603,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(218)"
+        "verdict": "exit(245)"
       },
       "repeat_package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "repeat_package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -318618,7 +318618,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 218,
+        "exit": 245,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318626,7 +318626,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(218)"
+        "verdict": "exit(245)"
       },
       "sha256": "1cc74a80a1014b45541aa52a3104236d6d530301939231e2902cafadd05fa0bd",
       "wolf": {
@@ -318638,7 +318638,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 205,
+        "exit": 40,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318646,7 +318646,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(205)"
+        "verdict": "exit(40)"
       }
     },
     {
@@ -321880,7 +321880,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 64,
+          "exit": 5,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -321892,7 +321892,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(64)",
+            "verdict": "exit(5)",
             "warnings": []
           },
           "stderr": "",
@@ -321902,7 +321902,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(64)"
+          "verdict": "exit(5)"
         }
       },
       "directives": {
@@ -321968,7 +321968,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 205,
+        "exit": 223,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -321976,7 +321976,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(205)"
+        "verdict": "exit(223)"
       },
       "package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -322028,7 +322028,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 166,
+          "exit": 95,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -322040,7 +322040,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(166)",
+            "verdict": "exit(95)",
             "warnings": []
           },
           "stderr": "",
@@ -322050,7 +322050,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(166)"
+          "verdict": "exit(95)"
         }
       },
       "repeat_lupin": {
@@ -322108,7 +322108,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 126,
+        "exit": 197,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -322116,7 +322116,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(126)"
+        "verdict": "exit(197)"
       },
       "repeat_package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "repeat_package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -322131,7 +322131,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 126,
+        "exit": 197,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -322139,7 +322139,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(126)"
+        "verdict": "exit(197)"
       },
       "sha256": "6ab860e263797b0ebd464fa34045b3fc809b60cab936b11b7e257fc70d4c7535",
       "wolf": {
@@ -322151,7 +322151,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 205,
+        "exit": 223,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -322159,7 +322159,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(205)"
+        "verdict": "exit(223)"
       }
     },
     {
@@ -335065,14 +335065,14 @@
             "phase_reached": "run",
             "protocol": 1,
             "seeded": false,
-            "stdout_inline": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-            "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+            "stdout_inline": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+            "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
             "verdict": "exit(0)",
             "warnings": []
           },
           "stderr": "",
-          "stdout": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-          "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+          "stdout": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+          "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
           "tool_exit": 0,
           "trap_kind": null,
           "trap_message": null,
@@ -335132,9 +335132,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9b2sKZG90X251bWJlcj0wCg==",
-        "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+        "stdout": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9ZGVuaWVkCmRvdF9udW1iZXI9MQo=",
+        "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
@@ -335201,14 +335201,14 @@
             "phase_reached": "run",
             "protocol": 1,
             "seeded": false,
-            "stdout_inline": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-            "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+            "stdout_inline": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+            "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
             "verdict": "exit(0)",
             "warnings": []
           },
           "stderr": "",
-          "stdout": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-          "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+          "stdout": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+          "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
           "tool_exit": 0,
           "trap_kind": null,
           "trap_message": null,
@@ -335260,9 +335260,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9b2sKZG90X251bWJlcj0wCg==",
-        "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+        "stdout": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9ZGVuaWVkCmRvdF9udW1iZXI9MQo=",
+        "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
@@ -335283,9 +335283,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9b2sKZG90X251bWJlcj0wCg==",
-        "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+        "stdout": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9ZGVuaWVkCmRvdF9udW1iZXI9MQo=",
+        "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
@@ -335303,9 +335303,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "missing: true\nmissing_number: true\ndot=ok\ndot_number=0\n",
-        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9b2sKZG90X251bWJlcj0wCg==",
-        "stdout_sha256": "6c16a255d165a3c48a86829aca6841c33354a8a3ca7fde22252e478a4224c50a",
+        "stdout": "missing: true\nmissing_number: true\ndot=denied\ndot_number=1\n",
+        "stdout_base64": "bWlzc2luZzogdHJ1ZQptaXNzaW5nX251bWJlcjogdHJ1ZQpkb3Q9ZGVuaWVkCmRvdF9udW1iZXI9MQo=",
+        "stdout_sha256": "a14500a5ce3563b852a64cb8c2687afb2f57d947d6308bd377350e455736405d",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
