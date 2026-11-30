@@ -438,6 +438,37 @@ class RuntimeBoundary(unittest.TestCase):
                 archive_symbols(path)
 
 
+GATE_SCRIPTS = ('ci/check', 'ci/backend-core', 'tests/backend/run-linux')
+
+
+def gate_steps(path):
+    """The step names a gate script runs (`step NAME ...` on a line that is not a comment)."""
+    import re
+    lines = [line for line in (ROOT / path).read_text().splitlines() if not line.lstrip().startswith('#')]
+    return set(re.findall(r'\bstep\s+"?([A-Za-z0-9_$.-]+)', '\n'.join(lines)))
+
+
+class RetiredChecks(unittest.TestCase):
+    def test_retired_checks_stay_retired_and_their_replacements_stay_live(self):
+        # tests/retired-checks.json: a retired check names what it protected and the live checks holding it now.
+        data = json.loads((ROOT / 'tests/retired-checks.json').read_text())
+        steps = {gate: gate_steps(gate) for gate in GATE_SCRIPTS}
+        texts = {gate: (ROOT / gate).read_text() for gate in GATE_SCRIPTS}
+        self.assertTrue(data['retired'])
+        for check in data['retired']:
+            with self.subTest(retired=check['name']):
+                self.assertTrue(check['why'].strip() and check['protected'].strip() and check['held_by'])
+                self.assertTrue((ROOT / check['record']).is_file(), 'a retired check keeps its record')
+                script = check['command'].split()[2]
+                mode = ' '.join(check['command'].split()[3:])
+                for gate in GATE_SCRIPTS:
+                    self.assertNotIn(check['name'], steps[gate], f'{check["name"]} is back in {gate}')
+                    self.assertNotIn(f'{script} {mode}'.strip(), texts[gate], f'{check["name"]} runs again in {gate}')
+                for replacement in check['held_by']:
+                    self.assertIn(replacement['step'], steps[replacement['gate']],
+                                  f'{replacement["step"]} no longer runs in {replacement["gate"]}')
+
+
 class InterpreterBudget(unittest.TestCase):
     def test_the_differ_default_budget_is_ten_million_and_documented(self):
         # Three region members need 1.25M to 4.63M steps (docs/HARNESS.md); a budget refusal stays named by the

@@ -1,0 +1,143 @@
+{
+ "format": 1,
+ "retired": [
+  {
+   "command": "python3 -I tests/memory/byte_assembly.py compare",
+   "gates": [
+    "ci/check"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "abi3-assembly-delta"
+    }
+   ],
+   "name": "byte-assembly-unchanged",
+   "protected": "the old core's emitted assembly changed only where a recorded change allows it",
+   "record": "tests/memory/byte-assembly-baseline.json",
+   "why": "asserts the sealed digest of wolf-toolchain.toml, so after any pin move it can only report that the pin moved"
+  },
+  {
+   "command": "python3 -I tests/types/fn09_delta.py --self-test",
+   "gates": [
+    "tests/backend/run-linux"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "pin-ledger"
+    },
+    {
+     "gate": "ci/check",
+     "step": "numeric-membership"
+    },
+    {
+     "gate": "ci/check",
+     "step": "types-census"
+    }
+   ],
+   "name": "fn09-delta",
+   "protected": "a measured tranche lost no baseline core row or `same` row, and gained no row outside its frozen tranches",
+   "record": "tests/types/fn09-language-delta.json",
+   "why": "hashes the live tests/oracle.json (its run-row denominator and its saved inputs digest), so after any oracle re-record it can only report that the oracle was re-recorded"
+  },
+  {
+   "command": "python3 -I tests/types/fn09b_delta.py --self-test",
+   "gates": [
+    "tests/backend/run-linux"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "pin-ledger"
+    },
+    {
+     "gate": "ci/check",
+     "step": "numeric-membership"
+    },
+    {
+     "gate": "ci/check",
+     "step": "types-census"
+    }
+   ],
+   "name": "fn09b-delta",
+   "protected": "a measured tranche lost no baseline core row or `same` row, and gained no row outside its frozen tranches",
+   "record": "tests/types/fn09b-language-delta.json",
+   "why": "hashes the live tests/oracle.json (its run-row denominator and its saved inputs digest), so after any oracle re-record it can only report that the oracle was re-recorded"
+  },
+  {
+   "command": "python3 -I tests/types/f3b_delta.py --self-test",
+   "gates": [
+    "tests/backend/run-linux"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "pin-ledger"
+    },
+    {
+     "gate": "ci/check",
+     "step": "numeric-membership"
+    },
+    {
+     "gate": "ci/check",
+     "step": "types-census"
+    }
+   ],
+   "name": "f3b-delta",
+   "protected": "a measured tranche lost no baseline core row or `same` row, and gained no row outside its frozen tranches",
+   "record": "tests/types/f3b-language-delta.json",
+   "why": "hashes the live tests/oracle.json (its run-row denominator and its saved inputs digest), so after any oracle re-record it can only report that the oracle was re-recorded"
+  },
+  {
+   "command": "python3 -I tests/types/f3c_delta.py --self-test",
+   "gates": [
+    "tests/backend/run-linux"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "pin-ledger"
+    },
+    {
+     "gate": "ci/check",
+     "step": "numeric-membership"
+    },
+    {
+     "gate": "ci/check",
+     "step": "types-census"
+    }
+   ],
+   "name": "f3c-delta",
+   "protected": "a measured tranche lost no baseline core row or `same` row, and gained no row outside its frozen tranches",
+   "record": "tests/types/f3c-language-delta.json",
+   "why": "hashes the live tests/oracle.json (its run-row denominator and its saved inputs digest), so after any oracle re-record it can only report that the oracle was re-recorded"
+  },
+  {
+   "command": "python3 -I tests/types/byte_layout_delta.py --self-test",
+   "gates": [
+    "ci/check",
+    "tests/backend/run-linux"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "pin-ledger"
+    },
+    {
+     "gate": "ci/check",
+     "step": "numeric-membership"
+    },
+    {
+     "gate": "ci/check",
+     "step": "types-census"
+    }
+   ],
+   "name": "byte-layout-delta",
+   "protected": "a measured tranche lost no baseline core row or `same` row, and gained no row outside its frozen tranches",
+   "record": "tests/types/byte-layout-language-delta.json",
+   "why": "hashes the live tests/oracle.json (its run-row denominator and its saved inputs digest), so after any oracle re-record it can only report that the oracle was re-recorded"
+  }
+ ],
+ "scope": "checks retired from the live gate when the pins moved to wolf 0.2.42, each with what it protected and the live checks that now hold that property; their records stay committed and are not rewritten. A frame row in tests/frame.py fails when a retired name reappears in a gate or a listed replacement stops existing."
+}
