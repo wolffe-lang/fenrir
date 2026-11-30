@@ -9,7 +9,7 @@
    "held_by": [
     {
      "gate": "ci/check",
-     "step": "abi3-assembly-delta"
+     "step": "own-value-delta"
     }
    ],
    "name": "byte-assembly-unchanged",
@@ -137,7 +137,23 @@
    "protected": "a measured tranche lost no baseline core row or `same` row, and gained no row outside its frozen tranches",
    "record": "tests/types/byte-layout-language-delta.json",
    "why": "hashes the live tests/oracle.json (its run-row denominator and its saved inputs digest), so after any oracle re-record it can only report that the oracle was re-recorded"
+  },
+  {
+   "command": "python3 -I tests/backend/abi3_delta.py check",
+   "gates": [
+    "ci/check"
+   ],
+   "held_by": [
+    {
+     "gate": "ci/check",
+     "step": "own-value-delta"
+    }
+   ],
+   "name": "abi3-assembly-delta",
+   "protected": "every core row sealed before the wolf-abi-3 port emits the assembly and FIR text it emitted then, apart from the rewritten list calls",
+   "record": "tests/backend/abi3-assembly-baseline.json",
+   "why": "fenrir#31 changes the emitted text of a row it seals (memory/enum_union_take: its arm binding is now copied), which no list-call normalization can allow; own-value-delta seals the text of all 444 core rows byte for byte at the compiler before fenrir#31 and allows a change only on the rows listed in advance in tests/backend/own-value-changes.json"
   }
  ],
- "scope": "checks retired from the live gate when the pins moved to wolf 0.2.42, each with what it protected and the live checks that now hold that property; their records stay committed and are not rewritten. A frame row in tests/frame.py fails when a retired name reappears in a gate or a listed replacement stops existing."
+ "scope": "checks retired from the live gate, each with what it protected and the live checks that now hold that property: six when the pins moved to wolf 0.2.42, and abi3-assembly-delta with fenrir#31; their records stay committed and are not rewritten. A frame row in tests/frame.py fails when a retired name reappears in a gate or a listed replacement stops existing."
 }
