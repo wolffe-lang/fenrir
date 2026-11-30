@@ -1,6 +1,70 @@
 {
- "count": 0,
- "differences": [],
+ "count": 7,
+ "differences": [
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/for_binding_elem_move.lu",
+   "interpreter": "differs, measured at 22e9474: prints `0 0`, the reference `1 5`; a list moved out of a `for` binding still writes the walked list",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: prints `0 0`, the reference `1 5`",
+   "unit": "F3b"
+  },
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/for_binding_lend.lu",
+   "interpreter": "differs, measured at 22e9474: prints `3 3`, the reference `2 2`; a `mut` lend of a `for` binding grows the walked list",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: prints `3 3`, the reference `2 2`",
+   "unit": "F3b"
+  },
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/for_binding_let_move.lu",
+   "interpreter": "differs, measured at 22e9474: prints `0 0`, the reference `1 3`; a `let` moved out of a `for` binding still writes the walked list",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: prints `0 0`, the reference `1 3`",
+   "unit": "F3b"
+  },
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/for_binding_return_mut.lu",
+   "interpreter": "differs, measured at 22e9474: prints `0`, the reference `1`; a `for` binding returned out of a `mut` walk still shares the walked element",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: prints `0`, the reference `1`",
+   "unit": "F3b"
+  },
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/for_binding_struct_init.lu",
+   "interpreter": "differs, measured at 22e9474: prints `0 0`, the reference `1 3`; a struct built from a `for` binding still shares the walked element",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: prints `0 0`, the reference `1 3`",
+   "unit": "F3b"
+  },
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/for_binding_var_lend.lu",
+   "interpreter": "differs, measured at 22e9474: prints `3 3`, the reference `2 2`; a `var` made from a `for` binding still grows the walked list",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: prints `3 3`, the reference `2 2`",
+   "unit": "F3b"
+  },
+  {
+   "closes": "fenrir#31",
+   "file": "corpus/memory/list_read_answers_own_value.lu",
+   "interpreter": "differs, measured at 22e9474: 5 of its 10 lines differ (`bind first`, `bind last`, `struct`, `mut param`, `source write`): the answer and the list still share the element; `get`, `first` and `last` and their bindings share the element instead of answering their own value (wolf-lang#1184)",
+   "issue": "fenrir#31",
+   "must_land": "a `for` binding and a `get`/`first`/`last` answer that hold their own value (fenrir#31, wolf-lang#1169 and #1184); then the row joins the core",
+   "native": "differs, measured at 22e9474: 5 of its 10 lines differ (`bind first`, `bind last`, `struct`, `mut param`, `source write`): the answer and the list still share the element",
+   "unit": "F3b"
+  }
+ ],
  "format": 1,
  "scope": "census rows fenrir types that differ from the reference on an engine until a named step lands; each is outside the core and the corpus selection (tools/censuslib.py named_differences). The count is held: adding an entry is a visible change that requires review."
 }
