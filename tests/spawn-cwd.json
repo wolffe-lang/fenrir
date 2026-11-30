@@ -45,6 +45,10 @@
       "how": "resolves its output root (mode_cases.py paths)",
       "evidence": "return Path(out).resolve()"
     },
+    "tests/memory/mut_assign.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/memory/outer_write.py": {
       "how": "resolves its output root and names every file absolutely",
       "evidence": "out = a.out.resolve()"
