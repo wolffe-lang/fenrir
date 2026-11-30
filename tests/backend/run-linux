@@ -89,6 +89,7 @@ if in_proof 2; then step region-cases-native python3 -I tests/memory/region_case
 if in_proof 2; then step outer-write-native python3 -I tests/memory/outer_write.py check --compiler target/fenrir --engine native --out target/backend-linux/outer-write; fi
 if in_proof 2; then step byte-runtime-boundary python3 -I tests/memory/byte_runtime.py --out "$root/target/backend-linux/byte-runtime"; fi
 if in_proof 2; then step byte-list-native python3 -I tests/memory/byte_lists.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/byte-list"; fi
+if in_proof 2; then step own-values-native python3 -I tests/memory/own_values.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/own-values"; fi
 if in_proof 1; then step enum-native python3 -I tests/backend/enums.py --out target/backend-enums --compiler target/fenrir --native; fi
 if in_proof 1; then step collections-native python3 -I tests/backend/collections.py target/fenrir --out target/backend-collections --native; fi
 if in_proof 1; then step recursive-native python3 -I tests/backend/recursive.py target/fenrir --out target/backend-linux/recursive --native; fi
