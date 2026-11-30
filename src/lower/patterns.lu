@@ -291,7 +291,11 @@ fn match_value(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int 
                 let b = copy binds[bi]
                 bi += 1
                 if b.ty != 0 && b.decl >= 0 {
-                    let x = load(mut l, b.slot, b.path, b.ty, at)
+                    var x = load(mut l, b.slot, b.path, b.ty, at)
+                    // fenrir#31 ([gram.pat.let]): an arm binding holds its own value; copied unless the arm only reads it.
+                    if !reads_only(s, t, l, b.decl, body) || (guard >= 0 && !reads_only(s, t, l, b.decl, guard)) {
+                        x = copied(t, mut l, x, t.decls[b.decl].ty, at)
+                    }
                     let own = new_slot(mut l, b.ty)
                     l.slot_of[b.decl] = own
                     store(mut l, own, List[int](), x, at)
