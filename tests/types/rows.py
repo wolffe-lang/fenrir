@@ -243,18 +243,18 @@ ROWS = [
     dict(name='let-map-store', anchor='gram.item.let',
          source=program('    let m = Map[str, int]()\n    m["k"] = 1\n    let v = m["k"] else 0\n    print("{v}")\n'),
          exit=0, checks=[['decl', 'Name', 3, 5, 'let', 2, 9]]),
-    # A `for` binding and a `match` arm's binding keep every write refused. What a store through a
-    # `for` binding reaches is unsettled: the released compiler writes the list (`0 0`), the released
-    # interpreter a copy (`1 3`), so fenrir refuses it and pins the compiler's acceptance as a difference.
+    # [gram.pat.let] (wolf-lang#1169, fenrir#31): a `for` binding holds its own value, so an element store through it
+    # is accepted and writes only that value; both released tools answer `exit(0)`.
     dict(name='for-binding-element-store', anchor='gram.item.let',
          source=program('    let rows = [[1, 2], [3, 4]]\n    for row in rows {\n        row[0] = 0\n    }\n'),
-         exit=2, code='E0410', location=[4, 9], differs='exit(0)'),
-    # The match row's scrutinee is a `read` parameter, which the released compiler names instead.
+         exit=0),
+    # [mem.tier0.mode.read] (wolf-lang#366): a match binding of a `read` parameter's value is lent, so an element
+    # store through it is the write through the parameter, E1014, as the released compiler answers.
     dict(name='match-binding-element-store', anchor='gram.item.let',
          source=program('    print("{f(E.A([1, 2]))}")\n',
                         'enum E { A(List[int]), B }\nfn f(v: E) -> int {\n    match v {\n        A(xs) => {\n'
                         '            xs[0] = 5\n            xs[0]\n        }\n        B => 0\n    }\n}\n'),
-         exit=2, code='E0410', location=[5, 13], differs='fail(E1014) E1014@5:13'),
+         exit=2, code='E1014', location=[5, 13], reference=True),
     # [gram.item.let] with [mem.tier0.mode.mut]: a `mut` lend writes its place, so a `let` binding is not
     # lent `mut`; the released tools accept it (the difference is pinned, wolf-lang#1173), while an
     # element a `let` reaches through an index is lent as it is stored.
