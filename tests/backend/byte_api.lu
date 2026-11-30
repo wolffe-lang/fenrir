@@ -56,7 +56,7 @@ fn main() -> int {
     let again = fir.format(parsed) else |_| { return 5 }
     if again != text { return 6 }
     let assembly = x86.emit(base) else |_| { return 7 }
-    if !assembly.contains("movq $1, %rdi\ncall __wolf_rt_list_new") { return 8 }
+    if !assembly.contains("movq $1, %rdi\ncall __wolf_rt_list32_new") { return 8 }
     let answer = interp.run(base, 8, 1048576) else |_| { return 9 }
     if answer.kind != "exit" || answer.status != 255 || answer.steps != 8 { return 10 }
     let exact = interp.run(base, 8, answer.bytes) else |_| { return 11 }
