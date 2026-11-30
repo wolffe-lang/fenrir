@@ -6,6 +6,10 @@
   and a list read copies an element that holds a list or map. An arm binding of
   a `read` parameter's value is lent, so a store through it is E1014. The
   fifteen rows held for this join the core: 459 of 861 run rows.
+  `own-value-delta` seals the 444 earlier core rows' emitted text and allows a
+  change only on six rows listed before the change; `abi3-assembly-delta`,
+  which sealed 424 of them and could not allow this one, is retired with its
+  record kept.
 
 - A whole assignment to a `mut` parameter reaches the caller again when the
   parameter is declared after a match that settles a bare arm name as a nullary
