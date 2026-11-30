@@ -19,7 +19,9 @@ set `FENRIR_ORACLE_SANDBOX=1` there. The environment flag is an assertion by the
 container launcher, not a sandbox itself. The launcher must supply the memory
 cgroup, CPU allocation and a reaping pid 1, and must not expose host process
 namespaces. Each child additionally inherits a 3 GiB address-space limit.
-Workers default to three; six is the maximum. A timeout is an explicit oracle
+The recorder refuses to run as uid 0, inside the container too: corpus rows
+about privilege (`os/chroot_rows.lu` asks for a process that is not privileged)
+answer for a privileged process there. Workers default to three; six is the maximum. A timeout is an explicit oracle
 error, never a skip or agreement. Scratch directories belong to the invocation,
 under `target/`; each row has a read-only copied package. Every native run,
 classification call, declared-phase call and dynamic lupin call gets a separate
