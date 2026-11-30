@@ -45,7 +45,29 @@ def recorded_move(start, target, ledgers=None):
     return len(seen)
 
 
-def validate(census, verdicts=None):
+def pin_gains(start, target, ledgers=None):
+    """The rows the recorded pin moves on the path from `start` to `target` added to the core as new sources.
+
+    A row counts only when a ledger on that path lists it in `core_added` and places it, among its new rows,
+    in milestone `core`; a ledger off the path (a stale or sideways identity) admits nothing.
+    """
+    if ledgers is None:
+        ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
+    by_old = {json.dumps(l['old_reference'], sort_keys=True): l for l in ledgers}
+    gains, seen, here = set(), set(), start
+    while here != target:
+        key = json.dumps(here, sort_keys=True)
+        if key in seen or key not in by_old:
+            return set()
+        seen.add(key)
+        step = by_old[key]
+        placed = {r['file'] for r in step.get('new_rows', []) if r.get('placement') == 'core'}
+        gains |= set(step.get('core_added', [])) & placed
+        here = step['new_reference']
+    return gains
+
+
+def validate(census, verdicts=None, ledgers=None):
     model = json.loads((ROOT / 'tests/types/fn08-membership.json').read_text())
     baseline_path = ROOT / 'tests/numeric/baseline.json'
     assert hashlib.sha256(baseline_path.read_bytes()).hexdigest() == model['inputs_sha256']['tests/lower/core-verdicts.json'], 'frozen baseline digest changed'
@@ -75,13 +97,16 @@ def validate(census, verdicts=None):
     met = units[:units.index(f3['met_through']) + 1] if f3.get('met_through') else ()
     later = {name for unit in met for name in f3['members'][unit]}
     assert not later & (original | inside), 'an F3 member is also placed in F2'
-    assert selected <= original | inside | later, 'unruled or later-milestone row entered F2: ' + str(sorted(selected - original - inside - later))
-    for name in selected - original - later:
+    # A pin move's new sources enter the core only through its recorded ledger (core_added, placed `core`).
+    live = verdicts if verdicts is not None else json.loads((ROOT / 'tests/lower/core-verdicts.json').read_text())
+    gained = pin_gains(baseline['identity'], live['identity'], ledgers)
+    assert selected <= original | inside | later | gained, 'unruled or later-milestone row entered F2: ' + str(sorted(selected - original - inside - later - gained))
+    for name in selected - original - later - gained:
         assert current[name]['sha256'] == frozen[name]['sha256'], 'changed frozen corpus source: ' + name
     if verdicts is not None:
         observed = {r['file']: r for r in verdicts['rows']}
         assert len(observed) == len(verdicts['rows']) and set(observed) == selected, 'incomplete execution selection'
-        recorded_move(baseline['identity'], verdicts['identity'])
+        recorded_move(baseline['identity'], verdicts['identity'], ledgers)
         bad = [name for name, row in observed.items() if row['verdict'] != 'same']
         assert not bad, 'non-parity execution rows: ' + str(sorted(bad))
         assert verdicts['counts']['same'] == len(selected), 'execution count disagrees'
@@ -155,6 +180,29 @@ def main():
                         print('PASS numeric-membership-rejects-' + label)
                     else:
                         raise AssertionError('membership accepted an ' + label)
+            if verdicts is not None:
+                start = json.loads((ROOT / 'tests/numeric/baseline.json').read_text())['identity']
+                ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
+                gains = pin_gains(start, verdicts['identity'], ledgers)
+                if gains:
+                    gain = sorted(gains)[0]
+                    last = next(i for i, l in enumerate(ledgers) if gain in l.get('core_added', []))
+                    for label in ('unledgered-gain', 'gain-placed-elsewhere', 'ledger-off-the-path'):
+                        broken = copy.deepcopy(ledgers)
+                        step = broken[last]
+                        if label == 'unledgered-gain':
+                            step['core_added'] = [f for f in step['core_added'] if f != gain]
+                        elif label == 'gain-placed-elsewhere':
+                            next(r for r in step['new_rows'] if r['file'] == gain)['placement'] = 'F7'
+                        else:
+                            digest = step['old_reference']['oracle_pins_sha256']
+                            step['old_reference'] = dict(step['old_reference'], oracle_pins_sha256=('0' if digest[0] != '0' else '1') + digest[1:])
+                        try:
+                            validate(census, None, broken)
+                        except AssertionError:
+                            print('PASS numeric-membership-rejects-' + label)
+                        else:
+                            raise AssertionError('membership accepted ' + label)
         print('PASS numeric-membership original=180 predicted=60 current=' + str(len(selected)) + ' beyond-prediction=' + str(len(selected - original - predicted)))
         return 0
     except AssertionError as exc:
