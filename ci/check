@@ -66,6 +66,7 @@ step mode-cases python3 -I tests/memory/mode_cases.py check --compiler "$root/ta
 step region-cases python3 -I tests/memory/region_cases.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/region-cases"
 step outer-write python3 -I tests/memory/outer_write.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/outer-write" --reference
 step mut-assign python3 -I tests/memory/mut_assign.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/mut-assign" --reference
+step own-values python3 -I tests/memory/own_values.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/own-values" --reference
 step byte-list-api python3 -I tests/memory/byte_lists.py api --out "$root/target/byte-list-api"
 step byte-list-reference python3 -I tests/memory/byte_lists.py reference --out "$root/target/byte-list-reference"
 step byte-list-interpreter python3 -I tests/memory/byte_lists.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/byte-list-interpreter"
