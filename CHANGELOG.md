@@ -1,5 +1,11 @@
 ## Unreleased
 
+- A whole assignment to a `mut` parameter reaches the caller again when the
+  parameter is declared after a match that settles a bare arm name as a nullary
+  variant (fenrir#35): the checker renumbered the declarations but not their
+  parameter modes, so such a parameter lost its value-result write-back on both
+  engines.
+
 - `fenrir --version` prints `fenrir 0.1.0`, what `version()` in `src/main.lu`
   returns, and exits 0; the driver row holds the printed line to that
   constant. Any other use of `--version` is a usage error, as before.
