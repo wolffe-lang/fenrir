@@ -96,6 +96,74 @@ class NamedDifferences(unittest.TestCase):
         self.assertEqual(censuslib.counts(rows)['named-difference'], 0)
 
 
+class NamedRefusals(unittest.TestCase):
+    """tests/types/core-refusals.json: a row fenrir refuses with a stated code while the reference accepts it,
+    held outside the core until the issue its entry names lands."""
+    def listed(self, *files, count=None, code='E0410', issue='fenrir#31', why='x'):
+        return dict(format=1, count=len(files) if count is None else count,
+                    refusals=[dict(file=f, code=code, issue=issue, why=why) for f in files])
+
+    def refused(self, code='E0410', **extra):
+        return row('core', 2, [code, 14, 9], file='corpus/a.lu', **extra)
+
+    def test_a_listed_row_refused_with_its_code_is_a_named_refusal_outside_the_core(self):
+        rows = [self.refused(), row('core', 0, file='corpus/b.lu')]
+        self.assertEqual(censuslib.named_refusals(rows, self.listed('corpus/a.lu')), [])
+        self.assertEqual([r['cls'] for r in rows], ['named-refusal', 'core'])
+        self.assertEqual(censuslib.gate(rows), [])
+        c = censuslib.counts(rows)
+        self.assertEqual((c['core'], c['named-refusal']), (1, 1))
+
+    def test_a_refusal_by_any_other_code_is_not_accepted_by_the_class(self):
+        for code in ('E0401', 'E1014', 'F0001'):
+            rows = [self.refused(code)]
+            problems = censuslib.named_refusals(rows, self.listed('corpus/a.lu'))
+            self.assertEqual(len(problems), 1, code)
+            self.assertEqual(rows[0]['cls'], 'core')
+            self.assertEqual(len(censuslib.gate(rows)), 1)
+            print('PASS named-refusal-rejects ' + problems[0])
+
+    def test_a_listed_row_fenrir_types_or_the_reference_refuses_fails(self):
+        for case in (row('core', 0, file='corpus/a.lu'),
+                     row('oracle-refused', 2, ['E0410', 14, 9], oracle='refused', oracle_code='E0410',
+                         oracle_at=[14, 9], file='corpus/a.lu'),
+                     row('out-of-core', 4, ['F0001', 1, 1, 'x'], construct='x', file='corpus/a.lu')):
+            problems = censuslib.named_refusals([case], self.listed('corpus/a.lu'))
+            self.assertEqual(len(problems), 1, case)
+            print('PASS named-refusal-rejects ' + problems[0])
+
+    def test_an_entry_names_its_code_an_issue_and_a_reason(self):
+        for field, value in (('code', ''), ('code', 'E41'), ('issue', ''), ('issue', 'wolf-lang#1169'), ('why', ' ')):
+            listed = self.listed('corpus/a.lu')
+            listed['refusals'][0][field] = value
+            rows = [self.refused()]
+            problems = censuslib.named_refusals(rows, listed)
+            self.assertEqual(len(problems), 1, (field, value))
+            self.assertEqual(rows[0]['cls'], 'core')
+            print('PASS named-refusal-rejects ' + problems[0])
+
+    def test_the_count_is_held_and_every_entry_names_one_row(self):
+        for listed in (self.listed('corpus/a.lu', count=2), self.listed('corpus/a.lu', 'corpus/gone.lu'),
+                       self.listed('corpus/a.lu', 'corpus/a.lu')):
+            problems = censuslib.named_refusals([self.refused()], listed)
+            self.assertTrue(problems, listed)
+            print('PASS named-refusal-rejects ' + problems[0])
+
+    def test_a_named_refusal_that_stops_refusing_fails_the_gate(self):
+        rows = [self.refused()]
+        censuslib.named_refusals(rows, self.listed('corpus/a.lu'))
+        rows[0].update(typed=0, code=None)
+        problems = censuslib.gate(rows)
+        self.assertEqual(len(problems), 1)
+        print('PASS named-refusal-rejects ' + problems[0])
+
+    def test_no_list_changes_nothing(self):
+        rows = [self.refused()]
+        self.assertEqual(censuslib.named_refusals(rows, self.listed()), [])
+        self.assertEqual(rows[0]['cls'], 'core')
+        self.assertEqual(censuslib.counts(rows)['named-refusal'], 0)
+
+
 class Prediction(unittest.TestCase):
     class Tree:
         """Small AST-interface fixtures, independent of a compiler binary."""

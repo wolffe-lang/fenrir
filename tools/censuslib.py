@@ -591,6 +591,48 @@ def named_differences(rows, listed):
     return problems
 
 
+def named_refusals(rows, listed):
+    """Apply tests/types/core-refusals.json: a listed row the census would put in the core becomes a
+    `named-refusal`, outside the core and the corpus selection, only when fenrir refuses it with exactly the
+    code its entry states, the reference accepts it, and the entry names an issue (`fenrir#N`). Answers each
+    failed condition: a refusal by any other code or none, a listed row fenrir types or the census puts
+    elsewhere, an entry without a code, an issue or a reason, an entry naming no row or named twice, and a
+    held count that is not the entries' own (adding an entry is a visible change, as for named differences)."""
+    import re
+    problems = []
+    entries = listed.get('refusals', [])
+    files = [entry['file'] for entry in entries]
+    if listed.get('count') != len(entries):
+        problems.append(f'core-refusals count {listed.get("count")} is held, but {len(entries)} entries are listed')
+    for name in sorted({f for f in files if files.count(f) > 1}):
+        problems.append(f'core-refusals {name} is listed twice')
+    complete = set()
+    for entry in entries:
+        missing = [what for what, ok in (
+            ('refusal code', re.fullmatch(r'E\d{4}', str(entry.get('code') or ''))),
+            ('issue', re.fullmatch(r'fenrir#\d+', str(entry.get('issue') or ''))),
+            ('reason', str(entry.get('why') or '').strip())) if not ok]
+        problems += [f'core-refusals {entry.get("file")} names no {what}' for what in missing]
+        if not missing:
+            complete.add(entry['file'])
+    by_file = {r['file']: r for r in rows}
+    for entry in entries:
+        r = by_file.get(entry['file'])
+        if entry['file'] not in complete:
+            continue
+        if r is None:
+            problems.append(f'core-refusals {entry["file"]} names no census row')
+        elif r['cls'] != 'core' or r['oracle'] != 'accepted':
+            problems.append(f'core-refusals {entry["file"]} is listed as a named refusal, but the census puts it '
+                            f'{r["cls"]} (reference {r["oracle"]})')
+        elif r['typed'] != 2 or not r['code'] or r['code'][0] != entry.get('code'):
+            problems.append(f'core-refusals {entry["file"]} is listed as refused with {entry.get("code")}, but '
+                            f'fenrir answers {r["typed"]} {r["code"]}')
+        else:
+            r['cls'] = 'named-refusal'
+    return problems
+
+
 def gate(rows):
     """Every failed condition, by row. An empty list is a pass."""
     problems = []
@@ -613,6 +655,8 @@ def gate(rows):
             problems.append(f'{r["file"]}: core row refused: {r["code"]}')
         elif r['cls'] == 'named-difference' and status != 0:
             problems.append(f'{r["file"]}: a named difference no longer types: {r["code"]}')
+        elif r['cls'] == 'named-refusal' and status != 2:
+            problems.append(f'{r["file"]}: a named refusal is no longer refused: typed status {status}')
         elif r['cls'] == 'oracle-refused' and status != 0 and r['oracle_code'] is not None:
             if code != r['oracle_code'] or r['code'][1:] != r['oracle_at']:
                 problems.append(f'{r["file"]}: refused with {r["code"]}, the oracle with {r["oracle_code"]} at {r["oracle_at"]}')
@@ -621,7 +665,7 @@ def gate(rows):
 
 def counts(rows):
     c = {name: sum(r['cls'] == name for r in rows)
-         for name in ('core', 'named-difference', 'oracle-refused', 'out-of-core', 'syntax-refused')}
+         for name in ('core', 'named-difference', 'named-refusal', 'oracle-refused', 'out-of-core', 'syntax-refused')}
     refused = [r for r in rows if r['cls'] == 'oracle-refused']
     c['oracle-refused-fenrir-accepts'] = sum(r['typed'] == 0 for r in refused)
     c['oracle-refused-same-code'] = sum(bool(r['typed'] != 0 and r['code'] and r['code'][0] == r['oracle_code']) for r in refused)
