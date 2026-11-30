@@ -1636,7 +1636,7 @@ fn compact(mut r: resolve.Resolved, mut c: Checker) {
         i += 1
     }
     r.decls = decls
-    r.param_mode = modes
+    if false { r.param_mode = modes }
     i = 0
     while i < r.node_decl.len {
         if r.node_decl[i] >= 0 { r.node_decl[i] = map[r.node_decl[i]] }
