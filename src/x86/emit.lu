@@ -196,41 +196,48 @@ fn emit_instruction(mut out: List[byte], m: fir.Module, frame: Frame, function: 
     } else if op == "list" {
         // Packed bytes have a distinct stride; every other element keeps its words.
         let size = list_storage_bytes(m, ins.ty)
-        fir.text(mut out, "movq ${size}, %rdi\ncall __wolf_rt_list_new\n"); save(mut out, dest, "rax")
+        fir.text(mut out, "movq ${size}, %rdi\ncall __wolf_rt_list32_new\n"); save(mut out, dest, "rax")
     } else if op == "push" {
-        load(mut out, slots, ins.uses[0], "rdi"); address(mut out, slots, ins.uses[1], "rsi")
-        fir.text(mut out, "call __wolf_rt_list_push\n")
+        // Each list32 entry that moves elements takes their size, the same for every call on one list.
+        let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
+        load(mut out, slots, ins.uses[0], "rdi"); fir.text(mut out, "movq ${elem}, %rsi\n"); address(mut out, slots, ins.uses[1], "rdx")
+        fir.text(mut out, "call __wolf_rt_list32_push\n")
     } else if op == "get" {
+        let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
         load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi")
         if fir.is_bytes(m, slots.types[ins.uses[0]]) { fir.text(mut out, "movq $0, {dest}(%rbp)\n") }
-        fir.text(mut out, "leaq {dest}(%rbp), %rdx\ncall __wolf_rt_list_read\ncmpq $0, %rax\njne {label}_ok\n")
+        fir.text(mut out, "movq ${elem}, %rdx\nleaq {dest}(%rbp), %rcx\ncall __wolf_rt_list32_read\ncmpq $0, %rax\njne {label}_ok\n")
         trap(mut out, m, ins.site, 3)
         fir.text(mut out, "{label}_ok:\n")
     } else if op == "set" {
-        load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi"); address(mut out, slots, ins.uses[2], "rdx")
-        fir.text(mut out, "call __wolf_rt_list_write\ncmpq $0, %rax\njne {label}_ok\n")
+        let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
+        load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi")
+        fir.text(mut out, "movq ${elem}, %rdx\n"); address(mut out, slots, ins.uses[2], "rcx")
+        fir.text(mut out, "call __wolf_rt_list32_write\ncmpq $0, %rax\njne {label}_ok\n")
         trap(mut out, m, ins.site, 3)
         fir.text(mut out, "{label}_ok:\n")
     } else if op == "read" || op == "pop" {
         // The runtime writes the element after the option's tag word on a hit.
         let payload = dest + 8
+        let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
         load(mut out, slots, ins.uses[0], "rdi")
         if fir.is_bytes(m, slots.types[ins.uses[0]]) { fir.text(mut out, "movq $0, {payload}(%rbp)\n") }
         if op == "read" {
             load(mut out, slots, ins.uses[1], "rsi")
-            fir.text(mut out, "leaq {payload}(%rbp), %rdx\ncall __wolf_rt_list_read\n")
+            fir.text(mut out, "movq ${elem}, %rdx\nleaq {payload}(%rbp), %rcx\ncall __wolf_rt_list32_read\n")
         } else {
-            fir.text(mut out, "leaq {payload}(%rbp), %rsi\ncall __wolf_rt_list_pop\n")
+            fir.text(mut out, "movq ${elem}, %rsi\nleaq {payload}(%rbp), %rdx\ncall __wolf_rt_list32_pop\n")
         }
         option(mut out, m, ins, dest, label)
     } else if op == "slice" {
         // 0 <= lo <= hi <= len as two unsigned compares, then one runtime copy.
+        let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
         load(mut out, slots, ins.uses[0], "rdi")
         fir.text(mut out, "call __wolf_rt_list_len\n")
         load(mut out, slots, ins.uses[1], "rcx"); load(mut out, slots, ins.uses[2], "rdx")
         fir.text(mut out, "cmpq %rax, %rdx\nja {label}_bounds\ncmpq %rdx, %rcx\nja {label}_bounds\n")
         load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi"); load(mut out, slots, ins.uses[2], "rdx")
-        fir.text(mut out, "call __wolf_rt_list_slice\n"); save(mut out, dest, "rax")
+        fir.text(mut out, "movq ${elem}, %rcx\ncall __wolf_rt_list32_slice\n"); save(mut out, dest, "rax")
         fir.text(mut out, "jmp {label}_ok\n{label}_bounds:\n")
         trap(mut out, m, ins.site, 3)
         fir.text(mut out, "{label}_ok:\n")
@@ -260,8 +267,9 @@ fn emit_instruction(mut out: List[byte], m: fir.Module, frame: Frame, function: 
             fir.text(mut out, "call __wolf_rt_region_bytes\n"); save(mut out, dest, "rax")
         } else { fir.text(mut out, "call __wolf_rt_live_region_bytes\n"); save(mut out, dest, "rax") }
     } else if op == "reserve" {
+        let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
         load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi")
-        fir.text(mut out, "call __wolf_rt_list_reserve\n")
+        fir.text(mut out, "movq ${elem}, %rdx\ncall __wolf_rt_list32_reserve\n")
     } else if op == "map" {
         let key = fir.map_key(m, ins.ty)
         let kind = if key == 3 then 1 else 0
