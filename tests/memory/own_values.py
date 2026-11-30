@@ -209,7 +209,7 @@ def seal(compiler, out_path):
         work = Path(os.environ.get('TMPDIR', '/tmp')) / 'own-values-seal' / name
         work.mkdir(parents=True, exist_ok=True)
         (work / 'main.lu').write_text(source)
-        fir = run([compiler, '--emit=fir', work / 'main.lu'], work)
+        fir = run([compiler, '--emit=fir', 'main.lu'], work)  # relative: the FIR names its source file
         assert fir.returncode == 0, f'{name}: the compiler before the change refuses it ({fir.returncode})'
         sealed[name] = digest(fir.stdout)
         print(f'PASS own-values-seal {name}', flush=True)
@@ -226,7 +226,7 @@ def check(compiler, engine, out):
         work = out / name
         work.mkdir(parents=True, exist_ok=True)
         (work / 'main.lu').write_text(source)
-        fir = run([compiler, '--emit=fir', work / 'main.lu'], work)
+        fir = run([compiler, '--emit=fir', 'main.lu'], work)  # relative: the FIR names its source file
         if kind in ('refuse', 'scope'):
             got = first_error(fir.stderr)
             ok = fir.returncode == (2 if kind == 'refuse' else 4) and got == answer
