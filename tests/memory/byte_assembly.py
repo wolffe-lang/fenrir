@@ -5,6 +5,11 @@ Allowed changes are identified per source row from actual typed byte-list
 uses/declarations or explicit byte-list annotations. View-only uses may remain
 unchanged; every row outside the frozen set must keep identical assembly.
 No machine name, absolute source path or captured program output is serialized.
+
+`compare` left the live gate when the pins moved to wolf 0.2.42: it asserts the
+sealed digest of wolf-toolchain.toml, so after any pin move it can only report
+that the pin moved. The sealed record and the self-test stay; the port's own
+assembly property is tests/backend/abi3_delta.py's.
 """
 import argparse
 import hashlib
