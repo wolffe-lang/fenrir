@@ -470,7 +470,7 @@
  },
  "format": 1,
  "identity": {
-  "oracle_table_sha256": "42a26e6fbc1fd1b2c168035cd8a4d9cde023c5844b4d50d01a8c0a477c40a2dd",
+  "oracle_table_sha256": "ce1d3f337fadeeab1ce3ed9b1328e8fed45e4335d0419d29fde0a122758e470b",
   "prelude_sha256": "21367080a7a955c68f4dc10fddc7fda56fd1f22e02392194c736c1cb0be443ef",
   "reference_rev": "95e4053fc4cb818e18454057bc5557f75d5571c3"
  },
