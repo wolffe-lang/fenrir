@@ -43199,7 +43199,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "core",
+   "cls": "out-of-core",
    "code": null,
    "construct": null,
    "file": "corpus/typecheck/wrap_narrow_cast.lu",
