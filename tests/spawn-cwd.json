@@ -13,6 +13,10 @@
       "how": "resolves its root and output",
       "evidence": "out=args.out.resolve()"
     },
+    "tests/backend/own_value_delta.py": {
+      "how": "runs the compiler, resolved, from the repository root on source paths relative to it",
+      "evidence": "cwd=ROOT, env=env"
+    },
     "tests/backend/recursive.py": {
       "how": "resolves its output root",
       "evidence": "a.out = a.out.resolve()"
