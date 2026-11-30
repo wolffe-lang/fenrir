@@ -40,15 +40,15 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 444 core run rows; all
-444 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 459 core run rows; all
+459 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **51.57% of the released corpus's 861 run rows** (wolf 0.2.42), not whole-corpus parity.
-Fifteen rows the 0.2.42 corpus added are held outside the core by name until
-[fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31) gives a `for` binding,
-a match pattern binding and a list read their own value: seven fenrir types but
-answers differently ([named differences](tests/types/core-differences.json)), and
-eight it refuses with E0410 ([named refusals](tests/types/core-refusals.json)).
+That is **53.31% of the released corpus's 861 run rows** (wolf 0.2.42), not whole-corpus parity.
+A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
+own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
+that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
+row is held by name ([named differences](tests/types/core-differences.json),
+[named refusals](tests/types/core-refusals.json)).
 The [latest delta](tests/types/byte-layout-language-delta.json) restores the
 byte-ledger row after width-1 storage on both engines, with no other gain or
 regression. Its sole classification change is `named-difference` to `core`, not
