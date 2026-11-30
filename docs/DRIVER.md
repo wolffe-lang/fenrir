@@ -24,6 +24,7 @@ than silently selecting another compiler.
 | `fenrir run FILE.lu` | `lower.run(path: str) -> int` |
 | `fenrir --emit=fir FILE.lu` | `lower.emit(path: str, mode: str) -> int`, mode `fir` |
 | `fenrir --emit=asm FILE.lu` | `lower.emit(path: str, mode: str) -> int`, mode `asm` |
+| `fenrir --version` | `main` itself: prints `fenrir VERSION` (the `VERSION` constant in `src/main.lu`) and exits 0 |
 
 Replace the implementation of a module entry without changing main's dispatch.
 `src/front/` owns lexing, parsing and AST text. `src/resolve/` owns the F1
