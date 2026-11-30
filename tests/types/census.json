@@ -14,11 +14,15 @@
   ],
   [
    "`use`",
-   45
+   46
   ],
   [
    "`trait`",
-   32
+   33
+  ],
+  [
+   "generics",
+   28
   ],
   [
    "`comptime` fn",
@@ -26,10 +30,6 @@
   ],
   [
    "`impl`",
-   26
-  ],
-  [
-   "generics",
    26
   ],
   [
@@ -41,20 +41,20 @@
    20
   ],
   [
+   "prelude `net_listen`",
+   17
+  ],
+  [
    "attribute",
    15
   ],
   [
-   "prelude `net_listen`",
-   15
-  ],
-  [
    "closure",
-   12
+   14
   ],
   [
    "fn type",
-   11
+   12
   ],
   [
    "module binding",
@@ -149,6 +149,10 @@
    2
   ],
   [
+   "prelude `os_name`",
+   2
+  ],
+  [
    "prelude `os_signal_ignore_one`",
    2
   ],
@@ -190,6 +194,10 @@
   ],
   [
    "generalized literal",
+   1
+  ],
+  [
+   "generic type `Pool`",
    1
   ],
   [
@@ -301,6 +309,10 @@
    1
   ],
   [
+   "prelude `net_connect_within`",
+   1
+  ],
+  [
    "prelude `net_listen_with`",
    1
   ],
@@ -326,6 +338,10 @@
   ],
   [
    "prelude `os_exit`",
+   1
+  ],
+  [
+   "prelude `os_hostname`",
    1
   ],
   [
@@ -370,6 +386,10 @@
   ],
   [
    "prelude `os_spawn_session`",
+   1
+  ],
+  [
+   "prelude `os_term_pty_name`",
    1
   ],
   [
@@ -421,6 +441,10 @@
    1
   ],
   [
+   "type `f32`",
+   1
+  ],
+  [
    "type alias",
    1
   ],
@@ -430,24 +454,25 @@
   ]
  ],
  "counts": {
-  "core": 424,
-  "files": 1354,
-  "named-difference": 0,
-  "oracle-refused": 239,
-  "oracle-refused-fenrir-accepts": 127,
+  "core": 444,
+  "files": 1409,
+  "named-difference": 7,
+  "named-refusal": 8,
+  "oracle-refused": 243,
+  "oracle-refused-fenrir-accepts": 131,
   "oracle-refused-same-code": 112,
-  "out-of-core": 651,
-  "out-of-core-classified-by-node": 493,
-  "out-of-core-f0001": 616,
+  "out-of-core": 667,
+  "out-of-core-classified-by-node": 509,
+  "out-of-core-f0001": 632,
   "out-of-core-refused-like-oracle": 7,
-  "out-of-core-same-construct-and-site": 461,
+  "out-of-core-same-construct-and-site": 476,
   "syntax-refused": 40
  },
  "format": 1,
  "identity": {
-  "oracle_table_sha256": "bac85a9a664c4bef3b1ce233980be24a020159997d5e71d03590c872023951b2",
-  "prelude_sha256": "b0e78300041d62bb016201ed730efcf7b9bfed2ab07569f529063cd76ea0f5bd",
-  "reference_rev": "b333b9da8560e4e1dfd6e30099d14d98e752f9e1"
+  "oracle_table_sha256": "42a26e6fbc1fd1b2c168035cd8a4d9cde023c5844b4d50d01a8c0a477c40a2dd",
+  "prelude_sha256": "21367080a7a955c68f4dc10fddc7fda56fd1f22e02392194c736c1cb0be443ef",
+  "reference_rev": "95e4053fc4cb818e18454057bc5557f75d5571c3"
  },
  "rows": [
   {
@@ -15672,6 +15697,24 @@
   },
   {
    "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    17,
+    23
+   ],
+   "construct": null,
+   "file": "corpus/memory/copy_enum_payload.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "2f91bb315e93017c76486d3641e736712836252f550fd9990715c0fbc801b6a2",
+   "typed": 2
+  },
+  {
+   "ast": 0,
    "at": [
     22,
     12
@@ -17991,6 +18034,244 @@
    "ast": 0,
    "at": null,
    "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_elem_move.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "858148b1be7c5d5d34211996b77b9666827e4d40a2aa66eec83cdef7574dbd24",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_lend.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "f5b17adda9e9908805473f569395be879b5fa5be0f5375c05c3c685494ca8be1",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_let_move.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "2de16deb1fd1c48d63be7d3571d5bf958e64fede4c03b43e88d453458e15af54",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_outer_assign.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "126346cd1f85f839c5a5d78229b0813b24dbee5ab44a6b096eb6e94e6ce9be6e",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_return_mut.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "bb7aa2c081cc13251df3aeb130e89d3db1efda4dc56b9041c7b43c52e253b98a",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    14,
+    9
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "367dda1d77132f79a896b9fa0f5a7bbdbee80b88bb9a96f063aadc49b1398fd0",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    16,
+    27
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store_arm.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "7d184aec887ed589358f14e1d65ca1d112cdb16647ae220123397d8a3a83a9df",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    15,
+    9
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store_field.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "6da1523d214f010a70535323a6fb2526dc6ae2461ad6f70b7a179ecf6d5e412a",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    16,
+    9
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store_map.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "24ea8c03b88759ac8688f827bc6bbe29f30a31c46b97fb8fa3eff5deddb9030f",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    12,
+    9
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store_nested.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "228795b68cf860437982a77340d4f188da7f2be56641eefec58c00aafacf5af7",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    14,
+    9
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store_read.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "edeea4ed14a47ebc6710e03b8c8be88e84b4a76dca14341e79331a9764ba7768",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-refusal",
+   "code": [
+    "E0410",
+    13,
+    9
+   ],
+   "construct": null,
+   "file": "corpus/memory/for_binding_store_tuple.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "e1456704add46d7d212cff91980e3ffc09cb6353f1e68e9bccf8dd9a9d1c9c67",
+   "typed": 2
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_struct_init.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "53d4d02a28abf877c82fa97299e4337ff75393557e190bb1da44a33cbd12fd23",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_take_arg.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "b0248b52cfad61bd8e235aeecf6cbb876ca804f37e1e867327518f0e32c5fed7",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/for_binding_var_lend.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "8b54f352125eb9e74d776cc990902a544c2bf29f24d997ebcc64318375daec73",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
    "cls": "core",
    "code": null,
    "construct": null,
@@ -18295,6 +18576,20 @@
    "ast": 0,
    "at": null,
    "blockers": [],
+   "cls": "named-difference",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/list_read_answers_own_value.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "0a7b9e9ce62d4188a519f9ca9abd026fc9987381b8070b4ef27957466522c901",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
    "cls": "core",
    "code": null,
    "construct": null,
@@ -18360,6 +18655,54 @@
    "oracle_code": null,
    "sha256": "35406a81cc9fc016cdab1bb02f9a5074265a69b7a99c511f9da3c3e4d324138d",
    "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": [
+    35,
+    11
+   ],
+   "blockers": [
+    [
+     "other:generics",
+     35,
+     11
+    ],
+    [
+     "other:type `T`",
+     35,
+     24
+    ],
+    [
+     "unknown:index store",
+     56,
+     5
+    ],
+    [
+     "unknown:rendering",
+     57,
+     43
+    ],
+    [
+     "unknown:index",
+     57,
+     44
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    35,
+    11,
+    "generics"
+   ],
+   "construct": "generics",
+   "file": "corpus/memory/list_slice_copies_elements.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "439c3f1f60500204c8126b89378541eb52ce4f7651f542bf33ea89476c6c9be3",
+   "typed": 4
   },
   {
    "ast": 0,
@@ -18659,6 +19002,20 @@
    ],
    "oracle_code": "E1001",
    "sha256": "27ba471e6617e80160d933a6cfddde1a1cf2b571a9a8b5ddb8028f0b91d422c5",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/match_wildcard_reads_scrutinee.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "91473d1058da17e41be90d0840f0120faff1f839933b681f5022f8e5d5ea7f94",
    "typed": 0
   },
   {
@@ -19671,6 +20028,64 @@
   {
    "ast": 0,
    "at": [
+    25,
+    18
+   ],
+   "blockers": [
+    [
+     "other:generic type `Pool`",
+     25,
+     18
+    ],
+    [
+     "other:`handle` type",
+     25,
+     38
+    ],
+    [
+     "other:moded receiver",
+     26,
+     5
+    ],
+    [
+     "unknown:method `init`",
+     26,
+     5
+    ],
+    [
+     "other:generic application `Pool`",
+     30,
+     16
+    ],
+    [
+     "unknown:rendering",
+     35,
+     35
+    ],
+    [
+     "unknown:index",
+     35,
+     36
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    25,
+    18,
+    "generic type `Pool`"
+   ],
+   "construct": "generic type `Pool`",
+   "file": "corpus/memory/pool_init_copies_value.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "4bd11278e44f9f803fd5e72b56e4abf82df99852fd55b0170682afedbcceefad",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
     17,
     11
    ],
@@ -20138,6 +20553,20 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "000ebb8c77d9058051863f5825a8a1c6dadc8bad34903cf35b07c6e13a3f81da",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/push_fresh_only.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "ec0303d6029e24c14354e91fb1df807224f51795e4892f6b6d0b2920c4f15785",
    "typed": 0
   },
   {
@@ -21955,6 +22384,37 @@
   {
    "ast": 0,
    "at": [
+    36,
+    12
+   ],
+   "blockers": [
+    [
+     "other:generics",
+     36,
+     12
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    36,
+    12,
+    "generics"
+   ],
+   "construct": "generics",
+   "file": "corpus/memory/read_param_escape_pattern.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    28,
+    5
+   ],
+   "oracle_code": "E1002",
+   "sha256": "cb46ea7134711796129f2da3964d53b0f418ab5a7ce8d1858c42606f23d92c47",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
     8,
     1
    ],
@@ -22039,6 +22499,40 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "a3cf464ef9559016ccbb1d7c66efd25b5a3c920c045b7e272fc8f2af06353236",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/read_param_pattern_legal.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "42742bac6f465a27c6824435fdeb6eae852be06010991f4dde30778dd5f339bc",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": [
+    12,
+    12
+   ],
+   "blockers": [],
+   "cls": "oracle-refused",
+   "code": null,
+   "construct": "tuple type",
+   "file": "corpus/memory/read_param_pattern_write.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    14,
+    5
+   ],
+   "oracle_code": "E1014",
+   "sha256": "8551df7123aaa1e23ac1eb4ad0405bbd9b0157396dbab5af9868e3c636fbde28",
    "typed": 0
   },
   {
@@ -24318,6 +24812,106 @@
   },
   {
    "ast": 0,
+   "at": [
+    13,
+    8
+   ],
+   "blockers": [
+    [
+     "other:prelude `os_name`",
+     13,
+     8
+    ],
+    [
+     "other:prelude `os_hostname`",
+     22,
+     21
+    ],
+    [
+     "unknown:`len`",
+     25,
+     27
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    13,
+    8,
+    "prelude `os_name`"
+   ],
+   "construct": "prelude `os_name`",
+   "file": "corpus/memory/region_os_hostname_charged.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "d4d77394d71d655dd922b66a263ce27358f957715944dcbe5e604cd2f9bc2894",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    13,
+    9
+   ],
+   "blockers": [
+    [
+     "other:prelude `os_hostname`",
+     13,
+     9
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    13,
+    9,
+    "prelude `os_hostname`"
+   ],
+   "construct": "prelude `os_hostname`",
+   "file": "corpus/memory/region_os_hostname_return.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    13,
+    9
+   ],
+   "oracle_code": "E1010",
+   "sha256": "e2d585f995747f8b59f0b4446c29c308eadf7facba4ea1d2b08ac0f565f76ac2",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    18,
+    9
+   ],
+   "blockers": [
+    [
+     "other:prelude `os_term_pty_name`",
+     18,
+     9
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    18,
+    9,
+    "prelude `os_term_pty_name`"
+   ],
+   "construct": "prelude `os_term_pty_name`",
+   "file": "corpus/memory/region_os_term_pty_name_return.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    18,
+    9
+   ],
+   "oracle_code": "E1010",
+   "sha256": "4c6941c214dcc3db8f29ea6438b47ec0cea20f5d097a086321b663a2e2ec2938",
+   "typed": 4
+  },
+  {
+   "ast": 0,
    "at": null,
    "blockers": [],
    "cls": "core",
@@ -25314,6 +25908,108 @@
   },
   {
    "ast": 0,
+   "at": [
+    13,
+    21
+   ],
+   "blockers": [],
+   "cls": "oracle-refused",
+   "code": null,
+   "construct": "error row type",
+   "file": "corpus/memory/region_try_payload_bound.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    23,
+    17
+   ],
+   "oracle_code": "E1010",
+   "sha256": "be2f96744f5645ed554a6f188984ac53c2a5bc9b7f951bcf8f5196cc6e265f13",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": [
+    17,
+    21
+   ],
+   "blockers": [],
+   "cls": "oracle-refused",
+   "code": null,
+   "construct": "error row type",
+   "file": "corpus/memory/region_try_payload_escape.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    26,
+    17
+   ],
+   "oracle_code": "E1010",
+   "sha256": "e2903f94ca4feb60c0579d9092c6291b0660f4e2a25c1993b5a213125e0a03d9",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/region_try_payload_literal.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "1b27f8fd203e86abda4adc1565e5503dada9b91feae8807a331b1fc31ee56f2f",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": [
+    13,
+    20
+   ],
+   "blockers": [],
+   "cls": "oracle-refused",
+   "code": null,
+   "construct": "error row type",
+   "file": "corpus/memory/region_try_payload_okheap.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    27,
+    17
+   ],
+   "oracle_code": "E1010",
+   "sha256": "3d36f5d9cfa9e61fc87e684aea270eb2505d325bf4407b83524c468041623c0d",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/region_try_payload_okheap_literal.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "697a7b841d202dc3914a714a78ffa9a364ab939f906317ffb95fa0e0e270b84d",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/region_try_payload_outside.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "ca3ff9bdeff04533a69a1744ee259cf3448aebd3ef033ac857c878cbb53ab411",
+   "typed": 0
+  },
+  {
+   "ast": 0,
    "at": null,
    "blockers": [],
    "cls": "core",
@@ -25386,6 +26082,90 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "9b7138fbfd1c9ee7c630439e69269a984ba303f84b13ac2df4c059b2aff381bd",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/release_range_join_literal.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "f3383ebf95d2b71b316ad7e30f6a4b84e339dc4df5a3f19c95e96c43083a2433",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/release_range_map_get.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "6291bb9dba058966e4fd96ef891dea45dad00f07e43a9d5c1e169c72da8e213a",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/release_range_map_walk.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "38b48fef905b8f6b86b26af7f50cc9b55e2267ec65ed95c4c34148173e381659",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/release_range_read_far.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "30db6a51df1252772523bd1c20a93515d7e4da135d0ad5e8c1d9a1f015b44b4e",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/release_range_read_past_end.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "63382f6ab488e263303e46c6869c7bccf428d432a1d3eb5fe1a076610a5c00ec",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/memory/release_range_slot_field.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "77a40a3801b2242d9a53185c0ccba438e519d038a35d32e9f71afb5c8013d479",
    "typed": 0
   },
   {
@@ -27864,6 +28644,44 @@
   },
   {
    "ast": 0,
+   "at": [
+    14,
+    1
+   ],
+   "blockers": [
+    [
+     "other:`use`",
+     14,
+     1
+    ],
+    [
+     "other:generics",
+     16,
+     12
+    ],
+    [
+     "other:type `T`",
+     20,
+     43
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    14,
+    1,
+    "`use`"
+   ],
+   "construct": "`use`",
+   "file": "corpus/methods/ord_bound_list_elems.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "6a2d3528a2d1ba1f564806626951f4531d6f6d6fb9dc4411cf603590d00445fa",
+   "typed": 4
+  },
+  {
+   "ast": 0,
    "at": null,
    "blockers": [
     [
@@ -28400,6 +29218,185 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "e35b33a5ec65e9ad317576850d75095fea8ec2a155c649d55e3beb7f10848305",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    11,
+    13
+   ],
+   "blockers": [
+    [
+     "other:prelude `net_connect_within`",
+     11,
+     13
+    ],
+    [
+     "other:prelude `net_close`",
+     17,
+     5
+    ],
+    [
+     "other:prelude `net_listen`",
+     22,
+     15
+    ],
+    [
+     "other:prelude `net_port`",
+     23,
+     16
+    ],
+    [
+     "unknown:rendering",
+     24,
+     28
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    11,
+    13,
+    "prelude `net_connect_within`"
+   ],
+   "construct": "prelude `net_connect_within`",
+   "file": "corpus/net/connect_within_invalid.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "9cafeb8c2f1e6a11a0a106b0be3cd207fe68565194b3d884a029a5d4d79b1081",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    11,
+    15
+   ],
+   "blockers": [
+    [
+     "other:prelude `net_listen`",
+     11,
+     15
+    ],
+    [
+     "other:prelude `net_port`",
+     12,
+     16
+    ],
+    [
+     "other:`scope`",
+     13,
+     5
+    ],
+    [
+     "unknown:method `spawn`",
+     14,
+     9
+    ],
+    [
+     "other:closure",
+     14,
+     17
+    ],
+    [
+     "other:expression `Parameters`",
+     14,
+     19
+    ],
+    [
+     "other:prelude `net_accept`",
+     15,
+     24
+    ],
+    [
+     "other:prelude `net_read`",
+     16,
+     23
+    ],
+    [
+     "other:prelude `net_write`",
+     17,
+     13
+    ],
+    [
+     "unknown:rendering",
+     17,
+     36
+    ],
+    [
+     "other:prelude `net_connect_within`",
+     19,
+     19
+    ],
+    [
+     "other:prelude `net_close`",
+     23,
+     9
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    13,
+    5,
+    "`scope`"
+   ],
+   "construct": "prelude `net_listen`",
+   "file": "corpus/net/connect_within_ok.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "983ce43703f240263a436f3e4f68eb76652a0d8e869220e81ed635197b7be972",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    13,
+    15
+   ],
+   "blockers": [
+    [
+     "other:prelude `net_listen`",
+     13,
+     15
+    ],
+    [
+     "other:prelude `net_port`",
+     14,
+     16
+    ],
+    [
+     "other:prelude `net_close`",
+     15,
+     5
+    ],
+    [
+     "other:prelude `net_connect_within`",
+     16,
+     16
+    ],
+    [
+     "unknown:rendering",
+     16,
+     46
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    13,
+    15,
+    "prelude `net_listen`"
+   ],
+   "construct": "prelude `net_listen`",
+   "file": "corpus/net/connect_within_refused.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "7ef8b05ffddb61d97dbcc3e0b4f9720b03f0632bff0b97e7266a87bb32eba7d9",
    "typed": 4
   },
   {
@@ -29971,6 +30968,44 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "3d3e72b0376b40c3b8fe794ef29cda1a2109c89bb71e544fe2a1d3c86f021cf9",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    12,
+    19
+   ],
+   "blockers": [
+    [
+     "other:prelude `os_name`",
+     12,
+     19
+    ],
+    [
+     "other:prelude `os_hostname`",
+     13,
+     13
+    ],
+    [
+     "unknown:`len`",
+     28,
+     24
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    12,
+    19,
+    "prelude `os_name`"
+   ],
+   "construct": "prelude `os_name`",
+   "file": "corpus/os/hostname_rows.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "3117652a6223cb8ff3be6ed9396ce0a568fcf7cc0c416192322239db96f343a7",
    "typed": 4
   },
   {
@@ -35333,6 +36368,20 @@
    "cls": "core",
    "code": null,
    "construct": null,
+   "file": "corpus/strings/interp_hole_fallible_call.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "5dbf1f12d6a7ed4c94463be027ee9d474bc808ba35e2a5858d0cb5111203937e",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
    "file": "corpus/strings/interp_value_position.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -36053,6 +37102,54 @@
    ],
    "oracle_code": "E0505",
    "sha256": "dcc26d9d1dc14bacd7b8b122ade49a3021628c1bd03ce847c61a7c9556383f49",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    14,
+    1
+   ],
+   "blockers": [
+    [
+     "other:`trait`",
+     14,
+     1
+    ],
+    [
+     "other:`impl`",
+     22,
+     1
+    ],
+    [
+     "other:generics",
+     29,
+     7
+    ],
+    [
+     "other:moded receiver",
+     30,
+     5
+    ],
+    [
+     "unknown:method `invoke`",
+     30,
+     5
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    14,
+    1,
+    "`trait`"
+   ],
+   "construct": "`trait`",
+   "file": "corpus/traits/dispatch_nested_call_arg.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "2c3b74d486b9a5d608afad3b2e9baab3b4fa2359d810d6140a674439cfdb3a61",
    "typed": 4
   },
   {
@@ -37082,6 +38179,104 @@
   },
   {
    "ast": 0,
+   "at": [
+    11,
+    12
+   ],
+   "blockers": [
+    [
+     "other:type `f32`",
+     11,
+     12
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    11,
+    12,
+    "type `f32`"
+   ],
+   "construct": "type `f32`",
+   "file": "corpus/typecheck/cast_f32_narrow_in_range.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "bd188706e3cdad07d6c122b7daaa32f6453ff8a7a2e2f0d4e6082ddb8d499f6d",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/typecheck/cast_float_i16_nan.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "7ace425e291f6975397b1903af399ff1c5f01250093b466c9bc8c2f2f4e253a5",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/typecheck/cast_float_i8_under.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "b1bfe0944cfcfe5a7ef165b210884f3a3d438a51ca09c8694883bebe0ef7cb36",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/typecheck/cast_float_narrow_in_range.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "e536a9bbc779da1a67e0ef673ceaa07bad2468bf4fedca06593df36f2257780d",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/typecheck/cast_float_u16_negative.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "521ec28db66c06830688b765658ab8e26f824ff5d247e0f26dc20ff9e1124e71",
+   "typed": 0
+  },
+  {
+   "ast": 0,
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
+   "file": "corpus/typecheck/cast_float_u8_over.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "5f3d56527539666560cd92c5c43d0d1fa1d6654ae25585117cfc0298a0eb9d2a",
+   "typed": 0
+  },
+  {
+   "ast": 0,
    "at": null,
    "blockers": [],
    "cls": "core",
@@ -37602,6 +38797,120 @@
   {
    "ast": 0,
    "at": [
+    10,
+    13
+   ],
+   "blockers": [
+    [
+     "other:closure",
+     10,
+     13
+    ],
+    [
+     "other:expression `Parameters`",
+     10,
+     15
+    ],
+    [
+     "other:expression `Parameter`",
+     10,
+     16
+    ],
+    [
+     "other:expression `NamedType`",
+     10,
+     23
+    ],
+    [
+     "unknown:unresolved name",
+     11,
+     9
+    ],
+    [
+     "unknown:rendering",
+     14,
+     12
+    ],
+    [
+     "other:call of a computed value",
+     14,
+     13
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    10,
+    13,
+    "closure"
+   ],
+   "construct": "closure",
+   "file": "corpus/typecheck/closure_param_mut_assign.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "5eb67c3b94e62957f00e3d5f38522376e06eaad74920e27fe74ef58ecf909be4",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    13,
+    13
+   ],
+   "blockers": [
+    [
+     "other:closure",
+     13,
+     13
+    ],
+    [
+     "other:expression `Parameters`",
+     13,
+     15
+    ],
+    [
+     "other:expression `Parameter`",
+     13,
+     16
+    ],
+    [
+     "other:expression `NamedType`",
+     13,
+     19
+    ],
+    [
+     "unknown:unresolved name",
+     14,
+     9
+    ],
+    [
+     "other:call of a computed value",
+     17,
+     5
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    13,
+    13,
+    "closure"
+   ],
+   "construct": "closure",
+   "file": "corpus/typecheck/closure_param_read_assign.lu",
+   "oracle": "refused",
+   "oracle_at": [
+    14,
+    9
+   ],
+   "oracle_code": "E1014",
+   "sha256": "baa0dee0dfe67be88a8629bebd9359c5c3de12889a262e2fa520969885d87709",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
     19,
     16
    ],
@@ -37675,6 +38984,69 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "699e84a28c77435e4e8f7d0690f5c0bb37c94516492fd1b903626d3b47b2798f",
+   "typed": 4
+  },
+  {
+   "ast": 0,
+   "at": [
+    13,
+    16
+   ],
+   "blockers": [
+    [
+     "other:fn type",
+     13,
+     16
+    ],
+    [
+     "other:closure",
+     14,
+     5
+    ],
+    [
+     "other:expression `Parameters`",
+     14,
+     7
+    ],
+    [
+     "other:expression `Parameter`",
+     14,
+     8
+    ],
+    [
+     "other:expression `NamedType`",
+     14,
+     11
+    ],
+    [
+     "unknown:unresolved name",
+     14,
+     18
+    ],
+    [
+     "unknown:rendering",
+     22,
+     12
+    ],
+    [
+     "other:call of a computed value",
+     22,
+     13
+    ]
+   ],
+   "cls": "out-of-core",
+   "code": [
+    "F0001",
+    13,
+    16,
+    "fn type"
+   ],
+   "construct": "fn type",
+   "file": "corpus/typecheck/closure_returned_call.lu",
+   "oracle": "accepted",
+   "oracle_at": null,
+   "oracle_code": null,
+   "sha256": "36ccc1a14e998280d1dd8e945dec07f5b48679fbaa6c34e90dabf0242b9e0a19",
    "typed": 4
   },
   {
