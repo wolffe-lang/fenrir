@@ -1,5 +1,13 @@
 ## Unreleased
 
+- Move to wolf 0.2.42 and its native ABI `wolf-abi-3`, with lupin 0.1.63, the
+  reference at its release commit and the 0.2.42 musl runtime, together: every
+  list call goes to the `list32_*` entry and passes the element size the header
+  no longer keeps. ligature moves to a revision 0.2.42 builds and links with the
+  provenance embedded. Fifteen rows the 0.2.42 corpus adds are held outside the
+  core by name until fenrir#31; checks that hashed the old pin's records leave
+  the live gate with their replacements listed.
+
 - Store byte lists at width 1 through the explicit FIR edition-8 `bytes` shape;
   preserve legacy word lists, zero-extend reads and retain canonical-word
   interpreter resource charges. Restore the byte-ledger row after fresh
