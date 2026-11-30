@@ -57,6 +57,9 @@ CASES = [
      '    print("{rows[0].items[0]} {rows[1].items[0]}")\n    0\n}\n', '1 3\n'),
     ('for-store-tuple', 'store', 'fn main() -> int {\n    let pairs = [([1, 2], 7), ([3, 4], 8)]\n    for (xs, n) in pairs {\n'
      '        xs[0] = n\n    }\n    let (a, _) = pairs[0]\n    print("{a[0]}")\n    0\n}\n', '1\n'),
+    # a `for` over a `read` parameter: both references accept the store and print 1 (it writes the binding's copy).
+    ('for-store-read-param', 'store', 'fn g(rows: List[List[int]]) -> int {\n    for row in rows {\n        row[0] = 0\n    }\n'
+     '    rows[0][0]\n}\nfn main() -> int {\n    print("{g([[1, 2], [3, 4]])}")\n    0\n}\n', '1\n'),
     ('for-let-move', 'store', 'fn main() -> int {\n' + ROWS2 + '    for row in rows {\n        let r = row\n        r[0] = 0\n    }\n'
      + SHOW2, '1 3\n'),
     ('for-var-lend', 'store', 'fn main() -> int {\n' + ROWS2 + '    for row in rows {\n        var r = row\n        (mut r).push(9)\n'
