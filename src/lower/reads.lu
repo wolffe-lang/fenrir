@@ -27,14 +27,14 @@ fn rooted_at(s: front.Syntax, t: types.Typed, n: int, d: int) -> bool {
     kind_of(s, root) == "Name" && t.node_decl[root] == d
 }
 
-/// `read`: whether the position `n` sits in only reads a list or map it is handed (positions 2-9).
-fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, read: bool) -> bool {
+/// `reading`: whether the position `n` sits in only reads a list or map it is handed (positions 2-9).
+fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, reading: bool) -> bool {
     if n < 0 { return true }
     let k = kind_of(s, n)
     // A store whose place is a path from the binding writes through it, whatever the stored value's type.
     if k == "Assignment" && rooted_at(s, t, first_of(s, n), d) { return false }
     if (k == "Name" || k == "Member" || k == "Index") && rooted_at(s, t, n, d) {
-        if !read && holds_container(l, t.node_type[n]) { return false }
+        if !reading && holds_container(l, t.node_type[n]) { return false }
         // The subscripts along the path are values of their own.
         var p = n
         while kind_of(s, p) == "Member" || kind_of(s, p) == "Index" {
@@ -47,7 +47,7 @@ fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, read: 
     var c = first_of(s, n)
     var i: int = 0
     while c >= 0 {
-        if !reads_in(s, t, l, d, c, child_reads(s, n, k, i, read)) { return false }
+        if !reads_in(s, t, l, d, c, child_reads(s, n, k, i, reading)) { return false }
         c = next_of(s, c)
         i += 1
     }
@@ -55,8 +55,8 @@ fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, read: 
 }
 
 /// Whether child `i` of node `n` (of kind `k`) is a read position; anything not named here is not.
-fn child_reads(s: front.Syntax, n: int, k: str, i: int, read: bool) -> bool {
-    if k == "Group" { return read }
+fn child_reads(s: front.Syntax, n: int, k: str, i: int, reading: bool) -> bool {
+    if k == "Group" { return reading }
     if k == "String" || k == "List" { return true }
     if k == "Match" { return i == 0 }
     if k == "Loop" { return i == 2 && spell_of(s, first_of(s, n)) == "for" }
