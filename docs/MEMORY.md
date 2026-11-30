@@ -62,7 +62,7 @@ proc (`[mem.region.cap.3]`) need the scheduler and are F7's. The trait and
    elements, a `Map` its entries, a struct, tuple or enum its fields and
    payloads, each by the same rule; a `str` shares its immutable bytes; a
    scalar is its own copy. Copies allocate in the ambient region. fenrir
-   emits the copy by type. The runtime's `__wolf_rt_list_copy` and
+   emits the copy by type. The runtime's `__wolf_rt_list32_copy` and
    `__wolf_rt_map_copy` are used only where a probe shows the depth they copy
    to; otherwise fenrir walks the value itself.
 4. **A region is the runtime's region handle and nothing more.** Region
