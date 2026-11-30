@@ -128,6 +128,7 @@ fn check_or_pattern(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, p:
     for binding in canonical {
         remember_pattern(r, mut c, binding.decl)
         c.settle[binding.decl] = 1
+        c.lent[binding.decl] = c.lent_scrutinee
         c.redirect[binding.decl] = -1
         c.decl_type[binding.decl] = binding.ty
         r.decls[binding.decl].node = binding.node
