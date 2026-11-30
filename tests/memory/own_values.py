@@ -19,6 +19,10 @@ Each row is a program with the one answer both released tools give, recorded her
 - `unknown`: a use form the predicate has no rule for. It must copy: the FIR differs from the seal, the answer holds.
 - `refuse`: fenrir refuses with the code at the line and column, as the reference does.
 
+Two cost rows run on the interpreter only, from its logical byte ledger (the least `--bytes` a program exits under):
+32 more rows walked by a loop that only reads cost what 32 more rows built and never walked cost, and walked by a
+loop that stores through its binding they cost 32 copies of one row more, a copy measured by an explicit `copy`.
+
 `check` runs one engine: `interpreter` (FIR through the bounded interpreter) or `native` (a linked program). Both
 engines must give every row's answer; a row where they differ is a stop, never an expectation.
 
@@ -153,6 +157,32 @@ CASES = [
      dict(lupin='exit(0) 5\n')),  # lupin 0.1.63 accepts and prints 5: it does not enforce this clause
 ]
 
+# The cost rows (wolf-lang#1169: a loop that only reads its binding costs nothing new; one that stores through it pays
+# one deep copy of the bound part an iteration), in the interpreter's logical byte ledger: the least `--bytes` that
+# lets a program exit. Each pair differs only in one constant of the same width, so the FIR text, which the budget
+# also reads, is the same length in both, and the difference is what the 32 more rows (or the one more copy) cost.
+def _cost_source(n, body):
+    return (f'fn main() {{\n    var rows = List[List[int]]()\n    var i = 0\n    while i < {n} {{\n'
+            f'        (mut rows).push([i, i + 1])\n        i += 1\n    }}\n    var t = 0\n{body}'
+            '    print("{t} {rows[0][0]}")\n}\n')
+
+
+STORE_BODY = '    for row in rows {\n        row[0] = 7\n        t += row[0]\n    }\n'
+READ_BODY = '    for row in rows {\n        t += 7 + row[0] - row[0]\n    }\n'
+COST = {
+    'build-64': (_cost_source(64, '    t = 7 * 64\n'), '448 0\n'),
+    'build-96': (_cost_source(96, '    t = 7 * 96\n'), '672 0\n'),
+    'read-64': (_cost_source(64, READ_BODY), '448 0\n'),
+    'read-96': (_cost_source(96, READ_BODY), '672 0\n'),
+    'store-64': (_cost_source(64, STORE_BODY), '448 0\n'),
+    'store-96': (_cost_source(96, STORE_BODY), '672 0\n'),
+    'copy-2': (_cost_source(64, '    var j = 0\n    while j < 2 {\n        var c = copy rows[0]\n        c[0] = 7\n'
+                                '        t += c[0]\n        j += 1\n    }\n'), '14 0\n'),
+    'copy-3': (_cost_source(64, '    var j = 0\n    while j < 3 {\n        var c = copy rows[0]\n        c[0] = 7\n'
+                                '        t += c[0]\n        j += 1\n    }\n'), '21 0\n'),
+}
+
+
 def run(argv, cwd, timeout=300):
     return subprocess.run([str(a) for a in argv], cwd=cwd, capture_output=True, timeout=timeout)
 
@@ -197,7 +227,79 @@ def reference(out):
               + ('' if ok else f': wolf {native.returncode} {native.stdout[:80]!r} {native.stderr[:160]!r}; lupin {seen!r}'),
               flush=True)
         failures += not ok
+    for name, (source, answer) in COST.items():
+        work = out / 'reference' / ('cost-' + name)
+        work.mkdir(parents=True, exist_ok=True)
+        (work / 'main.lu').write_text(source)
+        native = run([ROOT / '.wolf-bin/wolf', 'run', '--no-cache', work / 'main.lu'], work)
+        interp = run([ROOT / '.wolf-bin/lupin', 'conform-run', '--json', work / 'main.lu'], work)
+        try:
+            seen = json.loads(interp.stdout)
+        except (ValueError, TypeError):
+            seen = {}
+        ok = native.returncode == 0 and native.stdout.decode(errors='replace') == answer \
+            and seen.get('verdict') == 'exit(0)' and (seen.get('stdout_inline') or '') == answer
+        print(('PASS' if ok else 'FAIL') + f' own-values-reference-cost-{name}'
+              + ('' if ok else f': wolf {native.returncode} {native.stdout[:80]!r}; lupin {seen!r}'), flush=True)
+        failures += not ok
     return failures
+
+
+def least_budget(compiler, work):
+    """The least `--bytes` that lets work/main.fir exit; every smaller budget is refused by name."""
+    def exits(budget):
+        report = work / 'least.txt'
+        p = run([compiler, 'interpret', work / 'main.fir', '--steps', '20000000', '--bytes', str(budget),
+                 '--report', report], work)
+        text = report.read_text() if report.is_file() else ''
+        if text == 'exit 0\n' and p.returncode == 0:
+            return True
+        assert text == 'refused FIR_MEMORY_BUDGET\n', (budget, p.returncode, text, p.stderr[:200])
+        return False
+    low, high = 0, 1 << 16
+    while not exits(high):
+        low, high = high, high * 2
+        assert high <= 1 << 30, 'no budget lets the program exit'
+    while high - low > 1:
+        middle = (low + high) // 2
+        if exits(middle):
+            high = middle
+        else:
+            low = middle
+    return high
+
+
+def cost(compiler, out):
+    """The two cost rows, on the interpreter (natively there is no ledger to read)."""
+    least, failures = {}, 0
+    for name, (source, answer) in COST.items():
+        work = out / ('cost-' + name)
+        work.mkdir(parents=True, exist_ok=True)
+        (work / 'main.lu').write_text(source)
+        fir = run([compiler, '--emit=fir', 'main.lu'], work)
+        if fir.returncode != 0:
+            print(f'FAIL own-values-cost-{name} fenrir exit {fir.returncode}: {fir.stderr[:240]!r}', flush=True)
+            return 2
+        (work / 'main.fir').write_bytes(fir.stdout)
+        r = run([compiler, 'interpret', work / 'main.fir', '--steps', '20000000', '--bytes', str(64 << 20),
+                 '--report', work / 'outcome.txt'], work)
+        if r.stdout.decode(errors='replace') != answer:
+            print(f'FAIL own-values-cost-{name}: printed {r.stdout[:80]!r}, wanted {answer!r}', flush=True)
+            return 2
+        least[name] = least_budget(compiler, work)
+    rows = least['build-96'] - least['build-64']
+    reading = least['read-96'] - least['read-64']
+    storing = least['store-96'] - least['store-64']
+    one = least['copy-3'] - least['copy-2']
+    ok = reading == rows
+    print(('PASS' if ok else 'FAIL') + f' own-values-read-loop-cost 32 more rows read cost {reading} bytes, '
+          f'built and never walked {rows}' + ('' if ok else ': a loop that only reads costs bytes'), flush=True)
+    failures += not ok
+    ok = one > 0 and storing - reading == 32 * one
+    print(('PASS' if ok else 'FAIL') + f' own-values-store-loop-cost 32 more rows stored through cost '
+          f'{storing - reading} bytes over reading them, 32 x one copy {one}'
+          + ('' if ok else ': a storing loop must pay one copy of its row an iteration'), flush=True)
+    return failures + (not ok)
 
 
 def seal(compiler, out_path):
@@ -263,7 +365,10 @@ def check(compiler, engine, out):
         print(('PASS' if not problems else 'FAIL') + f' own-values-{name}-{engine} {kind}'
               + ('' if not problems else ': ' + '; '.join(problems)), flush=True)
         failures += bool(problems)
-    print(f'own-values: {len(CASES)} rows on the {engine}, {failures} failed', flush=True)
+    if engine == 'interpreter':
+        failures += cost(compiler, out)
+    rows = len(CASES) + (2 if engine == 'interpreter' else 0)
+    print(f'own-values: {rows} rows on the {engine}, {failures} failed', flush=True)
     return failures
 
 
