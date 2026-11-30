@@ -346,7 +346,11 @@ states its cost; a `str` or flat element is the value read.
 | a hit on a `str` or flat element | none |
 
 `tests/memory/own_values.py` holds each read position to unchanged FIR and each
-store or escape to the reference's answer on both engines, and
+store or escape to the reference's answer on both engines. Its two cost rows read
+the interpreter's byte ledger: 32 more rows walked by a loop that only reads cost
+what 32 more rows built and never walked cost (0 bytes for the walk), and walked
+by a loop that stores through its binding they cost 32 copies of one row more
+(160 bytes each for a two-element `List[int]` row).
 `tests/backend/own_value_delta.py` holds the 444 earlier core rows to their sealed
 emission except the six listed before the change.
 
