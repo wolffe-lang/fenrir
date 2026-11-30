@@ -1,6 +1,7 @@
 #!/usr/bin/env -S python3 -I
 """Exercise the actual built driver through every public command seam."""
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -14,7 +15,14 @@ with tempfile.TemporaryDirectory(prefix='driver-', dir=ROOT / 'target') as work:
     source.write_text('fn main() -> int { 0 }\n')
     output = work / 'output'
     output.write_bytes(b'preserve existing output')
-    for args in ([], ['--bogus'], [str(source)], ['asm', str(source), '-o', str(output)],
+    # --version says the one version src/main.lu holds, on standard output, and exits 0.
+    result = invoke([str(ROOT / 'target/fenrir'), '--version'])
+    if result.returncode != 0 or result.stderr or not re.fullmatch(rb'fenrir [0-9]+\.[0-9]+\.[0-9]+\n', result.stdout):
+        raise SystemExit(f'--version failed: {result.returncode}: {result.stdout!r}: {result.stderr!r}')
+    held = re.findall(r'^const VERSION: str = "([^"]*)"$', (ROOT / 'src/main.lu').read_text(), re.M)
+    if held != [result.stdout.decode()[len('fenrir '):-1]]:
+        raise SystemExit(f'--version printed {result.stdout!r}; src/main.lu holds {held}')
+    for args in ([], ['--bogus'], ['--version', 'extra'], [str(source)], ['asm', str(source), '-o', str(output)],
                  ['fir', str(source), '-o', str(output)], ['link', str(source), '-o', str(output)],
                  ['build', str(source), '-o', ''], ['build', str(source), '-o', str(source)]):
         result = invoke([str(ROOT / 'target/fenrir'), *args])
@@ -62,4 +70,4 @@ with tempfile.TemporaryDirectory(prefix='driver-', dir=ROOT / 'target') as work:
     result = invoke([str(ROOT / 'target/fenrir'), '--emit=ast', str(source)])
     if result.returncode != 2 or b'error[E0207]' not in result.stderr or result.stdout:
         raise SystemExit('syntax refusal lost its code or produced an AST')
-print('driver integration: front-end acceptance and syntax refusal; backend and source refusals preserve output; --emit=fir|asm stable')
+print('driver integration: --version; front-end acceptance and syntax refusal; backend and source refusals preserve output; --emit=fir|asm stable')
