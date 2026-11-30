@@ -4,7 +4,7 @@
  "format": 1,
  "rows": [
   {
-   "asm_sha256": "deed5fd061a171cfb31839159712bc7908903c97b57ac90d7d75f6910f699b9e",
+   "asm_sha256": "0eed5fd061a171cfb31839159712bc7908903c97b57ac90d7d75f6910f699b9e",
    "file": "corpus/entry_no_return.lu",
    "fir_sha256": "69da3664a9d67d41cf978ba8f0fc4fd678d4550d3ff24142d3df1b55a9066c21",
    "source_sha256": "f5857c09d30580184ea8d625f3d1d49b95ad9ebf62f7bd77309de1a1128eaf32"
