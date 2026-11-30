@@ -54,9 +54,9 @@ sha256 = "05bb5223cb5d4f300bb9a6aedec8d60786f05646376ffec2ccefa9d257a55e90"
 [[artifact]]
 name = "ligature"
 kind = "source"
-rev = "6cec81a741fed8c25ad7178a5c295b3eb338aa26"
-url = "https://codeload.github.com/wolffe-lang/ligature/tar.gz/6cec81a741fed8c25ad7178a5c295b3eb338aa26"
-sha256 = "26e13610f8a23451a4b91045f9ae27fdb86484ffc22d0a84b653048ba1a6c485"
+rev = "dd005288a5a11c3603b530f9d09b19cd08fa5de0"
+url = "https://codeload.github.com/wolffe-lang/ligature/tar.gz/dd005288a5a11c3603b530f9d09b19cd08fa5de0"
+sha256 = "085007957d3f25fdb44d92e4d63873a6d1d311780ddd17370e3326a62d2f7559"
 
 [[artifact]]
 name = "bundle"
