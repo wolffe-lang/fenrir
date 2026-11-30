@@ -1,6 +1,10 @@
 {
   "about": "Every harness that runs a child with a working directory of its own, and how each file it names for that child stays absolute or relative to that directory. tests/frame.py fails on a harness that sets cwd= and is not listed here, on an entry whose file no longer sets it, on an entry whose evidence line is missing from its file, and, for an entry held by its callers, on any call in ci/check or tests/backend/run-linux that names --out other than from the repository root.",
   "harnesses": {
+    "tests/backend/abi3_delta.py": {
+      "how": "runs the compiler, resolved, from the repository root on source paths relative to it",
+      "evidence": "cwd=ROOT, env=env"
+    },
     "tests/backend/copy_width.py": {
       "how": "resolves its output root",
       "evidence": "a.out = a.out.resolve()"
