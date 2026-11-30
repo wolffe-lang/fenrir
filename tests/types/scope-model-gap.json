@@ -1,14 +1,14 @@
 {
  "counts": {
-  "classified-by-node": 493,
+  "classified-by-node": 509,
   "fenrir-site-not-a-blocker": 7,
-  "listed": 32,
+  "listed": 33,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
   "name": 12,
-  "site": 20
+  "site": 21
  },
  "format": 1,
  "name_pairs": [
@@ -448,6 +448,22 @@
     "std.list `map`",
     25,
     18
+   ]
+  },
+  {
+   "fenrir": [
+    "`scope`",
+    13,
+    5
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/net/connect_within_ok.lu",
+   "kind": "site",
+   "member": false,
+   "model": [
+    "prelude `net_listen`",
+    11,
+    15
    ]
   },
   {
