@@ -1,0 +1,19 @@
+{
+ "compiler_sha256": "ae151b035461b306b66c0cdba628bea15d0f7d244eaa837573ab358c15d444bb",
+ "format": 1,
+ "rows": {
+  "read-argument": "c474768877564a02fc63644f0fec0e1e8c43fa1f3566372238d1b009bc61a4a1",
+  "read-arm-binding": "46af5bca564b627b89fcc3280e4d40dc2ee58e4b4b8511dc6acf6ced0797ade8",
+  "read-copy-operand": "581901ae7278ebb7dca5a0cc81a9ff15e173a17e4dd5db5b27bb5ddcbab7a9e0",
+  "read-flat-get": "f7de84812a51feb948571d41d97980f07c80384ea301084e1c5f100248a11112",
+  "read-list-literal": "14c3b908ae1252af5914ad312d754886b57915ddb1524a2ff6f0f26124a1d371",
+  "read-method-receiver": "0164824cd397b0ec07e6789d244fb83e2b84b8ffd813827109ea36c01f61fd4b",
+  "read-nested-for": "098d6c73abf6bfcd1a18009e6b4ec0671874b0ed685c1a8f531ca105d0b37e07",
+  "read-nested-match": "7c3e3a76d4e66e6bf9166388e086b99588aab439e7662c5e1e1602c16fbe278e",
+  "read-push-argument": "dd20ec9c19599dbcd00dda6e9081c5be6302d9957d2804ad87dd1c7cf13587ae",
+  "read-scalar-paths": "c43971f392bd11ed702d8785571018428a02ec11cd8c080f48361e558ad173e5",
+  "read-str-get": "65fea56df945e2f677fad44230b76266d3fdd8607f801c492286842494953542",
+  "unknown-tuple-element": "1cfa158d978028d7deb2b6e5434d903d9b054f254e1c4d38f7bd14cc00103008"
+ },
+ "scope": "FIR text of the read and unknown rows, written by the compiler before fenrir#31"
+}
