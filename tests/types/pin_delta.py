@@ -8,10 +8,17 @@ The new tables are the committed ones (tests/oracle.json, tests/types/census.jso
 tests/lower/core-verdicts.json). Every changed native observation needs a reason, either the
 unstable-row reason (both captures disagree on it already) or an entry in REASONS; a missing reason
 stops the derivation rather than writing a ledger that hides a change. Linear in the rows.
+
+  pin_delta.py --check LEDGER
+
+re-derives the ledger's core and `same` movement from the committed census and verdict table and the old
+sets the ledger keeps (`old_core`, `old_same`, written by the derivation since the wolf 0.2.42 move), and
+fails, naming the field, when a recorded field differs or when the move lost a core row or a `same` row.
 """
 import argparse
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ('stdout', 'stdout_sha256', 'trap_kind', 'trap_message', 'trap_site', 'verdict')
@@ -23,7 +30,43 @@ def native(row):
     return {k: obs.get(k) for k in FIELDS} if obs else None
 
 
+def movement(ledger, census, verdicts):
+    """The core and `same` movement from the ledger's old sets to the committed tables."""
+    old_core, old_same = set(ledger['old_core']), set(ledger['old_same'])
+    new_core = {r['file'] for r in census['rows'] if r['cls'] == 'core'}
+    new_same = {r['file'] for r in verdicts['rows'] if r['verdict'] == 'same'}
+    return dict(core_added=sorted(new_core - old_core), core_removed=sorted(old_core - new_core),
+                same_added=sorted(new_same - old_same), same_lost=sorted(old_same - new_same))
+
+
+def check(ledger, census, verdicts):
+    """Every failed condition, as a line naming its field; an empty list is a pass."""
+    problems = []
+    if verdicts['identity'] != ledger['new_reference']:
+        problems.append('new_reference: the ledger does not end at the committed verdict table\'s identity')
+    moved = movement(ledger, census, verdicts)
+    for field, rows in moved.items():
+        if rows != ledger[field]:
+            problems.append(f'{field}: recorded {len(ledger[field])}, the committed tables give {len(rows)}: '
+                            f'{sorted(set(rows) ^ set(ledger[field]))[:5]}')
+    for field in ('core_removed', 'same_lost'):
+        if moved[field]:
+            problems.append(f'{field}: the move lost {moved[field][:5]}')
+    return problems
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--check':
+        load = lambda p: json.loads(Path(p).read_text())
+        ledger = load(sys.argv[2])
+        problems = check(ledger, load(ROOT / 'tests/types/census.json'), load(ROOT / 'tests/lower/core-verdicts.json'))
+        for problem in problems:
+            print('FAIL pin-ledger ' + problem, flush=True)
+        if not problems:
+            print('PASS pin-ledger ' + json.dumps({k: len(ledger[k]) for k in
+                                                   ('core_added', 'core_removed', 'same_added', 'same_lost')},
+                                                  sort_keys=True), flush=True)
+        return int(bool(problems))
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ('old-oracle', 'old-census', 'old-verdicts', 'reasons', 'placements', 'output'):
         ap.add_argument('--' + name, type=Path, required=True)
@@ -70,6 +113,7 @@ def main():
         census_counts=dict(old=old_c['counts'], new=new_c['counts']),
         core_added=sorted(new_core - old_core), core_removed=sorted(old_core - new_core),
         same_added=sorted(new_same - old_same), same_lost=sorted(old_same - new_same),
+        old_core=sorted(old_core), old_same=sorted(old_same),
         candidate_counts=new_v['counts'])
     a.output.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
     print('pin-delta: ' + json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in data.items()
@@ -79,4 +123,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
