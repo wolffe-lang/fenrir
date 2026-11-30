@@ -7,12 +7,14 @@ use types
 use x86
 
 /// fenrir's version, printed by `fenrir --version`.
-const VERSION: str = "0.1.0"
+fn version() -> str {
+    "0.1.0"
+}
 
 fn main() -> int {
     let args = env_args()
     if args.len == 1 && args[0] == "--version" {
-        print("fenrir {VERSION}")
+        print("fenrir {version()}")
         return 0
     }
     if args.len == 2 && args[0] == "--emit=tokens" { return front.emit(args[1], "tokens") }

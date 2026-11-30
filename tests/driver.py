@@ -15,11 +15,11 @@ with tempfile.TemporaryDirectory(prefix='driver-', dir=ROOT / 'target') as work:
     source.write_text('fn main() -> int { 0 }\n')
     output = work / 'output'
     output.write_bytes(b'preserve existing output')
-    # --version says the one version src/main.lu holds, on standard output, and exits 0.
+    # --version says the one version src/main.lu's version() holds, on standard output, and exits 0.
     result = invoke([str(ROOT / 'target/fenrir'), '--version'])
     if result.returncode != 0 or result.stderr or not re.fullmatch(rb'fenrir [0-9]+\.[0-9]+\.[0-9]+\n', result.stdout):
         raise SystemExit(f'--version failed: {result.returncode}: {result.stdout!r}: {result.stderr!r}')
-    held = re.findall(r'^const VERSION: str = "([^"]*)"$', (ROOT / 'src/main.lu').read_text(), re.M)
+    held = re.findall(r'^fn version\(\) -> str \{\n    "([^"]*)"\n\}$', (ROOT / 'src/main.lu').read_text(), re.M)
     if held != [result.stdout.decode()[len('fenrir '):-1]]:
         raise SystemExit(f'--version printed {result.stdout!r}; src/main.lu holds {held}')
     for args in ([], ['--bogus'], ['--version', 'extra'], [str(source)], ['asm', str(source), '-o', str(output)],
