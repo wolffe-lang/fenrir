@@ -67,7 +67,32 @@ def pin_gains(start, target, ledgers=None):
     return gains
 
 
-def validate(census, verdicts=None, ledgers=None):
+def language_gains(ledgers=None, deltas=None):
+    """The rows a language unit admits into the core.
+
+    Each frozen `tests/types/fn*-language-delta.json` that names an `issue` must list exactly the rows a recorded pin
+    ledger placed under that issue, no more and no fewer; those rows are its gains. The earlier tranche deltas name
+    no issue: they are records, not admissions.
+    """
+    if ledgers is None:
+        ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
+    if deltas is None:
+        deltas = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-language-delta.json'))]
+    gains = set()
+    for delta in deltas:
+        issue = delta.get('issue')
+        if not issue:
+            continue
+        named = set(delta['rows'])
+        assert len(named) == len(delta['rows']), f'the {issue} language delta names a row twice'
+        placed = {r['file'] for ledger in ledgers for r in ledger.get('new_rows', []) if r.get('placement') == issue}
+        assert named == placed, (f'the {issue} language delta does not match the ledgers\' {issue} placements: names '
+                                 f'{sorted(named - placed)} no ledger places there, misses {sorted(placed - named)}')
+        gains |= named
+    return gains
+
+
+def validate(census, verdicts=None, ledgers=None, deltas=None):
     model = json.loads((ROOT / 'tests/types/fn08-membership.json').read_text())
     baseline_path = ROOT / 'tests/numeric/baseline.json'
     assert hashlib.sha256(baseline_path.read_bytes()).hexdigest() == model['inputs_sha256']['tests/lower/core-verdicts.json'], 'frozen baseline digest changed'
@@ -99,7 +124,7 @@ def validate(census, verdicts=None, ledgers=None):
     assert not later & (original | inside), 'an F3 member is also placed in F2'
     # A pin move's new sources enter the core only through its recorded ledger (core_added, placed `core`).
     live = verdicts if verdicts is not None else json.loads((ROOT / 'tests/lower/core-verdicts.json').read_text())
-    gained = pin_gains(baseline['identity'], live['identity'], ledgers)
+    gained = pin_gains(baseline['identity'], live['identity'], ledgers) | language_gains(ledgers, deltas)
     assert selected <= original | inside | later | gained, 'unruled or later-milestone row entered F2: ' + str(sorted(selected - original - inside - later - gained))
     for name in selected - original - later - gained:
         assert current[name]['sha256'] == frozen[name]['sha256'], 'changed frozen corpus source: ' + name
@@ -203,6 +228,23 @@ def main():
                             print('PASS numeric-membership-rejects-' + label)
                         else:
                             raise AssertionError('membership accepted ' + label)
+            deltas = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-language-delta.json'))]
+            issued = [i for i, d in enumerate(deltas) if d.get('issue')]
+            if issued:
+                ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
+                for label in ('language-delta-unplaced-row', 'language-delta-missing-row'):
+                    broken = copy.deepcopy(deltas)
+                    target = broken[issued[0]]
+                    if label == 'language-delta-unplaced-row':
+                        target['rows'] = sorted(target['rows'] + ['corpus/wordcount.lu'])
+                    else:
+                        target['rows'] = target['rows'][1:]
+                    try:
+                        language_gains(ledgers, broken)
+                    except AssertionError:
+                        print('PASS numeric-membership-rejects-' + label)
+                    else:
+                        raise AssertionError('membership accepted a ' + label)
         print('PASS numeric-membership original=180 predicted=60 current=' + str(len(selected)) + ' beyond-prediction=' + str(len(selected - original - predicted)))
         return 0
     except AssertionError as exc:
