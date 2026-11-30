@@ -149,11 +149,15 @@ or analysis is implemented by this harness. All summaries derive from row data.
 
 ## Recorded oracle disagreements
 
-The committed `tests/oracle.json` contains both complete captures of 1,354 source
-rows at public corpus/spec revision `b333b9da8560e4e1dfd6e30099d14d98e752f9e1`,
-with wolf 0.2.40 and lupin 0.1.62. Each pass has **885 same-observed, 150 differs,
-251 scope gaps, no oracle error and 68 module members**. No fenrir coverage is
-claimed. Scope gaps split into **222 Lupin-only, 24 wolf-only and 5 both**.
+The committed `tests/oracle.json` contains both complete captures of 1,409 source
+rows at public corpus/spec revision `95e4053fc4cb818e18454057bc5557f75d5571c3`,
+with wolf 0.2.42 and lupin 0.1.63. Each pass has **927 same-observed, 150 differs,
+264 scope gaps, no oracle error and 68 module members**. No fenrir coverage is
+claimed. Scope gaps split into **235 Lupin-only, 24 wolf-only and 5 both**. The
+1,354 rows the earlier revision also holds keep every relation they had at wolf
+0.2.40 and lupin 0.1.62; the 55 added rows are 42 same-observed and 13 Lupin-only
+scope gaps (Lupin answers `unsupported` for the new region-escape, read-pattern
+and closure-parameter refusals and for the new host calls).
 These counts are derived from the saved rows, not waivers or expected successes.
 
 The root-domain-death row retains native exit(121) and Lupin exit(1). It compares
