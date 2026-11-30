@@ -376,16 +376,66 @@ class LinkBudgets(unittest.TestCase):
                 self.assertEqual(int(found[1]) << int(found[2]), 2 << 30)
 
 
+def runtime_entries_named_by_source():
+    import re
+    named = set()
+    for path in (ROOT / 'src').rglob('*.lu'):
+        named |= set(re.findall(r'__wolf_rt_[a-z0-9_]+', path.read_text()))
+    return named
+
+
+def abi_entry_table():
+    """The `__wolf_rt_` names in docs/ABI.md's entry table (the first text block of its runtime C boundary)."""
+    import re
+    text = (ROOT / 'docs/ABI.md').read_text()
+    section = text.split('## Runtime C boundary', 1)[1]
+    block = re.search(r'```text\n(.*?)```', section, re.S)
+    return set(re.findall(r'^(__wolf_rt_[a-z0-9_]+)\(', block[1], re.M))
+
+
+def archive_symbols(archive):
+    """The names a GNU ar archive's symbol index lists: the members' defined global symbols."""
+    data = Path(archive).read_bytes()
+    if not data.startswith(b'!<arch>\n'):
+        raise ValueError('not an ar archive: ' + str(archive))
+    name, size = data[8:24].rstrip(), int(data[56:66])
+    width = {b'/': 4, b'/SYM64/': 8}.get(name)
+    if width is None:
+        raise ValueError('no symbol index first in ' + str(archive))
+    body = data[68:68 + size]
+    count = int.from_bytes(body[:width], 'big')
+    names = body[width + count * width:].split(b'\0')[:count]
+    return {n.decode() for n in names}
+
+
 class RuntimeBoundary(unittest.TestCase):
-    def test_every_runtime_entry_the_source_names_is_in_abi_md(self):
-        # docs/ABI.md's runtime C boundary is the list a pin bump reads (a renamed entry, such as list32's).
-        import re
-        named = set()
-        for path in (ROOT / 'src').rglob('*.lu'):
-            named |= set(re.findall(r'__wolf_rt_[a-z0-9_]+', path.read_text()))
-        listed = set(re.findall(r'__wolf_rt_[a-z0-9_]+', (ROOT / 'docs/ABI.md').read_text()))
+    def test_every_runtime_entry_the_source_names_is_in_the_abi_entry_table(self):
+        # docs/ABI.md's entry table is the list a pin bump reads (a renamed entry, such as list32's); a name
+        # mentioned only in its prose or its change record does not count.
+        named = runtime_entries_named_by_source()
         self.assertGreater(len(named), 40)
-        self.assertEqual(sorted(named - listed), [])
+        self.assertEqual(sorted(named - abi_entry_table()), [])
+
+    def test_every_runtime_entry_the_source_names_is_defined_by_the_pinned_runtime(self):
+        # The staged musl archive (tools/fetch-toolchain, digest-checked against wolf-toolchain.toml) must define
+        # every entry fenrir can emit a call to: a renamed or removed entry fails here on every host, before a link.
+        archive = ROOT / '.wolf-bin/musl/libwolf_rt.a'
+        self.assertTrue(archive.is_file(), 'stage the pinned toolchain first (tools/fetch-toolchain); not a skip')
+        missing = sorted(runtime_entries_named_by_source() - archive_symbols(archive))
+        self.assertEqual(missing, [])
+
+    def test_archive_symbols_reads_a_gnu_symbol_index(self):
+        def member(name, body):
+            return name.ljust(16).encode() + b'0'.ljust(12) + b'0'.ljust(6) + b'0'.ljust(6) + b'644'.ljust(8) \
+                + str(len(body)).ljust(10).encode() + b'`\n' + body + (b'\n' if len(body) % 2 else b'')
+        index = (2).to_bytes(4, 'big') + (0).to_bytes(4, 'big') * 2 + b'__wolf_rt_a\0__wolf_rt_b\0'
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / 'lib.a'
+            path.write_bytes(b'!<arch>\n' + member('/', index) + member('x.o/', b'\0' * 4))
+            self.assertEqual(archive_symbols(path), {'__wolf_rt_a', '__wolf_rt_b'})
+            path.write_bytes(b'!<arch>\n' + member('x.o/', b'\0' * 4))
+            with self.assertRaises(ValueError):
+                archive_symbols(path)
 
 
 class InterpreterBudget(unittest.TestCase):
