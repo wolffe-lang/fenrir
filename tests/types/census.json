@@ -454,10 +454,10 @@
   ]
  ],
  "counts": {
-  "core": 444,
+  "core": 459,
   "files": 1409,
-  "named-difference": 7,
-  "named-refusal": 8,
+  "named-difference": 0,
+  "named-refusal": 0,
   "oracle-refused": 243,
   "oracle-refused-fenrir-accepts": 131,
   "oracle-refused-same-code": 112,
@@ -15699,19 +15699,15 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    17,
-    23
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/copy_enum_payload.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "2f91bb315e93017c76486d3641e736712836252f550fd9990715c0fbc801b6a2",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
@@ -18034,7 +18030,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_elem_move.lu",
@@ -18048,7 +18044,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_lend.lu",
@@ -18062,7 +18058,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_let_move.lu",
@@ -18090,7 +18086,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_return_mut.lu",
@@ -18104,133 +18100,105 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    14,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "367dda1d77132f79a896b9fa0f5a7bbdbee80b88bb9a96f063aadc49b1398fd0",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    16,
-    27
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store_arm.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "7d184aec887ed589358f14e1d65ca1d112cdb16647ae220123397d8a3a83a9df",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    15,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store_field.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "6da1523d214f010a70535323a6fb2526dc6ae2461ad6f70b7a179ecf6d5e412a",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    16,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store_map.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "24ea8c03b88759ac8688f827bc6bbe29f30a31c46b97fb8fa3eff5deddb9030f",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    12,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store_nested.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "228795b68cf860437982a77340d4f188da7f2be56641eefec58c00aafacf5af7",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    14,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store_read.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "edeea4ed14a47ebc6710e03b8c8be88e84b4a76dca14341e79331a9764ba7768",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0410",
-    13,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_store_tuple.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "e1456704add46d7d212cff91980e3ffc09cb6353f1e68e9bccf8dd9a9d1c9c67",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_struct_init.lu",
@@ -18258,7 +18226,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/for_binding_var_lend.lu",
@@ -18576,7 +18544,7 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-difference",
+   "cls": "core",
    "code": null,
    "construct": null,
    "file": "corpus/memory/list_read_answers_own_value.lu",
