@@ -1,0 +1,118 @@
+//! member: true
+
+use front
+use types
+
+// fenrir#31 ([gram.pat.let]; wolf-lang#1169): a `for` binding and a match arm binding hold their own value. One
+// predicate decides what that costs. A binding whose every use only reads it may share what it was bound from: the
+// loop holds its list read ([mem.iter.excl.1]), and nothing reads through the binding after it ends. Any other use
+// makes the lowering copy the bound value first, and so does any use form this file has no rule for. A false
+// "read" would be a silent wrong answer, so the read positions are closed:
+//   1. a path from the binding whose value holds no list or map (`row[0]`, `row.len`, a `str` field), anywhere;
+//   2. the receiver of a reading method (`get`, `first`, `last`, `contains`, the `str` readers, ...);
+//   3. the iterated value of a `for`, and 4. the scrutinee of a `match`: their own bindings decide for themselves;
+//   5. a plain argument of a call to a fenrir function: the lowering copies every argument that is not `mut`;
+//   6. the operand of `copy`, 7. an argument of `push`, 8. an element of a list literal: each copies its value;
+//   9. an interpolation hole, and a comparison operand.
+// A path from the binding that is a store's place, a `mut` receiver or a `mut` or `take` argument is never a read.
+
+/// Whether every use of binding `d` inside `scope` only reads it.
+fn reads_only(s: front.Syntax, t: types.Typed, l: Lowering, d: int, within: int) -> bool {
+    within < 0 || reads_in(s, t, l, d, within, false)
+}
+
+fn rooted_at(s: front.Syntax, t: types.Typed, n: int, d: int) -> bool {
+    var root = n
+    while kind_of(s, root) == "Member" || kind_of(s, root) == "Index" { root = first_of(s, root) }
+    kind_of(s, root) == "Name" && t.node_decl[root] == d
+}
+
+/// `read`: whether the position `n` sits in only reads a list or map it is handed (positions 2-9).
+fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, read: bool) -> bool {
+    if n < 0 { return true }
+    let k = kind_of(s, n)
+    // A store whose place is a path from the binding writes through it, whatever the stored value's type.
+    if k == "Assignment" && rooted_at(s, t, first_of(s, n), d) { return false }
+    if (k == "Name" || k == "Member" || k == "Index") && rooted_at(s, t, n, d) {
+        if !read && holds_container(l, t.node_type[n]) { return false }
+        // The subscripts along the path are values of their own.
+        var p = n
+        while kind_of(s, p) == "Member" || kind_of(s, p) == "Index" {
+            if kind_of(s, p) == "Index" && !reads_in(s, t, l, d, last_of(s, p), false) { return false }
+            p = first_of(s, p)
+        }
+        return true
+    }
+    if k == "Call" { return call_reads(s, t, l, d, n) }
+    var c = first_of(s, n)
+    var i: int = 0
+    while c >= 0 {
+        if !reads_in(s, t, l, d, c, child_reads(s, n, k, i, read)) { return false }
+        c = next_of(s, c)
+        i += 1
+    }
+    true
+}
+
+/// Whether child `i` of node `n` (of kind `k`) is a read position; anything not named here is not.
+fn child_reads(s: front.Syntax, n: int, k: str, i: int, read: bool) -> bool {
+    if k == "Group" { return read }
+    if k == "String" || k == "List" { return true }
+    if k == "Match" { return i == 0 }
+    if k == "Loop" { return i == 2 && spell_of(s, first_of(s, n)) == "for" }
+    if k == "Prefix" { return i == 1 && spell_of(s, first_of(s, n)) == "copy" }
+    if k == "Binary" {
+        let op = spell_of(s, next_of(s, first_of(s, n)))
+        return op == "==" || op == "!=" || op == "<" || op == ">" || op == "<=" || op == ">="
+    }
+    false
+}
+
+fn reading_method(name: str) -> bool {
+    let readers = ["get", "first", "last", "contains", "find", "rfind", "count", "pairs", "keys", "values", "bytes",
+        "chars", "words", "lines", "split", "starts_with", "ends_with", "trim"]
+    for r in readers { if r == name { return true } }
+    false
+}
+
+fn plain_argument(s: front.Syntax, a: int) -> bool {
+    let m = first_of(s, a)
+    !(m >= 0 && kind_of(s, m) == "Mode")
+}
+
+fn call_reads(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int) -> bool {
+    let head = first_of(s, n)
+    let args = last_of(s, n)
+    let callee = t.node_decl[n]
+    if kind_of(s, head) == "Member" && (callee < 0 || t.decls[callee].kind != "variant") {
+        var receiver = first_of(s, head)
+        // A receiver lent `mut` (`(mut row).push(9)`, `(mut row[0]).push(9)`) writes through the binding.
+        if kind_of(s, receiver) == "Receiver" {
+            receiver = last_of(s, receiver)
+            if rooted_at(s, t, receiver, d) { return false }
+        }
+        let name = spell_of(s, last_of(s, head))
+        if !reads_in(s, t, l, d, receiver, reading_method(name) && kind_of(s, first_of(s, head)) != "Receiver") {
+            return false
+        }
+        for a in children(s, args) {
+            if !plain_argument(s, a) && rooted_at(s, t, argument_expression(s, a), d) { return false }
+            if !reads_in(s, t, l, d, argument_expression(s, a), name == "push" && plain_argument(s, a)) { return false }
+        }
+        return true
+    }
+    let own_function = kind_of(s, head) == "Name" && callee >= 0 && l.fn_map[callee] >= 0
+    if !reads_in(s, t, l, d, head, false) { return false }
+    for a in children(s, args) {
+        // A `mut` or `take` argument that is a path from the binding writes it or gives it away.
+        if !plain_argument(s, a) && rooted_at(s, t, argument_expression(s, a), d) { return false }
+        if !reads_in(s, t, l, d, argument_expression(s, a), own_function && plain_argument(s, a)) { return false }
+    }
+    true
+}
+
+/// `v`, about to be bound to `d`: its own copy when `d` has a use in `l.own_scope` that is not a read.
+fn owned(s: front.Syntax, t: types.Typed, mut l: Lowering, d: int, v: int, ty: int, at: int) -> int {
+    if l.own_scope < 0 || d < 0 || reads_only(s, t, l, d, l.own_scope) { return v }
+    copied(t, mut l, v, ty, at)
+}
