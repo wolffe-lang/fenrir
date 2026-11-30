@@ -327,6 +327,14 @@ rows and `memory/byte_list_ledger` are `same` on both engines. The original F3c
 F3c membership has 47 rows. This storage prerequisite is not a new syntax or
 milestone-completion claim.
 
+A run row fenrir refuses while the reference accepts it is a `named-refusal`
+only by name: `tests/types/core-refusals.json` lists the row, the exact code
+fenrir refuses it with, the reason, and the open issue that closes it. The
+census takes the row out of the core and out of every corpus run only while
+fenrir refuses it with that code and the reference accepts it; a refusal by
+any other code, or a row that starts to type, fails by name. The count is held
+and printed with the census counts, so the class cannot grow quietly.
+
 ## F3's membership
 
 `tests/types/f3-membership.json` freezes F3's rows: 205 native-comparable run
