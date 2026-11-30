@@ -568,11 +568,12 @@ fn resolve_assignment(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
         let text = spell_of(s, root)
         // [gram.item.let]: a `let` binding and its field paths are immutable; an element
         // reached through an index is a different question, and is stored as under `var`.
-        // A `for` binding keeps every write refused: what a store through it reaches is unsettled.
+        // [gram.pat.let] (wolf-lang#1169): a `for` binding is a `let` that holds its own value,
+        // so an element store through it is legal and writes only that value.
         if dk == "let" {
-            if root == place { fail(mut r, "E0410", "`{text}` is bound with `let`, so it cannot be assigned", place) }
-            else if r.loop_bound[d] { fail(mut r, "E0410", "`{text}` is bound by `for`, so nothing can be assigned through it", place) }
-            else if !indexed { fail(mut r, "E0410", "`{text}` is bound with `let`, so its fields cannot be assigned either", place) }
+            let how = if r.loop_bound[d] then "by `for`" else "with `let`"
+            if root == place { fail(mut r, "E0410", "`{text}` is bound {how}, so it cannot be assigned", place) }
+            else if !indexed { fail(mut r, "E0410", "`{text}` is bound {how}, so its fields cannot be assigned either", place) }
         } else if dk == "param" && r.param_mode[d] == "" {
             fail(mut r, "E1014", "`{text}` is `read` for the whole call, so it cannot be assigned", place)
         } else if dk != "var" && dk != "candidate" && dk != "param" {
