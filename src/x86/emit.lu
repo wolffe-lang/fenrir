@@ -268,8 +268,8 @@ fn emit_instruction(mut out: List[byte], m: fir.Module, frame: Frame, function: 
         } else { fir.text(mut out, "call __wolf_rt_live_region_bytes\n"); save(mut out, dest, "rax") }
     } else if op == "reserve" {
         let elem = list_storage_bytes(m, slots.types[ins.uses[0]])
-        load(mut out, slots, ins.uses[0], "rdi"); load(mut out, slots, ins.uses[1], "rsi")
-        fir.text(mut out, "movq ${elem}, %rdx\ncall __wolf_rt_list32_reserve\n")
+        load(mut out, slots, ins.uses[0], "rdi"); fir.text(mut out, "movq ${elem}, %rdx\n"); load(mut out, slots, ins.uses[1], "rsi")
+        fir.text(mut out, "call __wolf_rt_list32_reserve\n")
     } else if op == "map" {
         let key = fir.map_key(m, ins.ty)
         let kind = if key == 3 then 1 else 0
