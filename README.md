@@ -40,10 +40,15 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 424 core run rows; all
-424 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 444 core run rows; all
+444 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **52.09% of the released corpus's 814 run rows** (wolf 0.2.40), not whole-corpus parity.
+That is **51.57% of the released corpus's 861 run rows** (wolf 0.2.42), not whole-corpus parity.
+Fifteen rows the 0.2.42 corpus added are held outside the core by name until
+[fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31) gives a `for` binding,
+a match pattern binding and a list read their own value: seven fenrir types but
+answers differently ([named differences](tests/types/core-differences.json)), and
+eight it refuses with E0410 ([named refusals](tests/types/core-refusals.json)).
 The [latest delta](tests/types/byte-layout-language-delta.json) restores the
 byte-ledger row after width-1 storage on both engines, with no other gain or
 regression. Its sole classification change is `named-difference` to `core`, not
@@ -57,6 +62,11 @@ the 15 rows the float tranche added, and the
 text (6), aggregate (4), attributes (7) and control (16) tranches added.
 The [integer delta](tests/types/fn08-language-delta.json) before it names the
 60 integer gains and two text rows that came with them.
+These deltas are records of their own pins: the self-tests of the five that
+read the live oracle left the gate when the pins moved to wolf 0.2.42, and
+[the retired checks](tests/retired-checks.json) name the live checks that now
+hold what each protected (the [pin ledger](tests/types/fn-0.2.42-pin-delta.json)
+and the F2 membership).
 The backend accepts typed, hand-written
 [FIR](docs/FIR.md), verifies it unconditionally, prints a round-tripping text
 form and emits deterministic x86-64 assembly. Its first allocator keeps every
@@ -142,10 +152,10 @@ separately with no interpreter parity credit. This storage prerequisite adds no
 source syntax or milestone completion. [MEMORY](docs/MEMORY.md) gives each of
 the memory chapter's 145 clauses its run-time meaning on both engines and the
 piece of F3 that lowers it.
-F3's [frozen membership](tests/types/f3-membership.json) places 205
-native-comparable run rows by piece (87, 47, 16, 50 and 5), checked against
+F3's [frozen membership](tests/types/f3-membership.json) places 206
+native-comparable run rows by piece (87, 47, 17, 50 and 5), checked against
 every blocker the census records for each row; 14 of them expect undefined
-behavior and earn no parity credit, so F3 would end at 481 of 814.
+behavior and earn no parity credit, so F3 would end at 482 of 861.
 The typed coverage holds every memory clause: the 75 the core now runs have
 positive and negative rows, and each negative the reference refuses with a
 memory-tier code fenrir does not check yet is a
