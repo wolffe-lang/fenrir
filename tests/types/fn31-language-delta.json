@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "issue": "fenrir#31",
+ "scope": "the rows fenrir#31 admits into the core: a `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their own value. Frozen before the source change; it must name exactly the rows the 0.2.42 pin ledger placed under fenrir#31, and hashes no oracle. tests/numeric/membership.py admits these rows through it.",
+ "ledger": "tests/types/fn-0.2.42-pin-delta.json",
+ "rows": [
+  "corpus/memory/copy_enum_payload.lu",
+  "corpus/memory/for_binding_elem_move.lu",
+  "corpus/memory/for_binding_lend.lu",
+  "corpus/memory/for_binding_let_move.lu",
+  "corpus/memory/for_binding_return_mut.lu",
+  "corpus/memory/for_binding_store.lu",
+  "corpus/memory/for_binding_store_arm.lu",
+  "corpus/memory/for_binding_store_field.lu",
+  "corpus/memory/for_binding_store_map.lu",
+  "corpus/memory/for_binding_store_nested.lu",
+  "corpus/memory/for_binding_store_read.lu",
+  "corpus/memory/for_binding_store_tuple.lu",
+  "corpus/memory/for_binding_struct_init.lu",
+  "corpus/memory/for_binding_var_lend.lu",
+  "corpus/memory/list_read_answers_own_value.lu"
+ ]
+}
