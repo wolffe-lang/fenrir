@@ -327,6 +327,29 @@ rows and `memory/byte_list_ledger` are `same` on both engines. The original F3c
 F3c membership has 47 rows. This storage prerequisite is not a new syntax or
 milestone-completion claim.
 
+A `for` binding and a match arm binding hold their own value (`[gram.pat.let]`,
+wolf-lang#1169), and a `get`, `first` or `last` hit answers one (`[mem.list.pop]`,
+wolf-lang#1184). fenrir lowers source to FIR once, and both engines run that FIR,
+so each copy is an explicit call to the type's `copy` helper. One predicate,
+`reads_only` (src/lower/reads.lu), decides a binding's copy: a binding whose every
+use is in one of its closed read positions shares what it was bound from, which
+is safe because the loop holds its list read (`[mem.iter.excl.1]`); any other use,
+or a use form it has no rule for, copies the bound value first. A list read
+copies an element that holds a list or map on every hit, as the specification
+states its cost; a `str` or flat element is the value read.
+
+| case | copies |
+|---|---|
+| a binding that only reads | none, and no FIR text changes |
+| a binding stored through, moved, lent `mut`, returned or kept | one deep copy of the bound value a binding |
+| a `get`/`first`/`last` hit on an element holding a list or map | one deep copy, as `copy` charges |
+| a hit on a `str` or flat element | none |
+
+`tests/memory/own_values.py` holds each read position to unchanged FIR and each
+store or escape to the reference's answer on both engines, and
+`tests/backend/own_value_delta.py` holds the 444 earlier core rows to their sealed
+emission except the six listed before the change.
+
 A run row fenrir refuses while the reference accepts it is a `named-refusal`
 only by name: `tests/types/core-refusals.json` lists the row, the exact code
 fenrir refuses it with, the reason, and the open issue that closes it. The
