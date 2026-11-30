@@ -1,55 +1,6 @@
 {
- "count": 8,
+ "count": 0,
  "format": 1,
- "refusals": [
-  {
-   "code": "E0410",
-   "file": "corpus/memory/copy_enum_payload.lu",
-   "issue": "fenrir#31",
-   "why": "an element store through a match pattern binding of a copied enum payload at 17:23: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store.lu",
-   "issue": "fenrir#31",
-   "why": "an element store through a `for` binding at 14:9: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store_arm.lu",
-   "issue": "fenrir#31",
-   "why": "an element store through a match pattern binding inside a `for` loop at 16:27: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store_field.lu",
-   "issue": "fenrir#31",
-   "why": "an element store through a field of a `for` binding at 15:9: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store_map.lu",
-   "issue": "fenrir#31",
-   "why": "a Map entry store through a `for` binding at 16:9: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store_nested.lu",
-   "issue": "fenrir#31",
-   "why": "a nested element store through a `for` binding at 12:9: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store_read.lu",
-   "issue": "fenrir#31",
-   "why": "an element store through a `for` binding, then a read of it at 14:9: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  },
-  {
-   "code": "E0410",
-   "file": "corpus/memory/for_binding_store_tuple.lu",
-   "issue": "fenrir#31",
-   "why": "an element store through a `for` tuple-pattern binding at 13:9: fenrir refuses it, while since wolf 0.2.42 the binding holds its own value and the reference runs the row (wolf-lang#1169)"
-  }
- ],
+ "refusals": [],
  "scope": "census rows fenrir refuses with the stated code while the reference accepts them, until the issue each entry names lands; each is outside the core and the corpus selection (tools/censuslib.py named_refusals). A refusal by any other code is not accepted. The count is held: adding an entry is a visible change that requires review."
 }
