@@ -97,7 +97,7 @@ fn module_files(path: str) -> List[str] ! {unreadable} {
     var files = [path]
     for name in names {
         let nb = name.bytes()
-        if name == own || !bytes_at(nb, nb.len - 3, ".lu") { continue }
+        if name == own || !bytes_at(nb, nb.len - 3, ".lx") { continue }
         let sibling = if cut < 0 then name else if dir == "/" then "/" + name else dir + "/" + name
         let body = fs_read_text(sibling) else |_| { return unreadable }
         if standalone(name, body) { continue }
