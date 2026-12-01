@@ -1,5 +1,13 @@
 ## Unreleased
 
+- A call's result counts as made where the call is when its callee is proven
+  fresh: every result it gives is made in its own current region (outside any
+  `region` or `in` block, never a parameter), found as a least fixpoint over the
+  program's functions. `born-by-call` and four more call shapes are placed;
+  callees that are not fresh (one that writes `in r`, hands back a parameter,
+  calls one that is not, or is mutually recursive) stay refused. fenrir lowers
+  its own source without the resolver's `copy`.
+
 - A bare `return` from a function whose result is `()` with an error row lowers
   as the ok half; it was an internal error (FIR_ARITY) in the FIR verifier. The
   resolver's scopes are made where they are declared. With these, fenrir types,
