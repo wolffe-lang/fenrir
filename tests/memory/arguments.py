@@ -6,7 +6,9 @@ copies a `read` parameter once, at entry, only when it moves it out or stores it
 given engine; on the interpreter each `charge` row's `--costs` bytes must also be under its bound.
 - `charge`: the answer both wolf 0.2.42 and lupin 0.1.63 give, and a bound on the interpreter's charged bytes.
 - `escape`: a corpus program that returns or stores its `read` parameter. wolf refuses it (E1002, `[mem.tier0.mode.read]`);
-  lupin runs it, and fenrir's answer is lupin's, a named difference that guards the callee's copy (wolf-interp#402).
+  lupin runs it, and fenrir's answer is lupin's, a named difference that guards the callee's copy: wolf-interp#402
+  for a returned or kept parameter (five rows), wolf-interp#404 for one stored into a `mut` parameter
+  (`read-param-escape-mut`).
 - `open`: a place passed `read` and written by a later argument of the same call. When its lend begins is
   wolf-lang#1275; until it is answered fenrir keeps the copy there and its answer, `2`. wolf prints `3` and lupin
   traps `exclusivity`; `--reference` records both, as the open question.
