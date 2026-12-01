@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 518
+    "same": 519
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 512,
-    "same": 512
+    "run_rows": 513,
+    "same": 513
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -243,6 +243,11 @@
     {
       "expected": "run(exit=trap(overflow))",
       "file": "corpus/faults/wrap_top_bit_as_int.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/generics/list_imported_elem/main.lu",
       "verdict": "same"
     },
     {
