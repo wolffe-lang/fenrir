@@ -225,11 +225,20 @@ def main():
                 again = run(a.binary, 'typed', source)
                 if again.returncode != 0 or again.stdout != r.stdout:
                     problems.append('typed view not byte-identical across runs')
-                nodes = ast(run(a.binary, 'ast', source).stdout)
                 t = typed(r.stdout)
-                invariants(nodes, t, source.read_bytes())
-                for check in row.get('checks', []):
-                    apply(check, nodes, t)
+                if row.get('joined'):
+                    # A module of several files (fenrir#44): the typed view keys the arena of the module's files
+                    # parsed as one unit, which `--emit=ast FILE` (one file) does not print. So only the typed
+                    # view's own declarations are checked.
+                    names = {d['name'] for d in t['decls']}
+                    missing = [name for name in row.get('decls', []) if name not in names]
+                    if missing:
+                        problems.append(f'declarations missing from the typed view: {missing}')
+                else:
+                    nodes = ast(run(a.binary, 'ast', source).stdout)
+                    invariants(nodes, t, source.read_bytes())
+                    for check in row.get('checks', []):
+                        apply(check, nodes, t)
             if problems:
                 raise AssertionError('; '.join(problems) + ' | ' + text[:300])
             print('PASS ' + row['name'], flush=True)
