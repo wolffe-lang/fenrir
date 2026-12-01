@@ -500,6 +500,7 @@ fn check_method(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int
         let _ = unify(mut c, r.decls, at, params[i], args[i], "`{name}` needs its {ordinal(i)} argument to be")
         i += 1
     }
+    if c.code == "" && moded && spell_of(s, first_of(s, base)) == "mut" { one_call(s, r, mut c, next_of(s, callee), base) }
     set(mut c, n, result)
 }
 
