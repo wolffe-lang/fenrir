@@ -1,14 +1,14 @@
 {
  "counts": {
   "classified-by-node": 525,
-  "fenrir-site-not-a-blocker": 27,
-  "listed": 67,
+  "fenrir-site-not-a-blocker": 7,
+  "listed": 44,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
-  "name": 20,
-  "site": 47
+  "name": 15,
+  "site": 29
  },
  "format": 1,
  "name_pairs": [
@@ -16,16 +16,6 @@
    "prefix `copy`",
    "copy region block",
    9
-  ],
-  [
-   "`use`",
-   "`use std`",
-   4
-  ],
-  [
-   "`use`",
-   "`use` of an item",
-   2
   ],
   [
    "member `e5`",
@@ -40,6 +30,11 @@
   [
    "method `starts_with`",
    "method `starts_with` of `str ! {none}`",
+   1
+  ],
+  [
+   "type expression `Member`",
+   "type `Member`",
    1
   ],
   [
@@ -104,22 +99,6 @@
   },
   {
    "fenrir": [
-    "`spawn`",
-    20,
-    13
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/conc/proc_cross_module/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    23,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "`scope`",
     13,
     5
@@ -174,12 +153,12 @@
    ],
    "fenrir_site_is_a_blocker": true,
    "file": "corpus/generics/list_imported_elem/main.lu",
-   "kind": "site",
+   "kind": "name",
    "member": false,
    "model": [
-    "`use`",
-    17,
-    1
+    "type expression `Member`",
+    20,
+    18
    ]
   },
   {
@@ -228,38 +207,6 @@
     "member `s`",
     7,
     15
-   ]
-  },
-  {
-   "fenrir": [
-    "`use` of an item",
-    11,
-    1
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/lints/binder_variant_imported/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    10,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "`export` fn",
-    2,
-    5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/membrane/export_child.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    8,
-    1
    ]
   },
   {
@@ -424,38 +371,6 @@
   },
   {
    "fenrir": [
-    "`const`",
-    7,
-    5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/memory/static_qualified/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    12,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "module binding",
-    7,
-    5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/memory/static_qualified_let/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    11,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "`unsafe`",
     19,
     5
@@ -465,25 +380,9 @@
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    15,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "module binding",
     7,
     5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/memory/static_qualified_var_outside_unsafe/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    11,
-    1
    ]
   },
   {
@@ -552,22 +451,6 @@
   },
   {
    "fenrir": [
-    "`use std`",
-    8,
-    1
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/methods/method_is_free_call.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "`use`",
-    8,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "method `take` of `List[{integer}]`",
     10,
     18
@@ -628,22 +511,6 @@
     "std.list `sum`",
     10,
     13
-   ]
-  },
-  {
-   "fenrir": [
-    "`use std`",
-    14,
-    1
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/methods/ord_bound_list_elems.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "`use`",
-    14,
-    1
    ]
   },
   {
@@ -728,38 +595,6 @@
   },
   {
    "fenrir": [
-    "`pub(pkg)`",
-    13,
-    14
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/resolve/pkgvis/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    10,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "`use std`",
-    8,
-    1
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/rows/ctor_arg_qualified/main.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "`use`",
-    8,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "range",
     19,
     39
@@ -772,38 +607,6 @@
     "value",
     19,
     39
-   ]
-  },
-  {
-   "fenrir": [
-    "`use` of an item",
-    17,
-    1
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/rows/error_alias_qualified/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    16,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "qualified row alias",
-    13,
-    27
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/rows/negative/error_alias_private/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    11,
-    1
    ]
   },
   {
@@ -828,46 +631,14 @@
     12,
     1
    ],
-   "fenrir_site_is_a_blocker": false,
+   "fenrir_site_is_a_blocker": true,
    "file": "corpus/traits/adapter_distinct/main.lu",
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    11,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "`use` of an item",
-    12,
-    1
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/traits/coherence_orphan/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    11,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "`trait`",
-    13,
+    6,
     5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/traits/op_eq_imported/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    14,
-    1
    ]
   },
   {
@@ -876,30 +647,14 @@
     15,
     1
    ],
-   "fenrir_site_is_a_blocker": false,
+   "fenrir_site_is_a_blocker": true,
    "file": "corpus/traits/op_eq_item_import/main.lu",
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    14,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "`use` of an item",
+    "`trait`",
     12,
-    1
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/traits/prim_impl_orphan/main.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "`use`",
-    12,
-    1
+    5
    ]
   },
   {
@@ -913,9 +668,9 @@
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    14,
-    1
+    "fn type",
+    11,
+    19
    ]
   },
   {
@@ -929,25 +684,9 @@
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    16,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "fn type",
-    13,
-    21
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/typecheck/closure_inlined_one_liner/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    20,
-    1
+    11,
+    19
    ]
   },
   {
@@ -961,9 +700,9 @@
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    13,
-    1
+    "closure",
+    12,
+    5
    ]
   },
   {
@@ -972,62 +711,14 @@
     15,
     14
    ],
-   "fenrir_site_is_a_blocker": false,
+   "fenrir_site_is_a_blocker": true,
    "file": "corpus/typecheck/closure_module_to_module/main.lu",
    "kind": "site",
    "member": false,
    "model": [
-    "`use`",
-    12,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "fn type",
-    8,
-    18
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/typecheck/fn_param_shadows_import/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    19,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "a function used as a value",
-    20,
-    13
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/typecheck/fn_value_import/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    15,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "fn type",
     7,
-    15
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/typecheck/fn_value_two_file_module/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    16,
-    1
+    19
    ]
   },
   {
@@ -1048,22 +739,6 @@
   },
   {
    "fenrir": [
-    "`use` of an item",
-    7,
-    1
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/typecheck/method_scope/main.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "`use`",
-    7,
-    1
-   ]
-  },
-  {
-   "fenrir": [
     "nested item reaching `base` of its enclosing function",
     16,
     34
@@ -1076,54 +751,6 @@
     "unresolved name",
     16,
     34
-   ]
-  },
-  {
-   "fenrir": [
-    "`const`",
-    4,
-    5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/typecheck/tag_undeclared_module_item/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    12,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "`impl`",
-    10,
-    5
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/typecheck/variant_value/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    15,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "`use std`",
-    21,
-    1
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/wordcount.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "`use`",
-    21,
-    1
    ]
   }
  ],

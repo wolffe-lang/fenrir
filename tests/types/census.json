@@ -9,12 +9,8 @@
    55
   ],
   [
-   "`use`",
-   47
-  ],
-  [
    "`trait`",
-   33
+   36
   ],
   [
    "attribute",
@@ -26,7 +22,7 @@
   ],
   [
    "`impl`",
-   27
+   28
   ],
   [
    "`comptime` fn",
@@ -41,19 +37,23 @@
    20
   ],
   [
+   "fn type",
+   18
+  ],
+  [
    "prelude `net_listen`",
    17
   ],
   [
    "closure",
-   15
-  ],
-  [
-   "fn type",
-   12
+   16
   ],
   [
    "module binding",
+   12
+  ],
+  [
+   "`const`",
    9
   ],
   [
@@ -73,16 +73,12 @@
    8
   ],
   [
-   "`const`",
+   "`spawn`",
    7
   ],
   [
    "prelude `json_get`",
    7
-  ],
-  [
-   "`spawn`",
-   6
   ],
   [
    "`unsafe`",
@@ -97,6 +93,10 @@
    6
   ],
   [
+   "`use` of an item",
+   5
+  ],
+  [
    "prefix `freeze`",
    5
   ],
@@ -109,8 +109,16 @@
    4
   ],
   [
+   "`use std`",
+   4
+  ],
+  [
    "std.list `par`",
    4
+  ],
+  [
+   "a function used as a value",
+   3
   ],
   [
    "an empty list literal",
@@ -133,7 +141,7 @@
    2
   ],
   [
-   "a function used as a value",
+   "`export` fn",
    2
   ],
   [
@@ -185,11 +193,11 @@
    2
   ],
   [
-   "`export` fn",
+   "`len`",
    1
   ],
   [
-   "`len`",
+   "`pub(pkg)`",
    1
   ],
   [
@@ -437,6 +445,10 @@
    1
   ],
   [
+   "qualified row alias",
+   1
+  ],
+  [
    "std.list `frob`",
    1
   ],
@@ -465,23 +477,27 @@
    1
   ],
   [
+   "type expression `Member`",
+   1
+  ],
+  [
    "unresolved name",
    1
   ]
  ],
  "counts": {
-  "core": 507,
+  "core": 518,
   "files": 1409,
   "named-difference": 0,
   "named-refusal": 2,
-  "oracle-refused": 251,
-  "oracle-refused-fenrir-accepts": 132,
-  "oracle-refused-same-code": 119,
-  "out-of-core": 609,
+  "oracle-refused": 256,
+  "oracle-refused-fenrir-accepts": 133,
+  "oracle-refused-same-code": 123,
+  "out-of-core": 593,
   "out-of-core-classified-by-node": 525,
   "out-of-core-f0001": 552,
-  "out-of-core-refused-like-oracle": 18,
-  "out-of-core-same-construct-and-site": 458,
+  "out-of-core-refused-like-oracle": 14,
+  "out-of-core-same-construct-and-site": 481,
   "syntax-refused": 40
  },
  "format": 1,
@@ -5365,23 +5381,78 @@
   {
    "ast": 0,
    "at": [
-    23,
-    1
+    20,
+    13
    ],
    "blockers": [
     [
-     "other:`use`",
-     23,
-     1
-    ],
-    [
-     "unknown:method `run`",
-     26,
+     "other:`spawn`",
+     20,
      13
     ],
     [
-     "unknown:rendering",
-     28,
+     "other:expression `CallArguments`",
+     20,
+     28
+    ],
+    [
+     "other:expression `Argument`",
+     20,
+     29
+    ],
+    [
+     "unknown:method `monitor`",
+     21,
+     13
+    ],
+    [
+     "other:`select`",
+     23,
+     5
+    ],
+    [
+     "other:expression `Arm`",
+     24,
+     9
+    ],
+    [
+     "other:expression `ConstructorPattern`",
+     24,
+     9
+    ],
+    [
+     "other:expression `NamePattern`",
+     24,
+     14
+    ],
+    [
+     "unknown:method `is_normal`",
+     25,
+     16
+    ],
+    [
+     "unknown:unresolved name",
+     25,
+     16
+    ],
+    [
+     "unknown:method `is_error`",
+     27,
+     23
+    ],
+    [
+     "unknown:method `is_alloc_contract`",
+     29,
+     23
+    ],
+    [
+     "other:expression `Timeout`",
+     35,
+     9
+    ],
+    [
+     "other:member `s`",
+     35,
      19
     ]
    ],
@@ -5392,8 +5463,8 @@
     13,
     "`spawn`"
    ],
-   "code_file": "work.lu",
-   "construct": "`use`",
+   "code_file": "work/work.lu",
+   "construct": "`spawn`",
    "file": "corpus/conc/proc_cross_module/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -9976,34 +10047,14 @@
   {
    "ast": 0,
    "at": [
-    17,
-    1
+    20,
+    18
    ],
    "blockers": [
-    [
-     "other:`use`",
-     17,
-     1
-    ],
     [
      "other:type expression `Member`",
      20,
      18
-    ],
-    [
-     "other:qualified struct literal",
-     21,
-     18
-    ],
-    [
-     "other:member `x`",
-     25,
-     10
-    ],
-    [
-     "other:member `y`",
-     25,
-     16
     ]
    ],
    "cls": "out-of-core",
@@ -10013,7 +10064,7 @@
     18,
     "type `Member`"
    ],
-   "construct": "`use`",
+   "construct": "type expression `Member`",
    "file": "corpus/generics/list_imported_elem/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -13298,37 +13349,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    11,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     11,
-     1
-    ],
-    [
-     "unknown:method `go`",
-     14,
-     15
-    ],
-    [
-     "unknown:method `go2`",
-     15,
-     15
-    ],
-    [
-     "unknown:rendering",
-     16,
-     12
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/link/module_c.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -13379,32 +13405,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    10,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     10,
-     1
-    ],
-    [
-     "unknown:method `base`",
-     14,
-     5
-    ],
-    [
-     "unknown:method `leaf`",
-     14,
-     20
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/lints/ancestor_import/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -13650,29 +13656,14 @@
   {
    "ast": 0,
    "at": [
-    10,
+    11,
     1
    ],
    "blockers": [
     [
-     "other:`use`",
-     10,
+     "other:`use` of an item",
+     11,
      1
-    ],
-    [
-     "other:member `Gratuity`",
-     14,
-     28
-    ],
-    [
-     "unknown:rendering",
-     15,
-     12
-    ],
-    [
-     "unknown:method `name`",
-     15,
-     13
     ]
    ],
    "cls": "out-of-core",
@@ -13682,7 +13673,7 @@
     1,
     "`use` of an item"
    ],
-   "construct": "`use`",
+   "construct": "`use` of an item",
    "file": "corpus/lints/binder_variant_imported/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -13874,27 +13865,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    10,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     10,
-     1
-    ],
-    [
-     "unknown:method `only`",
-     13,
-     5
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/lints/one_item_module/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -13923,27 +13899,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    10,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     10,
-     1
-    ],
-    [
-     "unknown:method `used`",
-     13,
-     5
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/lints/pkg_item_unused/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -14246,29 +14207,14 @@
   {
    "ast": 0,
    "at": [
-    8,
-    1
+    2,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     8,
-     1
-    ],
-    [
-     "unknown:method `kx_area`",
-     11,
+     "other:`export` fn",
+     2,
      5
-    ],
-    [
-     "unknown:unresolved name",
-     11,
-     5
-    ],
-    [
-     "unknown:method `perimeter`",
-     11,
-     37
     ]
    ],
    "cls": "out-of-core",
@@ -14278,8 +14224,8 @@
     5,
     "`export` fn"
    ],
-   "code_file": "geo.lu",
-   "construct": "`use`",
+   "code_file": "geo/geo.lu",
+   "construct": "`export` fn",
    "file": "corpus/membrane/export_child.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -23666,28 +23612,11 @@
     10,
     1
    ],
-   "blockers": [
-    [
-     "other:`use`",
-     10,
-     1
-    ],
-    [
-     "unknown:method `keep`",
-     20,
-     17
-    ],
-    [
-     "unknown:method `key`",
-     27,
-     19
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": null,
    "construct": "`use`",
    "file": "corpus/memory/region_kept_arg_module/main.lu",
-   "held": true,
    "oracle": "refused",
    "oracle_at": [
     20,
@@ -25792,14 +25721,19 @@
   {
    "ast": 0,
    "at": [
-    12,
-    1
+    7,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     12,
-     1
+     "other:`const`",
+     7,
+     5
+    ],
+    [
+     "unknown:unresolved name",
+     11,
+     5
     ],
     [
      "unknown:rendering",
@@ -25807,19 +25741,9 @@
      12
     ],
     [
-     "unknown:unresolved name",
+     "other:qualified static",
      15,
      13
-    ],
-    [
-     "other:member `WIDTH`",
-     15,
-     20
-    ],
-    [
-     "unknown:method `width`",
-     15,
-     28
     ]
    ],
    "cls": "out-of-core",
@@ -25829,8 +25753,8 @@
     5,
     "`const`"
    ],
-   "code_file": "limits.lu",
-   "construct": "`use`",
+   "code_file": "limits/limits.lu",
+   "construct": "`const`",
    "file": "corpus/memory/static_qualified/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -25866,34 +25790,24 @@
   {
    "ast": 0,
    "at": [
-    11,
-    1
+    7,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     11,
-     1
+     "other:module binding",
+     7,
+     5
     ],
     [
-     "unknown:unresolved name",
+     "other:qualified static",
      14,
      18
-    ],
-    [
-     "other:member `WIDTH`",
-     14,
-     25
     ],
     [
      "unknown:rendering",
      16,
      16
-    ],
-    [
-     "other:member `NAME`",
-     16,
-     24
     ]
    ],
    "cls": "out-of-core",
@@ -25903,8 +25817,8 @@
     5,
     "module binding"
    ],
-   "code_file": "limits.lu",
-   "construct": "`use`",
+   "code_file": "limits/limits.lu",
+   "construct": "module binding",
    "file": "corpus/memory/static_qualified_let/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -25940,14 +25854,19 @@
   {
    "ast": 0,
    "at": [
-    15,
-    1
+    7,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     15,
-     1
+     "other:module binding",
+     7,
+     5
+    ],
+    [
+     "unknown:unresolved name",
+     13,
+     9
     ],
     [
      "other:`unsafe`",
@@ -25955,29 +25874,14 @@
      5
     ],
     [
-     "unknown:unresolved name",
+     "other:qualified static",
      20,
      22
-    ],
-    [
-     "other:member `COUNT`",
-     20,
-     30
-    ],
-    [
-     "unknown:method `bump`",
-     23,
-     9
     ],
     [
      "unknown:rendering",
      24,
      16
-    ],
-    [
-     "unknown:method `read`",
-     24,
-     34
     ]
    ],
    "cls": "out-of-core",
@@ -25987,7 +25891,7 @@
     5,
     "`unsafe`"
    ],
-   "construct": "`use`",
+   "construct": "module binding",
    "file": "corpus/memory/static_qualified_var/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -26023,14 +25927,24 @@
   {
    "ast": 0,
    "at": [
-    11,
-    1
+    7,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     11,
-     1
+     "other:module binding",
+     7,
+     5
+    ],
+    [
+     "other:`unsafe`",
+     12,
+     5
+    ],
+    [
+     "unknown:unresolved name",
+     13,
+     9
     ],
     [
      "unknown:rendering",
@@ -26038,14 +25952,9 @@
      12
     ],
     [
-     "unknown:unresolved name",
+     "other:qualified static",
      14,
      13
-    ],
-    [
-     "other:member `COUNT`",
-     14,
-     21
     ]
    ],
    "cls": "out-of-core",
@@ -26055,8 +25964,8 @@
     5,
     "module binding"
    ],
-   "code_file": "counter.lu",
-   "construct": "`use`",
+   "code_file": "counter/counter.lu",
+   "construct": "module binding",
    "file": "corpus/memory/static_qualified_var_outside_unsafe/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -26985,42 +26894,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    12,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     12,
-     1
-    ],
-    [
-     "other:qualified type",
-     20,
-     41
-    ],
-    [
-     "unknown:method `ring_at`",
-     31,
-     42
-    ],
-    [
-     "unknown:unresolved name",
-     31,
-     42
-    ],
-    [
-     "other:qualified struct literal",
-     54,
-     13
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/memory/versioned_loop_cross_module/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -27790,7 +27669,7 @@
    ],
    "blockers": [
     [
-     "other:`use`",
+     "other:`use std`",
      8,
      1
     ],
@@ -27822,7 +27701,7 @@
     1,
     "`use std`"
    ],
-   "construct": "`use`",
+   "construct": "`use std`",
    "file": "corpus/methods/method_is_free_call.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -28018,7 +27897,7 @@
    ],
    "blockers": [
     [
-     "other:`use`",
+     "other:`use std`",
      14,
      1
     ],
@@ -28040,7 +27919,7 @@
     1,
     "`use std`"
    ],
-   "construct": "`use`",
+   "construct": "`use std`",
    "file": "corpus/methods/ord_bound_list_elems.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -32033,25 +31912,14 @@
     11,
     1
    ],
-   "blockers": [
-    [
-     "other:`use`",
-     11,
-     1
-    ],
-    [
-     "unknown:method `ping`",
-     14,
-     5
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
     "E0303",
     3,
     1
    ],
-   "code_file": "b.lu",
+   "code_file": "beta/b.lu",
    "construct": "`use`",
    "file": "corpus/resolve/cycle/main.lu",
    "oracle": "refused",
@@ -32272,32 +32140,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    14,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     14,
-     1
-    ],
-    [
-     "unknown:rendering",
-     18,
-     12
-    ],
-    [
-     "unknown:method `probe`",
-     18,
-     13
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/resolve/leaf_twins/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -32392,19 +32240,14 @@
   {
    "ast": 0,
    "at": [
-    10,
-    1
+    13,
+    14
    ],
    "blockers": [
     [
-     "other:`use`",
-     10,
-     1
-    ],
-    [
-     "unknown:method `limit`",
+     "other:`pub(pkg)`",
      13,
-     8
+     14
     ]
    ],
    "cls": "out-of-core",
@@ -32414,7 +32257,7 @@
     14,
     "`pub(pkg)`"
    ],
-   "construct": "`use`",
+   "construct": "`pub(pkg)`",
    "file": "corpus/resolve/pkgvis/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -32444,37 +32287,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    10,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     10,
-     1
-    ],
-    [
-     "unknown:rendering",
-     13,
-     12
-    ],
-    [
-     "unknown:method `seven`",
-     13,
-     13
-    ],
-    [
-     "unknown:method `zero`",
-     13,
-     27
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/resolve/plain_subdir/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -32507,19 +32325,8 @@
     9,
     1
    ],
-   "blockers": [
-    [
-     "other:`use`",
-     9,
-     1
-    ],
-    [
-     "unknown:method `secret`",
-     12,
-     5
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
     "E0304",
     12,
@@ -32582,27 +32389,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    13,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     13,
-     1
-    ],
-    [
-     "unknown:method `len`",
-     17,
-     13
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/resolve/same_name/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -32659,25 +32451,14 @@
     12,
     1
    ],
-   "blockers": [
-    [
-     "other:`use`",
-     12,
-     1
-    ],
-    [
-     "unknown:method `area`",
-     15,
-     8
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
     "E0302",
     14,
     8
    ],
-   "code_file": "shapes.lu",
+   "code_file": "geometry/shapes.lu",
    "construct": "`use`",
    "file": "corpus/resolve/sibling_diag/main.lu",
    "oracle": "refused",
@@ -32829,27 +32610,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    9,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     9,
-     1
-    ],
-    [
-     "unknown:method `area`",
-     12,
-     8
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/resolve/two_mod/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -32886,14 +32652,8 @@
     10,
     1
    ],
-   "blockers": [
-    [
-     "other:`use`",
-     10,
-     1
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
     "E0305",
     10,
@@ -32970,37 +32730,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    23,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     23,
-     1
-    ],
-    [
-     "unknown:method `miss`",
-     26,
-     5
-    ],
-    [
-     "unknown:unresolved name",
-     26,
-     5
-    ],
-    [
-     "unknown:method `hop`",
-     42,
-     5
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/rows/cross_module_arms/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -33035,7 +32770,7 @@
    ],
    "blockers": [
     [
-     "other:`use`",
+     "other:`use std`",
      8,
      1
     ],
@@ -33052,7 +32787,7 @@
     1,
     "`use std`"
    ],
-   "construct": "`use`",
+   "construct": "`use std`",
    "file": "corpus/rows/ctor_arg_qualified/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -33355,19 +33090,19 @@
   {
    "ast": 0,
    "at": [
-    16,
+    17,
     1
    ],
    "blockers": [
     [
-     "other:`use`",
-     16,
+     "other:`use` of an item",
+     17,
      1
     ],
     [
-     "unknown:method `size`",
-     20,
-     13
+     "other:qualified row alias",
+     19,
+     31
     ]
    ],
    "cls": "out-of-core",
@@ -33377,7 +33112,7 @@
     1,
     "`use` of an item"
    ],
-   "construct": "`use`",
+   "construct": "`use` of an item",
    "file": "corpus/rows/error_alias_qualified/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -34035,19 +33770,14 @@
   {
    "ast": 0,
    "at": [
-    11,
-    1
+    13,
+    27
    ],
    "blockers": [
     [
-     "other:`use`",
-     11,
-     1
-    ],
-    [
-     "unknown:method `size`",
-     14,
-     13
+     "other:qualified row alias",
+     13,
+     27
     ]
    ],
    "cls": "out-of-core",
@@ -34057,7 +33787,7 @@
     27,
     "qualified row alias"
    ],
-   "construct": "`use`",
+   "construct": "qualified row alias",
    "file": "corpus/rows/negative/error_alias_private/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -34809,27 +34539,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    11,
-    1
-   ],
-   "blockers": [
-    [
-     "other:`use`",
-     11,
-     1
-    ],
-    [
-     "unknown:method `pair`",
-     14,
-     16
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "`use`",
+   "construct": null,
    "file": "corpus/rows/propagate/main.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -36022,13 +35737,18 @@
   {
    "ast": 0,
    "at": [
-    11,
-    1
+    6,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     11,
+     "other:`trait`",
+     6,
+     5
+    ],
+    [
+     "other:`use` of an item",
+     12,
      1
     ],
     [
@@ -36055,16 +35775,6 @@
      "unknown:unresolved name",
      23,
      5
-    ],
-    [
-     "unknown:method `make`",
-     27,
-     13
-    ],
-    [
-     "other:qualified type",
-     30,
-     21
     ]
    ],
    "cls": "out-of-core",
@@ -36074,7 +35784,7 @@
     1,
     "`use` of an item"
    ],
-   "construct": "`use`",
+   "construct": "`trait`",
    "file": "corpus/traits/adapter_distinct/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -36297,24 +36007,19 @@
   {
    "ast": 0,
    "at": [
-    11,
+    12,
     1
    ],
    "blockers": [
     [
-     "other:`use`",
-     11,
+     "other:`use` of an item",
+     12,
      1
     ],
     [
      "other:`impl`",
      14,
      1
-    ],
-    [
-     "unknown:method `make`",
-     21,
-     13
     ]
    ],
    "cls": "out-of-core",
@@ -36324,7 +36029,7 @@
     1,
     "`use` of an item"
    ],
-   "construct": "`use`",
+   "construct": "`use` of an item",
    "file": "corpus/traits/coherence_orphan/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -36798,19 +36503,19 @@
   {
    "ast": 0,
    "at": [
-    14,
-    1
+    13,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     14,
-     1
+     "other:`trait`",
+     13,
+     5
     ],
     [
-     "unknown:method `total_cmp`",
+     "other:`impl`",
      17,
-     16
+     1
     ]
    ],
    "cls": "out-of-core",
@@ -36820,8 +36525,8 @@
     5,
     "`trait`"
    ],
-   "code_file": "c.lu",
-   "construct": "`use`",
+   "code_file": "cmp/c.lu",
+   "construct": "`trait`",
    "file": "corpus/traits/op_eq_imported/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -36890,19 +36595,24 @@
   {
    "ast": 0,
    "at": [
-    14,
-    1
+    12,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     14,
+     "other:`trait`",
+     12,
+     5
+    ],
+    [
+     "other:`use` of an item",
+     15,
      1
     ],
     [
-     "unknown:method `total_cmp`",
-     18,
-     16
+     "other:`impl`",
+     16,
+     1
     ]
    ],
    "cls": "out-of-core",
@@ -36912,7 +36622,7 @@
     1,
     "`use` of an item"
    ],
-   "construct": "`use`",
+   "construct": "`trait`",
    "file": "corpus/traits/op_eq_item_import/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -37193,7 +36903,7 @@
    ],
    "blockers": [
     [
-     "other:`use`",
+     "other:`use` of an item",
      12,
      1
     ],
@@ -37215,7 +36925,7 @@
     1,
     "`use` of an item"
    ],
-   "construct": "`use`",
+   "construct": "`use` of an item",
    "file": "corpus/traits/prim_impl_orphan/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -37663,24 +37373,14 @@
   {
    "ast": 0,
    "at": [
-    14,
-    1
+    11,
+    19
    ],
    "blockers": [
     [
-     "other:`use`",
-     14,
-     1
-    ],
-    [
-     "unknown:method `apply`",
-     23,
-     21
-    ],
-    [
-     "unknown:unresolved name",
-     23,
-     21
+     "other:fn type",
+     11,
+     19
     ],
     [
      "other:closure",
@@ -37703,14 +37403,14 @@
      21
     ],
     [
+     "unknown:unresolved name",
+     25,
+     33
+    ],
+    [
      "other:call of a computed value",
      26,
      30
-    ],
-    [
-     "unknown:method `tier`",
-     27,
-     5
     ]
    ],
    "cls": "out-of-core",
@@ -37720,7 +37420,7 @@
     15,
     "closure"
    ],
-   "construct": "`use`",
+   "construct": "fn type",
    "file": "corpus/typecheck/closure_captured_closure/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -37756,24 +37456,19 @@
   {
    "ast": 0,
    "at": [
-    16,
-    1
+    11,
+    19
    ],
    "blockers": [
     [
-     "other:`use`",
-     16,
-     1
+     "other:fn type",
+     11,
+     19
     ],
     [
-     "unknown:method `tier`",
-     25,
-     5
-    ],
-    [
-     "unknown:unresolved name",
-     25,
-     5
+     "other:call of a computed value",
+     12,
+     20
     ],
     [
      "other:closure",
@@ -37794,6 +37489,11 @@
      "other:expression `NamedType`",
      25,
      20
+    ],
+    [
+     "unknown:unresolved name",
+     25,
+     32
     ]
    ],
    "cls": "out-of-core",
@@ -37803,7 +37503,7 @@
     14,
     "closure"
    ],
-   "construct": "`use`",
+   "construct": "fn type",
    "file": "corpus/typecheck/closure_entry_to_module/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -37814,34 +37514,44 @@
   {
    "ast": 0,
    "at": [
-    20,
-    1
+    13,
+    21
    ],
    "blockers": [
     [
-     "other:`use`",
-     20,
-     1
+     "other:fn type",
+     13,
+     21
     ],
     [
-     "unknown:method `render_env`",
-     25,
-     13
+     "other:call of a computed value",
+     14,
+     20
+    ],
+    [
+     "other:closure",
+     21,
+     12
+    ],
+    [
+     "other:expression `Parameters`",
+     21,
+     14
+    ],
+    [
+     "other:expression `Parameter`",
+     21,
+     15
+    ],
+    [
+     "other:expression `NamedType`",
+     21,
+     18
     ],
     [
      "unknown:unresolved name",
-     25,
-     13
-    ],
-    [
-     "unknown:method `pad_a`",
-     28,
-     18
-    ],
-    [
-     "unknown:method `pad_b`",
-     29,
-     18
+     21,
+     30
     ]
    ],
    "cls": "out-of-core",
@@ -37851,8 +37561,8 @@
     21,
     "fn type"
    ],
-   "code_file": "tty.lu",
-   "construct": "`use`",
+   "code_file": "tty/tty.lu",
+   "construct": "fn type",
    "file": "corpus/typecheck/closure_inlined_one_liner/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -37888,14 +37598,34 @@
   {
    "ast": 0,
    "at": [
-    13,
-    1
+    12,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     13,
-     1
+     "other:closure",
+     12,
+     5
+    ],
+    [
+     "other:expression `Parameters`",
+     12,
+     7
+    ],
+    [
+     "other:expression `Parameter`",
+     12,
+     8
+    ],
+    [
+     "other:expression `NamedType`",
+     12,
+     11
+    ],
+    [
+     "unknown:unresolved name",
+     12,
+     23
     ],
     [
      "other:fn type",
@@ -37906,21 +37636,6 @@
      "other:call of a computed value",
      16,
      20
-    ],
-    [
-     "unknown:method `apply`",
-     24,
-     21
-    ],
-    [
-     "unknown:unresolved name",
-     24,
-     21
-    ],
-    [
-     "unknown:method `getter`",
-     26,
-     10
     ]
    ],
    "cls": "out-of-core",
@@ -37930,7 +37645,7 @@
     15,
     "fn type"
    ],
-   "construct": "`use`",
+   "construct": "closure",
    "file": "corpus/typecheck/closure_module_to_entry/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -37966,24 +37681,44 @@
   {
    "ast": 0,
    "at": [
-    12,
-    1
+    7,
+    19
    ],
    "blockers": [
     [
-     "other:`use`",
-     12,
-     1
+     "other:fn type",
+     7,
+     19
     ],
     [
-     "unknown:method `run`",
-     17,
-     5
+     "other:closure",
+     15,
+     14
+    ],
+    [
+     "other:expression `Parameters`",
+     15,
+     16
+    ],
+    [
+     "other:expression `Parameter`",
+     15,
+     17
+    ],
+    [
+     "other:expression `NamedType`",
+     15,
+     20
     ],
     [
      "unknown:unresolved name",
-     17,
-     5
+     15,
+     32
+    ],
+    [
+     "other:call of a computed value",
+     21,
+     20
     ]
    ],
    "cls": "out-of-core",
@@ -37993,8 +37728,8 @@
     14,
     "closure"
    ],
-   "code_file": "src.lu",
-   "construct": "`use`",
+   "code_file": "src/src.lu",
+   "construct": "fn type",
    "file": "corpus/typecheck/closure_module_to_module/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -38673,34 +38408,24 @@
   {
    "ast": 0,
    "at": [
-    19,
-    1
+    8,
+    18
    ],
    "blockers": [
     [
-     "other:`use`",
-     19,
-     1
+     "other:fn type",
+     8,
+     18
     ],
     [
-     "unknown:rendering",
-     26,
-     12
-    ],
-    [
-     "unknown:method `apply`",
-     26,
-     13
+     "other:call of a computed value",
+     9,
+     5
     ],
     [
      "other:a function used as a value",
      26,
      23
-    ],
-    [
-     "unknown:method `apply_swapped`",
-     27,
-     13
     ]
    ],
    "cls": "out-of-core",
@@ -38710,8 +38435,8 @@
     18,
     "fn type"
    ],
-   "code_file": "c.lu",
-   "construct": "`use`",
+   "code_file": "cmp/c.lu",
+   "construct": "fn type",
    "file": "corpus/typecheck/fn_param_shadows_import/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -38917,19 +38642,14 @@
   {
    "ast": 0,
    "at": [
-    15,
-    1
+    20,
+    13
    ],
    "blockers": [
     [
-     "other:`use`",
-     15,
-     1
-    ],
-    [
-     "other:member `is_wolf`",
+     "other:a function used as a value",
      20,
-     17
+     13
     ],
     [
      "other:call of a computed value",
@@ -38944,7 +38664,7 @@
     13,
     "a function used as a value"
    ],
-   "construct": "`use`",
+   "construct": "a function used as a value",
    "file": "corpus/typecheck/fn_value_import/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -38975,24 +38695,24 @@
   {
    "ast": 0,
    "at": [
-    16,
-    1
+    7,
+    15
    ],
    "blockers": [
     [
-     "other:`use`",
-     16,
-     1
+     "other:fn type",
+     7,
+     15
     ],
     [
-     "unknown:method `tier_env`",
-     21,
-     5
+     "other:call of a computed value",
+     8,
+     20
     ],
     [
-     "unknown:unresolved name",
-     21,
-     5
+     "other:a function used as a value",
+     15,
+     10
     ]
    ],
    "cls": "out-of-core",
@@ -39002,8 +38722,8 @@
     15,
     "fn type"
    ],
-   "code_file": "input.lu",
-   "construct": "`use`",
+   "code_file": "tty/input.lu",
+   "construct": "fn type",
    "file": "corpus/typecheck/fn_value_two_file_module/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -40163,7 +39883,7 @@
    ],
    "blockers": [
     [
-     "other:`use`",
+     "other:`use` of an item",
      7,
      1
     ],
@@ -40186,7 +39906,7 @@
     "`use` of an item"
    ],
    "code_file": "p.lu",
-   "construct": "`use`",
+   "construct": "`use` of an item",
    "file": "corpus/typecheck/method_scope/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -42133,14 +41853,14 @@
   {
    "ast": 0,
    "at": [
-    12,
-    1
+    4,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     12,
-     1
+     "other:`const`",
+     4,
+     5
     ],
     [
      "unknown:unresolved name",
@@ -42148,9 +41868,9 @@
      13
     ],
     [
-     "other:member `ACCEPT`",
+     "other:qualified static",
      16,
-     20
+     13
     ]
    ],
    "cls": "out-of-core",
@@ -42160,8 +41880,8 @@
     5,
     "`const`"
    ],
-   "code_file": "dialog.lu",
-   "construct": "`use`",
+   "code_file": "dialog/dialog.lu",
+   "construct": "`const`",
    "file": "corpus/typecheck/tag_undeclared_module_item/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -42439,19 +42159,14 @@
   {
    "ast": 0,
    "at": [
-    15,
-    1
+    10,
+    5
    ],
    "blockers": [
     [
-     "other:`use`",
-     15,
-     1
-    ],
-    [
-     "unknown:method `favorite`",
-     18,
-     13
+     "other:`impl`",
+     10,
+     5
     ],
     [
      "unknown:method `name`",
@@ -42466,8 +42181,8 @@
     5,
     "`impl`"
    ],
-   "code_file": "p.lu",
-   "construct": "`use`",
+   "code_file": "paint/p.lu",
+   "construct": "`impl`",
    "file": "corpus/typecheck/variant_value/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -42536,7 +42251,7 @@
    ],
    "blockers": [
     [
-     "other:`use`",
+     "other:`use std`",
      21,
      1
     ],
@@ -42633,7 +42348,7 @@
     1,
     "`use std`"
    ],
-   "construct": "`use`",
+   "construct": "`use std`",
    "file": "corpus/wordcount.lu",
    "oracle": "refused",
    "oracle_at": null,
