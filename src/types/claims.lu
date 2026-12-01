@@ -208,7 +208,7 @@ fn argument_item(s: front.Syntax, r: resolve.Resolved, mut c: Checker, a: int, i
         return Claim { place: place_of(s, r, value), claims: true, argument: i }
     }
     let p = place_of(s, r, value)
-    if p.root < 0 || copy_value(mut c, c.term[value]) { return none }
+    if p.root < 0 || copy_value(mut c, c.term[value]) && false { return none }
     Claim { place: p, claims: false, argument: i }
 }
 
