@@ -67,18 +67,35 @@ def pin_gains(start, target, ledgers=None):
     return gains
 
 
+def frozen_placements(ledgers=None):
+    """Every row some frozen model places: the original baseline, the fn08 membership rows and their placements, the
+    F3 units' members, and every pin ledger's new rows and old core."""
+    if ledgers is None:
+        ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
+    model = json.loads((ROOT / 'tests/types/fn08-membership.json').read_text())
+    placements = json.loads((ROOT / 'tests/types/fn08-membership-placements.json').read_text())
+    placed = {r['file'] for r in json.loads((ROOT / 'tests/numeric/baseline.json').read_text())['rows']}
+    placed |= {r['file'] for r in model['rows']} | set(resolve_placements(model, placements))
+    f3 = json.loads((ROOT / 'tests/types/f3-membership.json').read_text())
+    placed |= {name for unit in f3['members'].values() for name in unit}
+    for ledger in ledgers:
+        placed |= {r['file'] for r in ledger.get('new_rows', [])} | set(ledger.get('old_core', []))
+    return placed
+
+
 def language_gains(ledgers=None, deltas=None):
     """The rows a language unit admits into the core.
 
-    Each frozen `tests/types/fn*-language-delta.json` that names an `issue` must list exactly the rows a recorded pin
-    ledger placed under that issue, no more and no fewer; those rows are its gains. The earlier tranche deltas name
-    no issue: they are records, not admissions.
+    Each frozen `tests/types/fn*-language-delta.json` that names an `issue` must list every row a recorded pin ledger
+    placed under that issue. Any other row it names must be one that no frozen model places (`frozen_placements`):
+    a row fenrir refused for a construct no model had a place for. Its rows are its gains. The earlier tranche deltas
+    name no issue: they are records, not admissions.
     """
     if ledgers is None:
         ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
     if deltas is None:
         deltas = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-language-delta.json'))]
-    gains = set()
+    gains, anywhere = set(), None
     for delta in deltas:
         issue = delta.get('issue')
         if not issue:
@@ -86,8 +103,12 @@ def language_gains(ledgers=None, deltas=None):
         named = set(delta['rows'])
         assert len(named) == len(delta['rows']), f'the {issue} language delta names a row twice'
         placed = {r['file'] for ledger in ledgers for r in ledger.get('new_rows', []) if r.get('placement') == issue}
-        assert named == placed, (f'the {issue} language delta does not match the ledgers\' {issue} placements: names '
-                                 f'{sorted(named - placed)} no ledger places there, misses {sorted(placed - named)}')
+        if anywhere is None:
+            anywhere = frozen_placements(ledgers)
+        elsewhere = (named - placed) & anywhere
+        assert placed <= named and not elsewhere, (
+            f'the {issue} language delta does not match the frozen models: names {sorted(elsewhere)} a model places '
+            f'elsewhere, misses {sorted(placed - named)} the ledgers place under {issue}')
         gains |= named
     return gains
 
@@ -268,11 +289,12 @@ def main():
             issued = [i for i, d in enumerate(deltas) if d.get('issue')]
             if issued:
                 ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
-                for label in ('language-delta-unplaced-row', 'language-delta-missing-row'):
+                placed_elsewhere = sorted(frozen_placements(ledgers) - set().union(*(set(d.get('rows', [])) for d in deltas)))[0]
+                for label in ('language-delta-row-placed-elsewhere', 'language-delta-missing-row'):
                     broken = copy.deepcopy(deltas)
                     target = broken[issued[0]]
-                    if label == 'language-delta-unplaced-row':
-                        target['rows'] = sorted(target['rows'] + ['corpus/wordcount.lu'])
+                    if label == 'language-delta-row-placed-elsewhere':
+                        target['rows'] = sorted(target['rows'] + [placed_elsewhere])
                     else:
                         target['rows'] = target['rows'][1:]
                     try:
