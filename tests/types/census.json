@@ -477,25 +477,21 @@
    1
   ],
   [
-   "type expression `Member`",
-   1
-  ],
-  [
    "unresolved name",
    1
   ]
  ],
  "counts": {
-  "core": 518,
+  "core": 519,
   "files": 1409,
   "named-difference": 0,
   "named-refusal": 2,
   "oracle-refused": 256,
   "oracle-refused-fenrir-accepts": 133,
   "oracle-refused-same-code": 123,
-  "out-of-core": 593,
-  "out-of-core-classified-by-node": 525,
-  "out-of-core-f0001": 552,
+  "out-of-core": 592,
+  "out-of-core-classified-by-node": 524,
+  "out-of-core-f0001": 551,
   "out-of-core-refused-like-oracle": 14,
   "out-of-core-same-construct-and-site": 481,
   "syntax-refused": 40
@@ -10046,31 +10042,17 @@
   },
   {
    "ast": 0,
-   "at": [
-    20,
-    18
-   ],
-   "blockers": [
-    [
-     "other:type expression `Member`",
-     20,
-     18
-    ]
-   ],
-   "cls": "out-of-core",
-   "code": [
-    "F0001",
-    20,
-    18,
-    "type `Member`"
-   ],
-   "construct": "type expression `Member`",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
    "file": "corpus/generics/list_imported_elem/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "8b13c4e01f8670366a5508ba6ce31a1a5b0f4702ff88ca5777f5121b57719e76",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -32773,11 +32755,6 @@
      "other:`use std`",
      8,
      1
-    ],
-    [
-     "other:type expression `Member`",
-     11,
-     30
     ]
    ],
    "cls": "out-of-core",

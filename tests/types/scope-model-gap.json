@@ -1,13 +1,13 @@
 {
  "counts": {
-  "classified-by-node": 525,
+  "classified-by-node": 524,
   "fenrir-site-not-a-blocker": 7,
-  "listed": 44,
+  "listed": 43,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
-  "name": 15,
+  "name": 14,
   "site": 29
  },
  "format": 1,
@@ -30,11 +30,6 @@
   [
    "method `starts_with`",
    "method `starts_with` of `str ! {none}`",
-   1
-  ],
-  [
-   "type expression `Member`",
-   "type `Member`",
    1
   ],
   [
@@ -143,22 +138,6 @@
     "prelude `acquire`",
     26,
     15
-   ]
-  },
-  {
-   "fenrir": [
-    "type `Member`",
-    20,
-    18
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/generics/list_imported_elem/main.lu",
-   "kind": "name",
-   "member": false,
-   "model": [
-    "type expression `Member`",
-    20,
-    18
    ]
   },
   {
