@@ -56,7 +56,7 @@ by module. A `use` of a module already on the path being loaded is E0303 at that
 `use`; a path that names no module is E0301, or F0001 when its parent is a module
 (a `use` of an item). Each module has its own namespace. An import binds its name
 for its own file only, and `name.item` reaches a `pub` item of that module: a
-function to call, a struct for a literal or a type. A private item is E0304 and a
+function to call, a struct for a literal or a type annotation (`name.Type`). A private item is E0304 and a
 missing one E0301, at the item's name; `pub(pkg)` stays F0001 there. An import
 its file never names is E0305 at its path. `use std.…` and `use a.{b, c}` are
 outside the core (F0001). Rows: `tests/types/imports.py`, where the two released
