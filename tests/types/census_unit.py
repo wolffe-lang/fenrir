@@ -95,6 +95,15 @@ class Modules(unittest.TestCase):
             at = censuslib.oracle_site(self.recorded(None, 19, ['main.lu']), Path(d) / 'main.lu', where)
             self.assertEqual((at, where), ([2, 1], []))
 
+    def test_fenrir_error_file_is_relative_to_the_entry_directory(self):
+        entry = '/c/resolve/cycle/main.lu'
+        cases = [('/c/resolve/cycle/beta/b.lu:3:1: error[E0303]: x (bytes 0..3)\n', 'beta/b.lu'),
+                 ('/c/resolve/cycle/twice.lu:1:4: error[E0302]: x (bytes 3..9)\n', 'twice.lu'),
+                 ('/c/resolve/cycle/main.lu:2:1: error[E0401]: x (bytes 0..1)\n', None),
+                 ('', None)]
+        for text, want in cases:
+            self.assertEqual(censuslib.error_file(text, entry), want, text)
+
     def test_gate_compares_the_file_a_module_error_names(self):
         same = dict(oracle='refused', oracle_code='E0302', oracle_at=[3, 4])
         rows = [row('oracle-refused', 2, ['E0302', 3, 4], code_file='twice.lu', oracle_file='twice.lu', **same),
