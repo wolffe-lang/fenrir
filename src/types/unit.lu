@@ -104,7 +104,7 @@ fn module_files(path: str) -> List[str] ! {unreadable} {
         // Kept in name order: the paths share their directory, so the whole path orders as the name does.
         (mut files).push(sibling)
         var at = files.len - 1
-        while at > 0 && sorts_before(files[at], files[at - 1]) {
+        while at > 0 && sorts_before(files[at - 1], files[at]) {
             let held = files[at - 1]
             files[at - 1] = files[at]
             files[at] = held
