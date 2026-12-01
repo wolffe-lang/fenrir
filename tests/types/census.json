@@ -483,8 +483,8 @@
   "named-difference": 0,
   "named-refusal": 2,
   "oracle-refused": 257,
-  "oracle-refused-fenrir-accepts": 133,
-  "oracle-refused-same-code": 124,
+  "oracle-refused-fenrir-accepts": 112,
+  "oracle-refused-same-code": 145,
   "out-of-core": 591,
   "out-of-core-classified-by-node": 523,
   "out-of-core-f0001": 550,
@@ -7318,7 +7318,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    21,
+    23
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/faults/exclusivity_nested_path.lu",
    "oracle": "refused",
@@ -7328,7 +7332,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "5fdab6d60f7621b7c458bd59ec835a781aaaafb07c9d8f1e59b80f934341e379",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -15529,7 +15533,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    18,
+    21
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_claim_whole_read.lu",
    "oracle": "refused",
@@ -15539,7 +15547,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "d94496e0949aca2aca380c2dc3ee896af62de78592d4b0ceea508e2523fa71f6",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -15910,7 +15918,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    20,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_dyn_mut_pair.lu",
    "oracle": "refused",
@@ -15920,7 +15932,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "9471f91f1257a5ae0a3144aaaf0ac40f75ad2e6bdc04785e148fa595c13873fe",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -15930,7 +15942,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    30,
+    29
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_dyn_nested_call.lu",
    "oracle": "refused",
@@ -15940,7 +15956,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "f2715e059a9b7b16ddf99392c2aaa03b7610343cb7f63e3c65d6c8da5fade967",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16201,7 +16217,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    21,
+    29
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_loop_covers_const.lu",
    "oracle": "refused",
@@ -16211,7 +16231,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "3ef180499e88be60dc89b637a2f9ab4f1d264af1ca9951f8c5ba939ad85a2aec",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16221,7 +16241,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    18,
+    29
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_loop_inclusive_covers_const.lu",
    "oracle": "refused",
@@ -16231,7 +16255,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "d4d4d3f2b818f023b4042b3ac085570b487dbb72dd254bdc534e56c11054d112",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16255,7 +16279,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    25,
+    29
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_loop_induction_written_mut.lu",
    "oracle": "refused",
@@ -16265,7 +16293,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "1df772b5777b93191fa4dd3dc75347a8880fa6904f2a68a2802da357635ed578",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16275,7 +16303,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    20,
+    29
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_loop_nonliteral_range_mut.lu",
    "oracle": "refused",
@@ -16285,7 +16317,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "3b91756aea25f65d8d85418380c8e1af5790c6605d679d65924c55d0d28ac837",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16371,7 +16403,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    19,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_negative_mut.lu",
    "oracle": "refused",
@@ -16381,7 +16417,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "57390f54d4abf8949730b41558aa5143aeb0c5ebfe6b14cf87e9b3a416b8912c",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16391,7 +16427,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    20,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_nonliteral_mut.lu",
    "oracle": "refused",
@@ -16401,7 +16441,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "e976d219e281c78e0cb0db56b9b4d4d76bb1c855d38769dae1c2a5cb5f37d660",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16411,7 +16451,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    22,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_other_local.lu",
    "oracle": "refused",
@@ -16421,7 +16465,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "72138665c45aea81ddb4de1666e4c7a9d534f7f381a500ce48c701caca980eec",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16431,7 +16475,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    24,
+    38
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_rebound_call_mut.lu",
    "oracle": "refused",
@@ -16441,7 +16489,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "6917d95d60f2e41611604c22b7f8d8dfc8bf4dee331974de937bee3ee0f0a347",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16451,7 +16499,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    20,
+    43
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_rebound_mut.lu",
    "oracle": "refused",
@@ -16461,7 +16513,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "7d075a92b1a155945a4de139aecd92516c37e994f14f0a1edf1b6c72fae8432e",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16471,7 +16523,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    18,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_vs_literal_mut.lu",
    "oracle": "refused",
@@ -16481,7 +16537,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "b3953facadf9757d46223c558e42bf1382e99ba39ebf3cc9b632d39f540f6164",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16491,7 +16547,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    18,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_offset_zero_mut.lu",
    "oracle": "refused",
@@ -16501,7 +16561,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "101b86c331fdd079b77d12e84e74eea244454973e874bf8f3c80c7575d57dd98",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16625,7 +16685,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    19,
+    24
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_prefix_mut_pair.lu",
    "oracle": "refused",
@@ -16635,7 +16699,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "36d489f1f56b32ba04f0a498bcd65b815b854a38ae1c68bd89339c99bd16c540",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16645,7 +16709,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    18,
+    25
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/elem_same_const_mut.lu",
    "oracle": "refused",
@@ -16655,7 +16723,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "e69c19df6b4c7d96a00b3e060d35b7653a0c1ecbff2b197ce6a4e429c2943e33",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -16970,7 +17038,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    12,
+    20
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/excl_overlap.lu",
    "oracle": "refused",
@@ -16980,7 +17052,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "4b78d7e4b7b2a377a3918d37a50785b79a20ccb1fa1f0c024f9afc0d703404ee",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -18689,7 +18761,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    34,
+    31
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/mut_elem_nested_call.lu",
    "oracle": "refused",
@@ -18699,7 +18775,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "cf7f3575b6c74a4a3f41b8292baa5e96079547d863eba07aed051f70fa191f02",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -22252,7 +22328,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    19,
+    29
+   ],
    "construct": "parameter mode `mut`",
    "file": "corpus/memory/recv_claim_arg_reclaim_call.lu",
    "oracle": "refused",
@@ -22262,7 +22342,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "90d50ee21650b040bf9a6864169ef0cb9c1ffd6e84c2122292a5b644bee62a36",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
@@ -22272,7 +22352,11 @@
    ],
    "blockers": [],
    "cls": "oracle-refused",
-   "code": null,
+   "code": [
+    "E1002",
+    12,
+    9
+   ],
    "construct": "list literal",
    "file": "corpus/memory/recv_claim_arg_reclaim_nested.lu",
    "oracle": "refused",
@@ -22282,7 +22366,7 @@
    ],
    "oracle_code": "E1002",
    "sha256": "18f7ba68206ae75f0d3effcba24d335bde227c4789f604899cf6b4a14835069f",
-   "typed": 0
+   "typed": 2
   },
   {
    "ast": 0,
