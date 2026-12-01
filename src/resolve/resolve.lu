@@ -39,10 +39,20 @@ pub struct Resolved {
     pub item_tag: List[int]   // per node: the item a raise-position tag spelling shadows, else -1
     pub aliases: List[int]
     pub main: int
+    pub import_used: List[bool]   // per import binding (see `Import`): named at least once in its file
 }
 
+/// One import binding ([gram.item.use], fenrir#44): the name `use` binds in its file (the path's last segment, or
+/// the alias), the module it names, and its path node.
+struct Import { file: str, name: int, module: int, node: int, key: str }
+
 struct Scopes {
-    module: List[int]
+    module: List[int]       // the current module's items, by name: a copy of `tables[current]`
+    tables: List[List[int]] // each module's items, by name; module 0 is the entry's
+    current: int
+    dirs: List[str]         // each module's directory
+    visibility: List[int]   // per node: an item's visibility, 0 private, 1 `pub`, 2 `pub(pkg)`
+    imports: List[Import]
     prelude: List[int]
     local: List[int]
     undo: List[int]
@@ -359,6 +369,18 @@ fn resolve_type(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int) {
     let name = first_of(s, first_of(s, n))
     let id = r.node_name[name]
     let text = spell_of(s, name)
+    let second = next_of(s, name)
+    if second >= 0 {
+        // `module.Type`, a type of an imported module ([gram.item.use]).
+        let imp = import_of(s, r, sc, name)
+        if imp < 0 { fail(mut r, "E0301", "nothing named `{text}` is in scope", name); return }
+        let d = imported_item(s, mut r, sc, imp, second)
+        if d < 0 { return }
+        if !type_decl(r.decls[d].kind) { fail(mut r, "E0301", "`{spell_of(s, second)}` is a function, not a type", second); return }
+        r.node_decl[second] = d
+        r.node_decl[n] = d
+        return
+    }
     let arguments = next_of(s, first_of(s, n))
     if arguments >= 0 {
         // `List[T]` and `Map[K, V]`, the prelude's containers, unless a module
@@ -591,8 +613,15 @@ fn resolve_assignment(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
 
 fn resolve_struct_literal(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) {
     let head = first_of(s, n)
-    let text = spell_of(s, head)
-    let st = sc.module[r.node_name[head]]
+    var text = spell_of(s, head)
+    var st = -1
+    if kind_of(s, head) == "Member" {
+        // `module.Struct { … }`, a struct of an imported module ([gram.item.use]).
+        text = spell_of(s, last_of(s, head))
+        if !qualified(s, mut r, sc, head) { fail(mut r, "E0301", "no struct named `{text}` is in scope", head); return }
+        if r.code != "" { return }
+        st = r.node_decl[head]
+    } else { st = sc.module[r.node_name[head]] }
     if st < 0 || r.decls[st].kind != "struct" {
         fail(mut r, "E0301", "no struct named `{text}` is in scope", head)
         return
@@ -637,7 +666,13 @@ fn resolve_expression(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
     }
     if k == "Call" {
         let callee = first_of(s, n)
-        if kind_of(s, callee) == "Member" {
+        if kind_of(s, callee) == "Member" && qualified(s, mut r, sc, callee) {
+            // A function of an imported module ([gram.item.use]).
+            if r.code == "" && r.decls[r.node_decl[callee]].kind != "function" {
+                fail(mut r, "E0401", "`{spell_of(s, last_of(s, callee))}` is not a function", callee)
+                return
+            }
+        } else if kind_of(s, callee) == "Member" {
             // A variant constructor, or a list or map method the checker
             // resolves by the receiver's type.
             resolve_expression(s, mut r, mut sc, callee)
@@ -719,6 +754,10 @@ fn resolve_expression(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
         return
     }
     if k == "Member" {
+        if qualified(s, mut r, sc, n) {
+            if r.code == "" { fail(mut r, "F0001", item_value_refusal(r, r.node_decl[n]), n) }
+            return
+        }
         if !enum_member(s, mut r, sc, n) { resolve_expression(s, mut r, mut sc, first_of(s, n)) }
         return
     }
@@ -787,7 +826,8 @@ pub fn resolve(s: front.Syntax) -> Resolved {
         node_site: List[int](), node_name: List[int](), names: names(), fields: pairs(),
         functions: List[int](), structs: List[int](), enums: List[int](), previous: List[int](), loop_bound: List[bool](), param_mode: List[str](),
         pattern_names: pairs(), arm_bindings: List[int](), arm_first: List[int](), arm_count: List[int](),
-        fallible: List[bool](), tag: List[bool](), item_tag: List[int](), aliases: List[int](), main: -1 }
+        fallible: List[bool](), tag: List[bool](), item_tag: List[int](), aliases: List[int](), main: -1,
+        import_used: List[bool]() }
     (mut r.node_decl).reserve(s.nodes.len)
     (mut r.node_site).reserve(s.nodes.len)
     (mut r.node_name).reserve(s.nodes.len)
@@ -812,7 +852,8 @@ pub fn resolve(s: front.Syntax) -> Resolved {
         i += 1
     }
     let count = r.names.text.len
-    var sc = Scopes { module: empty(count), prelude: empty(count), local: empty(count),
+    var sc = Scopes { module: empty(count), tables: List[List[int]](), current: -1, dirs: List[str](),
+        visibility: List[int](), imports: List[Import](), prelude: empty(count), local: empty(count),
         undo: List[int](), stamp: List[int](), loops: 0, tail: -1, fallible: false, nested: -1 }
     i = 0
     while i < ambient.len { sc.prelude[i] = -2; i += 1 }
@@ -830,24 +871,35 @@ pub fn resolve(s: front.Syntax) -> Resolved {
     sites(s, mut r, s.root, -1)
     i = 0
     while i < r.decls.len { (mut sc.stamp).push(-1); i += 1 }
+    modules(s, mut r, mut sc, count)
+    // Each declaration's module: the module of its file's directory.
+    var home = List[int]()
+    i = 0
+    while i < r.decls.len {
+        let node = r.decls[i].node
+        (mut home).push(if node >= 0 then module_index(sc.dirs, dir_of(s.nodes[node].span.file)) else -1)
+        i += 1
+    }
     i = 0
     while i < r.decls.len && r.code == "" {
         let dk = r.decls[i].kind
         if (dk == "function" && r.decls[i].owner < 0) || dk == "struct" || dk == "enum" || dk == "adapter" || dk == "alias" {
             let name = name_child(s, r.decls[i].node)
             let id = r.node_name[name]
-            if sc.module[id] >= 0 {
-                let previous = sc.module[id]
+            let m = home[i]
+            if sc.tables[m][id] >= 0 {
+                let previous = sc.tables[m][id]
                 let first = copy s.nodes[name_child(s, r.decls[previous].node)].span
                 let text = copy r.decls[i].name
                 // Across a module's files (fenrir#44) the first declaration is named with its file.
                 let at = if first.file == s.nodes[name].span.file then "{first.line}:{first.col}" else "{first.file}:{first.line}:{first.col}"
                 fail(mut r, "E0302", "the name `{text}` is defined twice in this module; the first declaration is at {at}", name)
             }
-            else { sc.module[id] = i }
+            else { sc.tables[m][id] = i }
         }
         i += 1
     }
+    enter(mut sc, 0)
     let main_id = lookup(r.names, "main")
     if main_id >= 0 && sc.module[main_id] >= 0 && r.decls[sc.module[main_id]].kind == "function" { r.main = sc.module[main_id] }
     // [gram.item.type.names]: the item collector reports a member declared
@@ -878,6 +930,7 @@ pub fn resolve(s: front.Syntax) -> Resolved {
     var si: int = 0
     while si < r.structs.len {
         let st = r.structs[si]
+        enter(mut sc, home[st])
         si += 1
         var k: int = 0
         while k < r.decls[st].count && r.code == "" {
@@ -889,6 +942,7 @@ pub fn resolve(s: front.Syntax) -> Resolved {
     var ei: int = 0
     while ei < r.enums.len {
         let en = r.enums[ei]
+        enter(mut sc, home[en])
         ei += 1
         var k: int = 0
         while k < r.decls[en].count && r.code == "" {
@@ -901,20 +955,142 @@ pub fn resolve(s: front.Syntax) -> Resolved {
     // An adapter's base type, after the struct and enum members (declaration order).
     var ti: int = 0
     while ti < r.decls.len && r.code == "" {
-        if r.decls[ti].kind == "adapter" { resolve_type(s, mut r, sc, first_of(s, adapter_body(s, r.decls[ti].node))) }
+        if r.decls[ti].kind == "adapter" {
+            enter(mut sc, home[ti])
+            resolve_type(s, mut r, sc, first_of(s, adapter_body(s, r.decls[ti].node)))
+        }
         ti += 1
     }
     var ai: int = 0
     while ai < r.aliases.len && r.code == "" {
         let a = r.aliases[ai]
+        enter(mut sc, home[a])
         resolve_row(s, mut r, sc, last_of(s, r.decls[a].node))
         ai += 1
     }
     var index: int = 0
     while index < r.functions.len && r.code == "" {
         // A nested `fn` is resolved where it stands in its function's body.
-        if r.decls[r.functions[index]].owner < 0 { resolve_function(s, mut r, mut sc, r.functions[index], index) }
+        if r.decls[r.functions[index]].owner < 0 {
+            enter(mut sc, home[r.functions[index]])
+            resolve_function(s, mut r, mut sc, r.functions[index], index)
+        }
         index += 1
     }
+    // [gram.item.use]: an import its file never names is E0305, at its path.
+    i = 0
+    while i < sc.imports.len && r.code == "" {
+        if !r.import_used[i] { fail(mut r, "E0305", "the import `{sc.imports[i].key}` is never used in this file", sc.imports[i].node) }
+        i += 1
+    }
     r
+}
+
+// ---- modules (fenrir#44) -----------------------------------------------------
+
+/// The directory part of `path`, as module formation spells it.
+fn dir_of(path: str) -> str {
+    let pb = path.bytes()
+    var cut: int = -1
+    var i: int = 0
+    while i < pb.len { if pb[i] as int == 47 { cut = i }; i += 1 }
+    if cut < 0 then "" else if cut == 0 then "/" else path[0..cut]
+}
+
+fn module_index(dirs: List[str], dir: str) -> int {
+    var i: int = 0
+    while i < dirs.len { if dirs[i] == dir { return i }; i += 1 }
+    -1
+}
+
+/// Make module `m`'s items the names in scope.
+fn enter(mut sc: Scopes, m: int) {
+    if m < 0 || m == sc.current { return }
+    sc.module = copy sc.tables[m]
+    sc.current = m
+}
+
+/// The modules of the joined syntax, the visibility of each item, and each file's import bindings. Module 0 is the
+/// entry's directory; a `use a.b` names the directory `a/b` under it, the package root.
+fn modules(s: front.Syntax, mut r: Resolved, mut sc: Scopes, count: int) {
+    let root = dir_of(s.file)
+    (mut sc.dirs).push(root)
+    var i: int = 0
+    while i < s.nodes.len { (mut sc.visibility).push(0); i += 1 }
+    var item = first_of(s, s.root)
+    while item >= 0 {
+        let dir = dir_of(s.nodes[item].span.file)
+        if module_index(sc.dirs, dir) < 0 { (mut sc.dirs).push(dir) }
+        var seen: int = 0
+        var c = if kind_of(s, item) == "Item" then first_of(s, item) else -1
+        while c >= 0 {
+            let k = kind_of(s, c)
+            if k == "Visibility" { seen = if last_of(s, c) >= 0 || s.nodes[c].span.end - s.nodes[c].span.start > 3 then 2 else 1 }
+            else if k == "Use" {
+                let path = first_of(s, c)
+                var key = ""
+                var target = root
+                var segment = first_of(s, path)
+                while segment >= 0 {
+                    let name = spell_of(s, segment)
+                    key = if key == "" then name else key + "." + name
+                    target = if target == "" then name else if target == "/" then "/" + name else target + "/" + name
+                    segment = next_of(s, segment)
+                }
+                let alias = next_of(s, path)
+                let bound = if alias >= 0 then alias else last_of(s, path)
+                var m = module_index(sc.dirs, target)
+                if m < 0 { (mut sc.dirs).push(target); m = sc.dirs.len - 1 }
+                (mut sc.imports).push(Import { file: s.nodes[c].span.file, name: r.node_name[bound], module: m, node: path, key: key })
+                (mut r.import_used).push(false)
+            } else if k != "Attribute" { sc.visibility[c] = seen }
+            c = next_of(s, c)
+        }
+        item = next_of(s, item)
+    }
+    i = 0
+    while i < sc.dirs.len { (mut sc.tables).push(empty(count)); i += 1 }
+}
+
+/// The import binding `n` (a `Name`) spells in its file, or -1: a local or an item of the module hides it.
+fn import_of(s: front.Syntax, r: Resolved, sc: Scopes, n: int) -> int {
+    let id = r.node_name[n]
+    if id < 0 || sc.local[id] >= 0 || sc.module[id] >= 0 { return -1 }
+    let file = s.nodes[n].span.file
+    var i: int = 0
+    while i < sc.imports.len {
+        if sc.imports[i].name == id && sc.imports[i].file == file { return i }
+        i += 1
+    }
+    -1
+}
+
+/// The item `member` (a `MemberName` or `Name`) names in import `imp`'s module, or -1 once refused: E0301 when the
+/// module has no such item, E0304 when it is private there.
+fn imported_item(s: front.Syntax, mut r: Resolved, sc: Scopes, imp: int, member: int) -> int {
+    r.import_used[imp] = true
+    let id = r.node_name[member]
+    let text = spell_of(s, member)
+    let key = sc.imports[imp].key
+    let d = if id >= 0 then sc.tables[sc.imports[imp].module][id] else -1
+    if d < 0 { fail(mut r, "E0301", "module `{key}` has no item named `{text}`", member); return -1 }
+    let seen = sc.visibility[r.decls[d].node]
+    if seen == 0 { fail(mut r, "E0304", "`{text}` exists in `{key}`, but it is private", member); return -1 }
+    if seen == 2 { fail(mut r, "F0001", "not yet in fenrir: `pub(pkg)`", member); return -1 }
+    d
+}
+
+/// A `Member` whose receiver is an import binding names an item of that module: true, with the item as the
+/// member's declaration (or refused), when it does.
+fn qualified(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int) -> bool {
+    let base = first_of(s, n)
+    if kind_of(s, base) != "Name" { return false }
+    let imp = import_of(s, r, sc, base)
+    if imp < 0 { return false }
+    let member = last_of(s, n)
+    let d = imported_item(s, mut r, sc, imp, member)
+    if d < 0 { return true }
+    r.node_decl[member] = d
+    r.node_decl[n] = d
+    true
 }
