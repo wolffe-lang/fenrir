@@ -478,10 +478,10 @@
   "oracle-refused-fenrir-accepts": 132,
   "oracle-refused-same-code": 119,
   "out-of-core": 609,
-  "out-of-core-classified-by-node": 541,
-  "out-of-core-f0001": 575,
-  "out-of-core-refused-like-oracle": 7,
-  "out-of-core-same-construct-and-site": 505,
+  "out-of-core-classified-by-node": 526,
+  "out-of-core-f0001": 553,
+  "out-of-core-refused-like-oracle": 18,
+  "out-of-core-same-construct-and-site": 458,
   "syntax-refused": 40
  },
  "format": 1,
@@ -5388,10 +5388,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    23,
-    1,
-    "`use`"
+    20,
+    13,
+    "`spawn`"
    ],
+   "code_file": "work.lu",
    "construct": "`use`",
    "file": "corpus/conc/proc_cross_module/main.lu",
    "oracle": "accepted",
@@ -10008,9 +10009,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    17,
-    1,
-    "`use`"
+    20,
+    18,
+    "type `Member`"
    ],
    "construct": "`use`",
    "file": "corpus/generics/list_imported_elem/main.lu",
@@ -13324,19 +13325,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    11,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/link/module_c.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "a4f0d694306586f42c15cd3d01eaa249f9dca6a463849b3cf0d7f149e7ff0eca",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -13404,19 +13401,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    10,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/lints/ancestor_import/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "ef5114986f9e4aa02fafceaf960de9a704b371934fd0f23cf34491574083aeee",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -13450,10 +13443,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     5,
-    1,
-    "`use`"
+    5
    ],
    "construct": "module member",
    "file": "corpus/lints/ancestor_import/outer/inner/leaf.lu",
@@ -13461,7 +13453,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "3dfbce4518b9dcab9a652eac29be162728dca68a703109a79eb97723dbb8f255",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -13686,9 +13678,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    10,
+    11,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "`use`",
    "file": "corpus/lints/binder_variant_imported/main.lu",
@@ -13899,19 +13891,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    10,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/lints/one_item_module/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "06bf116ef1f10e43b814061f826c1d1ac757665ee8283a9674117d3e9620b38b",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -13952,19 +13940,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    10,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/lints/pkg_item_unused/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "d15c0fb1203cd7785fc5a79bb709580a08ae57615bb6330e3fe8577c91ba28cf",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -14290,10 +14274,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    8,
-    1,
-    "`use`"
+    2,
+    5,
+    "`export` fn"
    ],
+   "code_file": "geo.lu",
    "construct": "`use`",
    "file": "corpus/membrane/export_child.lu",
    "oracle": "accepted",
@@ -23699,14 +23684,10 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    10,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/memory/region_kept_arg_module/main.lu",
+   "held": true,
    "oracle": "refused",
    "oracle_at": [
     20,
@@ -23714,7 +23695,7 @@
    ],
    "oracle_code": "E1010",
    "sha256": "d3436ea825f0e8f10559a2a5843c52047462289548d7f547dae842f78d3f1e11",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -25844,10 +25825,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    12,
-    1,
-    "`use`"
+    7,
+    5,
+    "`const`"
    ],
+   "code_file": "limits.lu",
    "construct": "`use`",
    "file": "corpus/memory/static_qualified/main.lu",
    "oracle": "accepted",
@@ -25917,10 +25899,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    11,
-    1,
-    "`use`"
+    7,
+    5,
+    "module binding"
    ],
+   "code_file": "limits.lu",
    "construct": "`use`",
    "file": "corpus/memory/static_qualified_let/main.lu",
    "oracle": "accepted",
@@ -26000,9 +25983,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    15,
-    1,
-    "`use`"
+    19,
+    5,
+    "`unsafe`"
    ],
    "construct": "`use`",
    "file": "corpus/memory/static_qualified_var/main.lu",
@@ -26068,10 +26051,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    11,
-    1,
-    "`use`"
+    7,
+    5,
+    "module binding"
    ],
+   "code_file": "counter.lu",
    "construct": "`use`",
    "file": "corpus/memory/static_qualified_var_outside_unsafe/main.lu",
    "oracle": "refused",
@@ -27035,9 +27019,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    12,
-    1,
-    "`use`"
+    20,
+    41,
+    "qualified type"
    ],
    "construct": "`use`",
    "file": "corpus/memory/versioned_loop_cross_module/main.lu",
@@ -27840,7 +27824,7 @@
     "F0001",
     8,
     1,
-    "`use`"
+    "`use std`"
    ],
    "construct": "`use`",
    "file": "corpus/methods/method_is_free_call.lu",
@@ -28058,7 +28042,7 @@
     "F0001",
     14,
     1,
-    "`use`"
+    "`use std`"
    ],
    "construct": "`use`",
    "file": "corpus/methods/ord_bound_list_elems.lu",
@@ -28108,7 +28092,7 @@
     "F0001",
     11,
     1,
-    "`use`"
+    "`use std`"
    ],
    "construct": "module member",
    "file": "corpus/methods/std/list/list.lu",
@@ -32011,10 +31995,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     3,
-    1,
-    "`use`"
+    5
    ],
    "construct": "module member",
    "file": "corpus/resolve/cycle/alpha/a.lu",
@@ -32022,7 +32005,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "b248969d8b9849b345b106b40bc16d0a220f8b946b99de6f8865963172d85fe7",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32036,10 +32019,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     3,
-    1,
-    "`use`"
+    5
    ],
    "construct": "module member",
    "file": "corpus/resolve/cycle/beta/b.lu",
@@ -32047,7 +32029,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "b44bed8840fe8dea51bae7cdb12ea2d79a29ec303143ba37e20faf0790e3e3d1",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32069,11 +32051,11 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
-    11,
-    1,
-    "`use`"
+    "E0303",
+    3,
+    1
    ],
+   "code_file": "b.lu",
    "construct": "`use`",
    "file": "corpus/resolve/cycle/main.lu",
    "oracle": "refused",
@@ -32084,7 +32066,7 @@
    "oracle_code": "E0303",
    "oracle_file": "beta/b.lu",
    "sha256": "6968a6369c7cb626e6932f84507dd810ae8f8939ed8da35e0a51a2671c63e54d",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32280,10 +32262,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     4,
-    1,
-    "`use`"
+    5
    ],
    "construct": "module member",
    "file": "corpus/resolve/leaf_twins/fmt/float/float.lu",
@@ -32291,7 +32272,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "39697af5212f7f1a274497cfb5ce7658cf5b5c4629ca411a1a48a1290c29fee8",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32317,19 +32298,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    14,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/resolve/leaf_twins/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "ec17e50a033b840c90ef09a0cca36b9b32ba5fc9bf09b1d9ff447eb20719fdf0",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -32437,9 +32414,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    10,
-    1,
-    "`use`"
+    13,
+    14,
+    "`pub(pkg)`"
    ],
    "construct": "`use`",
    "file": "corpus/resolve/pkgvis/main.lu",
@@ -32498,19 +32475,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    10,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/resolve/plain_subdir/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "abd16670f0e7ae43dd9ba3b4ac3b7fe9b278eb5f9b0e209c9a10de9989db1e12",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -32552,10 +32525,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
-    9,
-    1,
-    "`use`"
+    "E0304",
+    12,
+    11
    ],
    "construct": "`use`",
    "file": "corpus/resolve/private/main.lu",
@@ -32566,7 +32538,7 @@
    ],
    "oracle_code": "E0304",
    "sha256": "288a5634216d77db860708fa08de43eb7667aedde0d1f561db80b87711397647",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32631,19 +32603,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    13,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/resolve/same_name/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "a05a8d6e03088d1f7521f6c4a1eed4a506268ed2478b902021a4d5c9d73b847c",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -32709,11 +32677,11 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
-    12,
-    1,
-    "`use`"
+    "E0302",
+    14,
+    8
    ],
+   "code_file": "shapes.lu",
    "construct": "`use`",
    "file": "corpus/resolve/sibling_diag/main.lu",
    "oracle": "refused",
@@ -32724,7 +32692,7 @@
    "oracle_code": "E0302",
    "oracle_file": "geometry/shapes.lu",
    "sha256": "1b0ff733fc21d719c9325fc41c0fc3b7c2263d6f19202b72e83ad2070fdfe01e",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32882,19 +32850,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    9,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/resolve/two_mod/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "b65f56c8f205ee8927bf8a9a9592b593a3f15851ca6425d95992d2595e4d90ec",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -32935,10 +32899,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0305",
     10,
-    1,
-    "`use`"
+    5
    ],
    "construct": "`use`",
    "file": "corpus/resolve/unused/main.lu",
@@ -32949,7 +32912,7 @@
    ],
    "oracle_code": "E0305",
    "sha256": "9ff89263682a3cc512085f30e199e75015fe6401c95ae17c79e712594033680b",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -33038,19 +33001,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    23,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/rows/cross_module_arms/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "a6a294780123e5fa996679a2b9ea28cdbabfa7b2b57b433e98410627e3946e6f",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -33095,7 +33054,7 @@
     "F0001",
     8,
     1,
-    "`use`"
+    "`use std`"
    ],
    "construct": "`use`",
    "file": "corpus/rows/ctor_arg_qualified/main.lu",
@@ -33418,9 +33377,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    16,
+    17,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "`use`",
    "file": "corpus/rows/error_alias_qualified/main.lu",
@@ -34098,9 +34057,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    11,
-    1,
-    "`use`"
+    13,
+    27,
+    "qualified row alias"
    ],
    "construct": "`use`",
    "file": "corpus/rows/negative/error_alias_private/main.lu",
@@ -34871,19 +34830,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    11,
-    1,
-    "`use`"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/rows/propagate/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "dd53fb00ee30cdbfa5241945bbe93e8e59f5fb95946949677d57990e25d7ce6c",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -34897,10 +34852,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     8,
-    1,
-    "`use`"
+    5
    ],
    "code_file": "pair.lu",
    "construct": "module member",
@@ -34909,7 +34863,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "5afe669f2b455500ca9e4b366ed5cc3728c6b0b5e25c4008f7627395af285c8f",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -34923,10 +34877,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     8,
-    1,
-    "`use`"
+    5
    ],
    "construct": "module member",
    "file": "corpus/rows/propagate/parse/pair.lu",
@@ -34934,7 +34887,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "4620416a7efcbc159af813e3f7cc0c6f52dafc6f622189f85c92cc6664559a73",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -36121,9 +36074,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    11,
+    12,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "`use`",
    "file": "corpus/traits/adapter_distinct/main.lu",
@@ -36371,9 +36324,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    11,
+    12,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "`use`",
    "file": "corpus/traits/coherence_orphan/main.lu",
@@ -36867,10 +36820,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    14,
-    1,
-    "`use`"
+    13,
+    5,
+    "`trait`"
    ],
+   "code_file": "c.lu",
    "construct": "`use`",
    "file": "corpus/traits/op_eq_imported/main.lu",
    "oracle": "accepted",
@@ -36958,9 +36912,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    14,
+    15,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "`use`",
    "file": "corpus/traits/op_eq_item_import/main.lu",
@@ -37263,7 +37217,7 @@
     "F0001",
     12,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "`use`",
    "file": "corpus/traits/prim_impl_orphan/main.lu",
@@ -37766,9 +37720,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    14,
-    1,
-    "`use`"
+    25,
+    15,
+    "closure"
    ],
    "construct": "`use`",
    "file": "corpus/typecheck/closure_captured_closure/main.lu",
@@ -37849,9 +37803,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    16,
-    1,
-    "`use`"
+    25,
+    14,
+    "closure"
    ],
    "construct": "`use`",
    "file": "corpus/typecheck/closure_entry_to_module/main.lu",
@@ -37897,10 +37851,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    20,
-    1,
-    "`use`"
+    13,
+    21,
+    "fn type"
    ],
+   "code_file": "tty.lu",
    "construct": "`use`",
    "file": "corpus/typecheck/closure_inlined_one_liner/main.lu",
    "oracle": "accepted",
@@ -37975,9 +37930,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    13,
-    1,
-    "`use`"
+    15,
+    15,
+    "fn type"
    ],
    "construct": "`use`",
    "file": "corpus/typecheck/closure_module_to_entry/main.lu",
@@ -38038,10 +37993,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    12,
-    1,
-    "`use`"
+    15,
+    14,
+    "closure"
    ],
+   "code_file": "src.lu",
    "construct": "`use`",
    "file": "corpus/typecheck/closure_module_to_module/main.lu",
    "oracle": "accepted",
@@ -38062,10 +38018,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     6,
-    1,
-    "`use`"
+    5
    ],
    "construct": "module member",
    "file": "corpus/typecheck/closure_module_to_module/src/src.lu",
@@ -38073,7 +38028,7 @@
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "0838422ea5a50925c8714d0f4bf7db348d430a326412b0c1927f953b03cf4972",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -38755,10 +38710,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    19,
-    1,
-    "`use`"
+    8,
+    18,
+    "fn type"
    ],
+   "code_file": "c.lu",
    "construct": "`use`",
    "file": "corpus/typecheck/fn_param_shadows_import/main.lu",
    "oracle": "accepted",
@@ -38988,9 +38944,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    15,
-    1,
-    "`use`"
+    20,
+    13,
+    "a function used as a value"
    ],
    "construct": "`use`",
    "file": "corpus/typecheck/fn_value_import/main.lu",
@@ -39046,10 +39002,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    16,
-    1,
-    "`use`"
+    7,
+    15,
+    "fn type"
    ],
+   "code_file": "input.lu",
    "construct": "`use`",
    "file": "corpus/typecheck/fn_value_two_file_module/main.lu",
    "oracle": "accepted",
@@ -40230,7 +40187,7 @@
     "F0001",
     7,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "code_file": "p.lu",
    "construct": "`use`",
@@ -40259,7 +40216,7 @@
     "F0001",
     7,
     1,
-    "`use`"
+    "`use` of an item"
    ],
    "construct": "module member",
    "file": "corpus/typecheck/method_scope/p.lu",
@@ -42203,10 +42160,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    12,
-    1,
-    "`use`"
+    4,
+    5,
+    "`const`"
    ],
+   "code_file": "dialog.lu",
    "construct": "`use`",
    "file": "corpus/typecheck/tag_undeclared_module_item/main.lu",
    "oracle": "refused",
@@ -42508,10 +42466,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    15,
-    1,
-    "`use`"
+    10,
+    5,
+    "`impl`"
    ],
+   "code_file": "p.lu",
    "construct": "`use`",
    "file": "corpus/typecheck/variant_value/main.lu",
    "oracle": "accepted",
@@ -42676,7 +42635,7 @@
     "F0001",
     21,
     1,
-    "`use`"
+    "`use std`"
    ],
    "construct": "`use`",
    "file": "corpus/wordcount.lu",
