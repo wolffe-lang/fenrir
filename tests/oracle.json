@@ -8,10 +8,10 @@
   "complete": true,
   "counts": {
     "differs": 150,
-    "module-member": 68,
+    "module-member": 66,
     "not-dynamically-comparable": 0,
     "oracle-error": 0,
-    "same-observed": 927,
+    "same-observed": 929,
     "scope-gap": 264
   },
   "disagreements": [
@@ -19014,14 +19014,14 @@
             "phase_reached": "run",
             "protocol": 1,
             "seeded": false,
-            "stdout_inline": "400000\n",
-            "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+            "stdout_inline": "211922\n",
+            "stdout_sha256": "48b91a7e1637969abc2eddab5efc96b47fd5788eee100d24e0fe105b6f7aa46a",
             "verdict": "exit(0)",
             "warnings": []
           },
           "stderr": "",
-          "stdout": "400000\n",
-          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+          "stdout": "211922\n",
+          "stdout_sha256": "48b91a7e1637969abc2eddab5efc96b47fd5788eee100d24e0fe105b6f7aa46a",
           "tool_exit": 0,
           "trap_kind": null,
           "trap_message": null,
@@ -19081,9 +19081,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "400000\n",
-        "stdout_base64": "NDAwMDAwCg==",
-        "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+        "stdout": "226729\n",
+        "stdout_base64": "MjI2NzI5Cg==",
+        "stdout_sha256": "dfc4bc8fd9135f606a5df00dd965e1e8e2789247468dd3f0d2cb67d2f60e2796",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
@@ -19149,14 +19149,14 @@
             "phase_reached": "run",
             "protocol": 1,
             "seeded": false,
-            "stdout_inline": "400000\n",
-            "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+            "stdout_inline": "264828\n",
+            "stdout_sha256": "b642f7a1482645311588be694fef25c43986c0d8a292e19d84362f69f6c4d1cd",
             "verdict": "exit(0)",
             "warnings": []
           },
           "stderr": "",
-          "stdout": "400000\n",
-          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+          "stdout": "264828\n",
+          "stdout_sha256": "b642f7a1482645311588be694fef25c43986c0d8a292e19d84362f69f6c4d1cd",
           "tool_exit": 0,
           "trap_kind": null,
           "trap_message": null,
@@ -19208,9 +19208,9 @@
         ],
         "exit": 0,
         "stderr": "",
-        "stdout": "223241\n",
-        "stdout_base64": "MjIzMjQxCg==",
-        "stdout_sha256": "8a0880f3ee843c997a17e894815334520e05bb037cbfcb372be1d3c57debbfbb",
+        "stdout": "269050\n",
+        "stdout_base64": "MjY5MDUwCg==",
+        "stdout_sha256": "00dee5628806f4f9e7442fc70608668ff7cb958fe1a82ac48eb0940d1f196f68",
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
@@ -19239,14 +19239,14 @@
           "phase_reached": "run",
           "protocol": 1,
           "seeded": false,
-          "stdout_inline": "400000\n",
-          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+          "stdout_inline": "264828\n",
+          "stdout_sha256": "b642f7a1482645311588be694fef25c43986c0d8a292e19d84362f69f6c4d1cd",
           "verdict": "exit(0)",
           "warnings": []
         },
         "stderr": "",
-        "stdout": "400000\n",
-        "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+        "stdout": "264828\n",
+        "stdout_sha256": "b642f7a1482645311588be694fef25c43986c0d8a292e19d84362f69f6c4d1cd",
         "tool_exit": 0,
         "trap_kind": null,
         "trap_message": null,
@@ -19273,14 +19273,14 @@
           "phase_reached": "run",
           "protocol": 1,
           "seeded": false,
-          "stdout_inline": "400000\n",
-          "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+          "stdout_inline": "211922\n",
+          "stdout_sha256": "48b91a7e1637969abc2eddab5efc96b47fd5788eee100d24e0fe105b6f7aa46a",
           "verdict": "exit(0)",
           "warnings": []
         },
         "stderr": "",
-        "stdout": "400000\n",
-        "stdout_sha256": "1c5af8f01d1a699dafee1845343733af9390097bcaf27a3af56fb060ded9406d",
+        "stdout": "211922\n",
+        "stdout_sha256": "48b91a7e1637969abc2eddab5efc96b47fd5788eee100d24e0fe105b6f7aa46a",
         "tool_exit": 0,
         "trap_kind": null,
         "trap_message": null,
@@ -19664,7 +19664,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 81,
+          "exit": 208,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -19676,7 +19676,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(81)",
+            "verdict": "exit(208)",
             "warnings": []
           },
           "stderr": "",
@@ -19686,7 +19686,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(81)"
+          "verdict": "exit(208)"
         }
       },
       "directives": {
@@ -19752,7 +19752,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 208,
+        "exit": 229,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19760,7 +19760,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(208)"
+        "verdict": "exit(229)"
       },
       "package_after": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
       "package_before": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
@@ -19812,7 +19812,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 174,
+          "exit": 98,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -19824,7 +19824,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(174)",
+            "verdict": "exit(98)",
             "warnings": []
           },
           "stderr": "",
@@ -19834,7 +19834,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(174)"
+          "verdict": "exit(98)"
         }
       },
       "repeat_lupin": {
@@ -19892,7 +19892,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 223,
+        "exit": 87,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19900,7 +19900,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(223)"
+        "verdict": "exit(87)"
       },
       "repeat_package_after": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
       "repeat_package_before": "ac6ce4bb6bb0d0f321448017ef4eeb601e5c1a64b8341d43144ebd806b3a08f4",
@@ -19915,7 +19915,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 223,
+        "exit": 87,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19923,7 +19923,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(223)"
+        "verdict": "exit(87)"
       },
       "sha256": "b50266d29efc19e0eb18fc51673f98b4f71487f25caaa3326463b2342d56170c",
       "wolf": {
@@ -19935,7 +19935,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/conc/atomic_ub_uaf.lu"
         ],
-        "exit": 208,
+        "exit": 229,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -19943,7 +19943,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(208)"
+        "verdict": "exit(229)"
       }
     },
     {
@@ -81855,145 +81855,301 @@
       }
     },
     {
-      "directives": {},
-      "expected": null,
+      "checked_invocations": 4,
+      "declared_phase": {
+        "lupin": {
+          "argv": [
+            "<toolchain>/lupin",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "--json",
+            "--phase=run"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "2becebc",
+            "diagnostics": [],
+            "file": "/<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "impl": "lupin",
+            "impl_version": "0.1.63",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "bom ok\n",
+            "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "bom ok\n",
+          "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        },
+        "phase": "run",
+        "relation": "same-observed",
+        "wolf": {
+          "argv": [
+            "<toolchain>/wolf",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "--json",
+            "--phase=run",
+            "--native"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "95e4053",
+            "diagnostics": [],
+            "file": "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "impl": "wolfgang",
+            "impl_version": "0.2.42",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "bom ok\n",
+            "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "bom ok\n",
+          "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        }
+      },
+      "directives": {
+        "check": "run(exit=0, stdout=\"bom ok\")",
+        "conforms": "gram.lex.source",
+        "phase": "run",
+        "stripped": "tolerated, never a diagnostic, kept in place by the"
+      },
+      "expected": "run(exit=0, stdout=\"bom ok\")",
       "file": "corpus/grammar/bom_at_start.lu",
       "lupin": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/lupin",
+          "conform-run",
+          "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+          "--json"
+        ],
+        "exit": 0,
+        "record": {
+          "commit": "2becebc",
+          "diagnostics": [],
+          "file": "/<scratch>/reference/corpus/grammar/bom_at_start.lu",
+          "impl": "lupin",
+          "impl_version": "0.1.63",
+          "phase_reached": "run",
+          "protocol": 1,
+          "seeded": false,
+          "stdout_inline": "bom ok\n",
+          "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+          "verdict": "exit(0)",
+          "warnings": []
+        },
+        "stderr": "",
+        "stdout": "bom ok\n",
+        "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+        "tool_exit": 0,
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       },
-      "member": true,
-      "module_entries": [
-        "corpus/grammar/attr_contract_unimplemented.lu",
-        "corpus/grammar/attr_implemented_set.lu",
-        "corpus/grammar/attr_misplaced.lu",
-        "corpus/grammar/attr_repr_bogus.lu",
-        "corpus/grammar/attr_repr_unimplemented.lu",
-        "corpus/grammar/attr_repr_unlayable.lu",
-        "corpus/grammar/attr_section.lu",
-        "corpus/grammar/attr_thread_local.lu",
-        "corpus/grammar/attr_unknown.lu",
-        "corpus/grammar/bang_errunion.lu",
-        "corpus/grammar/bang_not.lu",
-        "corpus/grammar/brackets_generic_call.lu",
-        "corpus/grammar/brackets_index.lu",
-        "corpus/grammar/cfg_predicate_unknown.lu",
-        "corpus/grammar/cfg_target_arch.lu",
-        "corpus/grammar/cfg_target_freestanding.lu",
-        "corpus/grammar/cfg_target_unknown.lu",
-        "corpus/grammar/char_uni_seven_digits.lu",
-        "corpus/grammar/closure_extent.lu",
-        "corpus/grammar/closure_params_no_separator.lu",
-        "corpus/grammar/defer_loop_turn.lu",
-        "corpus/grammar/else_chain.lu",
-        "corpus/grammar/else_default.lu",
-        "corpus/grammar/else_default_newline.lu",
-        "corpus/grammar/extern_abi_interrupt.lu",
-        "corpus/grammar/if_brace_next_line.lu",
-        "corpus/grammar/if_then_arm.lu",
-        "corpus/grammar/if_then_block.lu",
-        "corpus/grammar/if_then_chain.lu",
-        "corpus/grammar/if_then_ident.lu",
-        "corpus/grammar/if_then_let.lu",
-        "corpus/grammar/if_then_let_body.lu",
-        "corpus/grammar/if_then_member.lu",
-        "corpus/grammar/if_then_missing.lu",
-        "corpus/grammar/if_then_mixed.lu",
-        "corpus/grammar/if_then_paren_default.lu",
-        "corpus/grammar/if_then_stmt.lu",
-        "corpus/grammar/if_then_width.lu",
-        "corpus/grammar/index_origin_bad.lu",
-        "corpus/grammar/index_origin_closure.lu",
-        "corpus/grammar/index_origin_file.lu",
-        "corpus/grammar/index_origin_misplaced.lu",
-        "corpus/grammar/index_origin_scopes.lu",
-        "corpus/grammar/intdot_exponent.lu",
-        "corpus/grammar/intdot_member.lu",
-        "corpus/grammar/intdot_range.lu",
-        "corpus/grammar/interp_fmtcolon.lu",
-        "corpus/grammar/interp_nested.lu",
-        "corpus/grammar/let_group.lu",
-        "corpus/grammar/let_group_bare_tuple.lu",
-        "corpus/grammar/let_group_destructure.lu",
-        "corpus/grammar/let_group_one_init.lu",
-        "corpus/grammar/list_lit_arg.lu",
-        "corpus/grammar/list_lit_empty.lu",
-        "corpus/grammar/list_lit_index.lu",
-        "corpus/grammar/list_lit_let.lu",
-        "corpus/grammar/list_lit_mixed.lu",
-        "corpus/grammar/list_lit_multiline.lu",
-        "corpus/grammar/list_lit_nested.lu",
-        "corpus/grammar/list_lit_untyped_empty.lu",
-        "corpus/grammar/match_arm_at_binding.lu",
-        "corpus/grammar/match_arm_deep_tree.lu",
-        "corpus/grammar/match_arm_or_inside_product.lu",
-        "corpus/grammar/match_arm_or_over_product.lu",
-        "corpus/grammar/match_arm_product_nested.lu",
-        "corpus/grammar/match_arm_str_in_product.lu",
-        "corpus/grammar/match_nested_bare_variant.lu",
-        "corpus/grammar/match_nested_bare_variant_deep.lu",
-        "corpus/grammar/match_nested_bare_variant_fields.lu",
-        "corpus/grammar/match_nested_bare_variant_guard.lu",
-        "corpus/grammar/match_nested_bare_variant_or.lu",
-        "corpus/grammar/match_nested_name_binds.lu",
-        "corpus/grammar/match_nested_qualified_variant.lu",
-        "corpus/grammar/match_nested_struct_field_variant.lu",
-        "corpus/grammar/match_nullary_variant.lu",
-        "corpus/grammar/match_pattern_signed_literal.lu",
-        "corpus/grammar/match_range.lu",
-        "corpus/grammar/match_range_char.lu",
-        "corpus/grammar/match_range_open.lu",
-        "corpus/grammar/match_switch.lu",
-        "corpus/grammar/multiline_bad_escape.lu",
-        "corpus/grammar/multiline_close_shares_line.lu",
-        "corpus/grammar/multiline_mixed_margin.lu",
-        "corpus/grammar/multiline_open_shares_line.lu",
-        "corpus/grammar/multiline_short_margin.lu",
-        "corpus/grammar/newline_leading.lu",
-        "corpus/grammar/newline_trailing.lu",
-        "corpus/grammar/range_bare.lu",
-        "corpus/grammar/range_header_inclusive_max.lu",
-        "corpus/grammar/range_type_char.lu",
-        "corpus/grammar/range_type_inclusive.lu",
-        "corpus/grammar/range_type_overflow.lu",
-        "corpus/grammar/range_type_param.lu",
-        "corpus/grammar/range_type_return.lu",
-        "corpus/grammar/range_value_wide_iter.lu",
-        "corpus/grammar/receiver_moded.lu",
-        "corpus/grammar/semicolon.lu",
-        "corpus/grammar/str_bare_brace.lu",
-        "corpus/grammar/str_dollar_brace.lu",
-        "corpus/grammar/str_uni_seven_digits.lu",
-        "corpus/grammar/struct_literal_no_separator.lu",
-        "corpus/grammar/struct_pattern_match_arm.lu",
-        "corpus/grammar/struct_pattern_missing_field.lu",
-        "corpus/grammar/struct_pattern_no_separator.lu",
-        "corpus/grammar/struct_pattern_rest_bare.lu",
-        "corpus/grammar/struct_pattern_unknown_field.lu",
-        "corpus/grammar/structlit_cond.lu",
-        "corpus/grammar/structlit_paren.lu",
-        "corpus/grammar/tuple_pattern_match_arm.lu",
-        "corpus/grammar/tuple_pattern_no_separator.lu",
-        "corpus/grammar/type_position_keyword.lu",
-        "corpus/grammar/when_reserved.lu"
-      ],
-      "phase": null,
-      "relation": "module-member",
-      "repeat_checked_invocations": null,
-      "repeat_declared_phase": null,
+      "member": false,
+      "native_run": {
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/bom_at_start.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "bom ok\n",
+        "stdout_base64": "Ym9tIG9rCg==",
+        "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
+      },
+      "package_after": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "package_before": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "phase": "run",
+      "relation": "same-observed",
+      "repeat_checked_invocations": 4,
+      "repeat_declared_phase": {
+        "lupin": {
+          "argv": [
+            "<toolchain>/lupin",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "--json",
+            "--phase=run"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "2becebc",
+            "diagnostics": [],
+            "file": "/<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "impl": "lupin",
+            "impl_version": "0.1.63",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "bom ok\n",
+            "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "bom ok\n",
+          "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        },
+        "phase": "run",
+        "relation": "same-observed",
+        "wolf": {
+          "argv": [
+            "<toolchain>/wolf",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "--json",
+            "--phase=run",
+            "--native"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "95e4053",
+            "diagnostics": [],
+            "file": "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+            "impl": "wolfgang",
+            "impl_version": "0.2.42",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "bom ok\n",
+            "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "bom ok\n",
+          "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        }
+      },
       "repeat_lupin": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/lupin",
+          "conform-run",
+          "<scratch>/reference/corpus/grammar/bom_at_start.lu",
+          "--json"
+        ],
+        "exit": 0,
+        "record": {
+          "commit": "2becebc",
+          "diagnostics": [],
+          "file": "/<scratch>/reference/corpus/grammar/bom_at_start.lu",
+          "impl": "lupin",
+          "impl_version": "0.1.63",
+          "phase_reached": "run",
+          "protocol": 1,
+          "seeded": false,
+          "stdout_inline": "bom ok\n",
+          "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+          "verdict": "exit(0)",
+          "warnings": []
+        },
+        "stderr": "",
+        "stdout": "bom ok\n",
+        "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+        "tool_exit": 0,
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       },
-      "repeat_native_run": null,
-      "repeat_package_after": null,
-      "repeat_package_before": null,
-      "repeat_relation": "module-member",
+      "repeat_native_run": {
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/bom_at_start.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "bom ok\n",
+        "stdout_base64": "Ym9tIG9rCg==",
+        "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
+      },
+      "repeat_package_after": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "repeat_package_before": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "repeat_relation": "same-observed",
       "repeat_stable": true,
       "repeat_wolf": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/bom_at_start.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "bom ok\n",
+        "stdout_base64": "Ym9tIG9rCg==",
+        "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       },
       "sha256": "5b5a54041003ed7e71714d507db7f6955de57583239120834169fb84f804f83d",
       "wolf": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/bom_at_start.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "bom ok\n",
+        "stdout_base64": "Ym9tIG9rCg==",
+        "stdout_sha256": "8bc0dd42730e19f9c648279b1bfd36ad08534f7969332fa8441611ca4b7366fa",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       }
     },
     {
@@ -113122,145 +113278,300 @@
       }
     },
     {
-      "directives": {},
-      "expected": null,
+      "checked_invocations": 4,
+      "declared_phase": {
+        "lupin": {
+          "argv": [
+            "<toolchain>/lupin",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/shebang.lu",
+            "--json",
+            "--phase=run"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "2becebc",
+            "diagnostics": [],
+            "file": "/<scratch>/reference/corpus/grammar/shebang.lu",
+            "impl": "lupin",
+            "impl_version": "0.1.63",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "script\n",
+            "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "script\n",
+          "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        },
+        "phase": "run",
+        "relation": "same-observed",
+        "wolf": {
+          "argv": [
+            "<toolchain>/wolf",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/shebang.lu",
+            "--json",
+            "--phase=run",
+            "--native"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "95e4053",
+            "diagnostics": [],
+            "file": "<scratch>/reference/corpus/grammar/shebang.lu",
+            "impl": "wolfgang",
+            "impl_version": "0.2.42",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "script\n",
+            "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "script\n",
+          "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        }
+      },
+      "directives": {
+        "check": "run(exit=0, stdout=\"script\")",
+        "conforms": "gram.lex.shebang",
+        "phase": "run"
+      },
+      "expected": "run(exit=0, stdout=\"script\")",
       "file": "corpus/grammar/shebang.lu",
       "lupin": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/lupin",
+          "conform-run",
+          "<scratch>/reference/corpus/grammar/shebang.lu",
+          "--json"
+        ],
+        "exit": 0,
+        "record": {
+          "commit": "2becebc",
+          "diagnostics": [],
+          "file": "/<scratch>/reference/corpus/grammar/shebang.lu",
+          "impl": "lupin",
+          "impl_version": "0.1.63",
+          "phase_reached": "run",
+          "protocol": 1,
+          "seeded": false,
+          "stdout_inline": "script\n",
+          "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+          "verdict": "exit(0)",
+          "warnings": []
+        },
+        "stderr": "",
+        "stdout": "script\n",
+        "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+        "tool_exit": 0,
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       },
-      "member": true,
-      "module_entries": [
-        "corpus/grammar/attr_contract_unimplemented.lu",
-        "corpus/grammar/attr_implemented_set.lu",
-        "corpus/grammar/attr_misplaced.lu",
-        "corpus/grammar/attr_repr_bogus.lu",
-        "corpus/grammar/attr_repr_unimplemented.lu",
-        "corpus/grammar/attr_repr_unlayable.lu",
-        "corpus/grammar/attr_section.lu",
-        "corpus/grammar/attr_thread_local.lu",
-        "corpus/grammar/attr_unknown.lu",
-        "corpus/grammar/bang_errunion.lu",
-        "corpus/grammar/bang_not.lu",
-        "corpus/grammar/brackets_generic_call.lu",
-        "corpus/grammar/brackets_index.lu",
-        "corpus/grammar/cfg_predicate_unknown.lu",
-        "corpus/grammar/cfg_target_arch.lu",
-        "corpus/grammar/cfg_target_freestanding.lu",
-        "corpus/grammar/cfg_target_unknown.lu",
-        "corpus/grammar/char_uni_seven_digits.lu",
-        "corpus/grammar/closure_extent.lu",
-        "corpus/grammar/closure_params_no_separator.lu",
-        "corpus/grammar/defer_loop_turn.lu",
-        "corpus/grammar/else_chain.lu",
-        "corpus/grammar/else_default.lu",
-        "corpus/grammar/else_default_newline.lu",
-        "corpus/grammar/extern_abi_interrupt.lu",
-        "corpus/grammar/if_brace_next_line.lu",
-        "corpus/grammar/if_then_arm.lu",
-        "corpus/grammar/if_then_block.lu",
-        "corpus/grammar/if_then_chain.lu",
-        "corpus/grammar/if_then_ident.lu",
-        "corpus/grammar/if_then_let.lu",
-        "corpus/grammar/if_then_let_body.lu",
-        "corpus/grammar/if_then_member.lu",
-        "corpus/grammar/if_then_missing.lu",
-        "corpus/grammar/if_then_mixed.lu",
-        "corpus/grammar/if_then_paren_default.lu",
-        "corpus/grammar/if_then_stmt.lu",
-        "corpus/grammar/if_then_width.lu",
-        "corpus/grammar/index_origin_bad.lu",
-        "corpus/grammar/index_origin_closure.lu",
-        "corpus/grammar/index_origin_file.lu",
-        "corpus/grammar/index_origin_misplaced.lu",
-        "corpus/grammar/index_origin_scopes.lu",
-        "corpus/grammar/intdot_exponent.lu",
-        "corpus/grammar/intdot_member.lu",
-        "corpus/grammar/intdot_range.lu",
-        "corpus/grammar/interp_fmtcolon.lu",
-        "corpus/grammar/interp_nested.lu",
-        "corpus/grammar/let_group.lu",
-        "corpus/grammar/let_group_bare_tuple.lu",
-        "corpus/grammar/let_group_destructure.lu",
-        "corpus/grammar/let_group_one_init.lu",
-        "corpus/grammar/list_lit_arg.lu",
-        "corpus/grammar/list_lit_empty.lu",
-        "corpus/grammar/list_lit_index.lu",
-        "corpus/grammar/list_lit_let.lu",
-        "corpus/grammar/list_lit_mixed.lu",
-        "corpus/grammar/list_lit_multiline.lu",
-        "corpus/grammar/list_lit_nested.lu",
-        "corpus/grammar/list_lit_untyped_empty.lu",
-        "corpus/grammar/match_arm_at_binding.lu",
-        "corpus/grammar/match_arm_deep_tree.lu",
-        "corpus/grammar/match_arm_or_inside_product.lu",
-        "corpus/grammar/match_arm_or_over_product.lu",
-        "corpus/grammar/match_arm_product_nested.lu",
-        "corpus/grammar/match_arm_str_in_product.lu",
-        "corpus/grammar/match_nested_bare_variant.lu",
-        "corpus/grammar/match_nested_bare_variant_deep.lu",
-        "corpus/grammar/match_nested_bare_variant_fields.lu",
-        "corpus/grammar/match_nested_bare_variant_guard.lu",
-        "corpus/grammar/match_nested_bare_variant_or.lu",
-        "corpus/grammar/match_nested_name_binds.lu",
-        "corpus/grammar/match_nested_qualified_variant.lu",
-        "corpus/grammar/match_nested_struct_field_variant.lu",
-        "corpus/grammar/match_nullary_variant.lu",
-        "corpus/grammar/match_pattern_signed_literal.lu",
-        "corpus/grammar/match_range.lu",
-        "corpus/grammar/match_range_char.lu",
-        "corpus/grammar/match_range_open.lu",
-        "corpus/grammar/match_switch.lu",
-        "corpus/grammar/multiline_bad_escape.lu",
-        "corpus/grammar/multiline_close_shares_line.lu",
-        "corpus/grammar/multiline_mixed_margin.lu",
-        "corpus/grammar/multiline_open_shares_line.lu",
-        "corpus/grammar/multiline_short_margin.lu",
-        "corpus/grammar/newline_leading.lu",
-        "corpus/grammar/newline_trailing.lu",
-        "corpus/grammar/range_bare.lu",
-        "corpus/grammar/range_header_inclusive_max.lu",
-        "corpus/grammar/range_type_char.lu",
-        "corpus/grammar/range_type_inclusive.lu",
-        "corpus/grammar/range_type_overflow.lu",
-        "corpus/grammar/range_type_param.lu",
-        "corpus/grammar/range_type_return.lu",
-        "corpus/grammar/range_value_wide_iter.lu",
-        "corpus/grammar/receiver_moded.lu",
-        "corpus/grammar/semicolon.lu",
-        "corpus/grammar/str_bare_brace.lu",
-        "corpus/grammar/str_dollar_brace.lu",
-        "corpus/grammar/str_uni_seven_digits.lu",
-        "corpus/grammar/struct_literal_no_separator.lu",
-        "corpus/grammar/struct_pattern_match_arm.lu",
-        "corpus/grammar/struct_pattern_missing_field.lu",
-        "corpus/grammar/struct_pattern_no_separator.lu",
-        "corpus/grammar/struct_pattern_rest_bare.lu",
-        "corpus/grammar/struct_pattern_unknown_field.lu",
-        "corpus/grammar/structlit_cond.lu",
-        "corpus/grammar/structlit_paren.lu",
-        "corpus/grammar/tuple_pattern_match_arm.lu",
-        "corpus/grammar/tuple_pattern_no_separator.lu",
-        "corpus/grammar/type_position_keyword.lu",
-        "corpus/grammar/when_reserved.lu"
-      ],
-      "phase": null,
-      "relation": "module-member",
-      "repeat_checked_invocations": null,
-      "repeat_declared_phase": null,
+      "member": false,
+      "native_run": {
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/shebang.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "script\n",
+        "stdout_base64": "c2NyaXB0Cg==",
+        "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
+      },
+      "package_after": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "package_before": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "phase": "run",
+      "relation": "same-observed",
+      "repeat_checked_invocations": 4,
+      "repeat_declared_phase": {
+        "lupin": {
+          "argv": [
+            "<toolchain>/lupin",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/shebang.lu",
+            "--json",
+            "--phase=run"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "2becebc",
+            "diagnostics": [],
+            "file": "/<scratch>/reference/corpus/grammar/shebang.lu",
+            "impl": "lupin",
+            "impl_version": "0.1.63",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "script\n",
+            "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "script\n",
+          "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        },
+        "phase": "run",
+        "relation": "same-observed",
+        "wolf": {
+          "argv": [
+            "<toolchain>/wolf",
+            "conform-run",
+            "<scratch>/reference/corpus/grammar/shebang.lu",
+            "--json",
+            "--phase=run",
+            "--native"
+          ],
+          "exit": 0,
+          "record": {
+            "commit": "95e4053",
+            "diagnostics": [],
+            "file": "<scratch>/reference/corpus/grammar/shebang.lu",
+            "impl": "wolfgang",
+            "impl_version": "0.2.42",
+            "phase_reached": "run",
+            "protocol": 1,
+            "seeded": false,
+            "stdout_inline": "script\n",
+            "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+            "verdict": "exit(0)",
+            "warnings": []
+          },
+          "stderr": "",
+          "stdout": "script\n",
+          "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+          "tool_exit": 0,
+          "trap_kind": null,
+          "trap_message": null,
+          "trap_site": null,
+          "verdict": "exit(0)"
+        }
+      },
       "repeat_lupin": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/lupin",
+          "conform-run",
+          "<scratch>/reference/corpus/grammar/shebang.lu",
+          "--json"
+        ],
+        "exit": 0,
+        "record": {
+          "commit": "2becebc",
+          "diagnostics": [],
+          "file": "/<scratch>/reference/corpus/grammar/shebang.lu",
+          "impl": "lupin",
+          "impl_version": "0.1.63",
+          "phase_reached": "run",
+          "protocol": 1,
+          "seeded": false,
+          "stdout_inline": "script\n",
+          "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+          "verdict": "exit(0)",
+          "warnings": []
+        },
+        "stderr": "",
+        "stdout": "script\n",
+        "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+        "tool_exit": 0,
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       },
-      "repeat_native_run": null,
-      "repeat_package_after": null,
-      "repeat_package_before": null,
-      "repeat_relation": "module-member",
+      "repeat_native_run": {
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/shebang.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "script\n",
+        "stdout_base64": "c2NyaXB0Cg==",
+        "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
+      },
+      "repeat_package_after": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "repeat_package_before": "d4eeb251980ce33f9c901eb314326b3b3304d8976f94d47c18261c54b8a1bb20",
+      "repeat_relation": "same-observed",
       "repeat_stable": true,
       "repeat_wolf": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/shebang.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "script\n",
+        "stdout_base64": "c2NyaXB0Cg==",
+        "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       },
       "sha256": "17d55404fef6f43ee94cb3083f73af29c9e8675b9302b673b60019e9e100122f",
       "wolf": {
-        "verdict": "module-member"
+        "argv": [
+          "<toolchain>/wolf",
+          "run",
+          "--no-cache",
+          "-o",
+          "<scratch>/native-run/cwd/native-program",
+          "<scratch>/reference/corpus/grammar/shebang.lu"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "script\n",
+        "stdout_base64": "c2NyaXB0Cg==",
+        "stdout_sha256": "5708c28ed70f5aeb31081a46b1ff4b62f772a424563ab73c1132ca08a38ca4e7",
+        "trap_kind": null,
+        "trap_message": null,
+        "trap_site": null,
+        "verdict": "exit(0)"
       }
     },
     {
@@ -318367,7 +318678,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 140,
+          "exit": 30,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -318379,7 +318690,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(140)",
+            "verdict": "exit(30)",
             "warnings": []
           },
           "stderr": "",
@@ -318389,7 +318700,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(140)"
+          "verdict": "exit(30)"
         }
       },
       "directives": {
@@ -318455,7 +318766,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 40,
+        "exit": 99,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318463,7 +318774,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(40)"
+        "verdict": "exit(99)"
       },
       "package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -318515,7 +318826,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 56,
+          "exit": 100,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -318527,7 +318838,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(56)",
+            "verdict": "exit(100)",
             "warnings": []
           },
           "stderr": "",
@@ -318537,7 +318848,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(56)"
+          "verdict": "exit(100)"
         }
       },
       "repeat_lupin": {
@@ -318595,7 +318906,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 245,
+        "exit": 54,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318603,7 +318914,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(245)"
+        "verdict": "exit(54)"
       },
       "repeat_package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "repeat_package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -318618,7 +318929,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 245,
+        "exit": 54,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318626,7 +318937,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(245)"
+        "verdict": "exit(54)"
       },
       "sha256": "1cc74a80a1014b45541aa52a3104236d6d530301939231e2902cafadd05fa0bd",
       "wolf": {
@@ -318638,7 +318949,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/unsafe_ub_uaf.lu"
         ],
-        "exit": 40,
+        "exit": 99,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -318646,7 +318957,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(40)"
+        "verdict": "exit(99)"
       }
     },
     {
@@ -321880,7 +322191,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 5,
+          "exit": 213,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -321892,7 +322203,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(5)",
+            "verdict": "exit(213)",
             "warnings": []
           },
           "stderr": "",
@@ -321902,7 +322213,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(5)"
+          "verdict": "exit(213)"
         }
       },
       "directives": {
@@ -321968,7 +322279,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 223,
+        "exit": 97,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -321976,7 +322287,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(223)"
+        "verdict": "exit(97)"
       },
       "package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -322028,7 +322339,7 @@
             "--phase=wir",
             "--native"
           ],
-          "exit": 95,
+          "exit": 98,
           "record": {
             "commit": "95e4053",
             "diagnostics": [],
@@ -322040,7 +322351,7 @@
             "seeded": false,
             "stdout_inline": null,
             "stdout_sha256": null,
-            "verdict": "exit(95)",
+            "verdict": "exit(98)",
             "warnings": []
           },
           "stderr": "",
@@ -322050,7 +322361,7 @@
           "trap_kind": null,
           "trap_message": null,
           "trap_site": null,
-          "verdict": "exit(95)"
+          "verdict": "exit(98)"
         }
       },
       "repeat_lupin": {
@@ -322108,7 +322419,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 197,
+        "exit": 237,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -322116,7 +322427,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(197)"
+        "verdict": "exit(237)"
       },
       "repeat_package_after": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
       "repeat_package_before": "1360ec55329f719fbb7935678defe31e447b79a8d4d4189f66330ef697758a83",
@@ -322131,7 +322442,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 197,
+        "exit": 237,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -322139,7 +322450,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(197)"
+        "verdict": "exit(237)"
       },
       "sha256": "6ab860e263797b0ebd464fa34045b3fc809b60cab936b11b7e257fc70d4c7535",
       "wolf": {
@@ -322151,7 +322462,7 @@
           "<scratch>/native-run/cwd/native-program",
           "<scratch>/reference/corpus/memory/volatile_ub_uaf.lu"
         ],
-        "exit": 223,
+        "exit": 97,
         "stderr": "",
         "stdout": "",
         "stdout_base64": "",
@@ -322159,7 +322470,7 @@
         "trap_kind": null,
         "trap_message": null,
         "trap_site": null,
-        "verdict": "exit(223)"
+        "verdict": "exit(97)"
       }
     },
     {
