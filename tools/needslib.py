@@ -847,6 +847,15 @@ class Needs:
             for c in t.children(n):
                 self.type_argument(c)
             return
+        if t.kind(n) == 'Member':
+            # `module.Type` (fenrir#44): a private, missing or non-type item is fenrir's refusal by code; a longer
+            # path and `pub(pkg)` stay out by name.
+            base, member = t.children(n)[0], t.children(n)[-1]
+            if t.kind(base) != 'Name':
+                self.need('other:qualified type', n)
+            elif self.binding(base) is not None and self.imports[t.spell(base)].get(t.spell(member), ('', 0))[1] == 2:
+                self.need('other:`pub(pkg)`', member)
+            return
         self.need('other:type expression `%s`' % t.kind(n), n)
 
     def of_name(self, n):
