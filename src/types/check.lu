@@ -711,6 +711,7 @@ fn check_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) 
         i += 1
         a = next_of(s, a)
     }
+    if c.code == "" && dk == "function" { one_call(s, r, mut c, args, -1) }
     set(mut c, n, result)
 }
 
