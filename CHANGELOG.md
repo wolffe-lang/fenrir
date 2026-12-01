@@ -1,5 +1,15 @@
 ## Unreleased
 
+- A `.lu` file that begins with a byte order mark, or with a `#!` line, or
+  whose name ends `_test.lu`, is a standalone entry beside another entry, as
+  `[conf.directive.standalone]` says; fenrir and its corpus reader had read two
+  such `corpus/grammar/` files as module members, so every entry beside them was
+  refused as a module of several files. The oracle records both as entries, and
+  46 grammar rows join the core through a correction frozen before the fix: 505
+  core rows, 499 of 863 run rows. Two more are named refusals (fenrir#40,
+  fenrir#41). A computed format spec (`{x:>{w}}`) is now a census construct of
+  its own (fenrir#42).
+
 - A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold
   their own value (fenrir#31): an element store through such a binding is
   accepted and writes only that value, a binding that only reads costs no copy,
