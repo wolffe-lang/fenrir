@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 459
+    "same": 505
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 459,
-    "same": 459
+    "run_rows": 499,
+    "same": 499
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -253,6 +253,236 @@
     {
       "expected": "run(exit=0, stdout=\"80 4 3248222580 3479774868 3200376318662263854\")",
       "file": "corpus/generics/list_wrapping_elem.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "pass",
+      "file": "corpus/grammar/bang_errunion.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "pass",
+      "file": "corpus/grammar/bang_not.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"bom ok\")",
+      "file": "corpus/grammar/bom_at_start.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"turn 0\\ndefer 0\\nturn 1\\ndefer 1\\nafter loop\")",
+      "file": "corpus/grammar/defer_loop_turn.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "pass",
+      "file": "corpus/grammar/else_chain.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"fell back: parse\")",
+      "file": "corpus/grammar/else_default.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"fell back: parse\")",
+      "file": "corpus/grammar/else_default_newline.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"31\\n29\\n28\\n30\\n\")",
+      "file": "corpus/grammar/if_then_arm.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"29\\n\")",
+      "file": "corpus/grammar/if_then_block.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"neg\\nzero\\npos\\nneg\\nzero\\n\")",
+      "file": "corpus/grammar/if_then_chain.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"then is a name\\n1\\n\")",
+      "file": "corpus/grammar/if_then_ident.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"29\\n28\\n\")",
+      "file": "corpus/grammar/if_then_let.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"7\\n0\\n1\\n\")",
+      "file": "corpus/grammar/if_then_paren_default.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"even 0\\nodd 1\\neven 2\\nodd 3\\nlast\\n\")",
+      "file": "corpus/grammar/if_then_stmt.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"a leap year has twenty-nine days in february\\n\")",
+      "file": "corpus/grammar/if_then_width.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"10 30 wolf ish wolfish wolf wolfis 3 20\")",
+      "file": "corpus/grammar/index_origin_file.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"50 w 7-8\")",
+      "file": "corpus/grammar/index_origin_scopes.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "pass",
+      "file": "corpus/grammar/intdot_range.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "pass",
+      "file": "corpus/grammar/interp_nested.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"2 6 2 5\\n10 wolf\")",
+      "file": "corpus/grammar/let_group.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"1 4 5 6\")",
+      "file": "corpus/grammar/let_group_destructure.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"20\\n2\\n\")",
+      "file": "corpus/grammar/list_lit_index.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"3\\n340\\n100\\n\")",
+      "file": "corpus/grammar/list_lit_let.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"4\\n\")",
+      "file": "corpus/grammar/list_lit_multiline.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"2\\n4\\n\")",
+      "file": "corpus/grammar/list_lit_nested.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/match_arm_at_binding.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/match_arm_deep_tree.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/match_arm_or_inside_product.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/match_arm_product_nested.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/match_arm_str_in_product.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"other\\ndrink\\nother\\n\")",
+      "file": "corpus/grammar/match_nested_bare_variant.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"other\\ndrink\\nnope\\n\")",
+      "file": "corpus/grammar/match_nested_bare_variant_deep.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"275\\n1\\n30\\n200\\n0\\n30\\n3\\n\")",
+      "file": "corpus/grammar/match_nested_bare_variant_fields.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"other\\nbig drink\\ndrink\\n\")",
+      "file": "corpus/grammar/match_nested_bare_variant_guard.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"other\\nconsumable\\nconsumable\\n\")",
+      "file": "corpus/grammar/match_nested_bare_variant_or.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"food\\ndrink\\nnone\\n\")",
+      "file": "corpus/grammar/match_nested_name_binds.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"other\\ndrink\\n\")",
+      "file": "corpus/grammar/match_nested_qualified_variant.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"other 1\\ndrink\\nother 3\\ndrink 4\\n\")",
+      "file": "corpus/grammar/match_nested_struct_field_variant.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"green\\nfirst\\n\")",
+      "file": "corpus/grammar/match_nullary_variant.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"low\\nlow\\nteens\\nteens\\nround\\nbig even\\nbig odd\\n30\\n0\\n\")",
+      "file": "corpus/grammar/match_range.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"zero\\none or two\\none or two\\nodd\\neven 4\\n\")",
+      "file": "corpus/grammar/match_switch.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "pass",
+      "file": "corpus/grammar/newline_trailing.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"script\")",
+      "file": "corpus/grammar/shebang.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/struct_pattern_match_arm.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/structlit_paren.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/grammar/tuple_pattern_match_arm.lu",
       "verdict": "same"
     },
     {
