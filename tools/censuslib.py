@@ -579,7 +579,7 @@ def error_file(text, path):
     site = re.search(r'^(\S+):\d+:\d+: error\[', text, re.M)
     if not site:
         return None
-    named = os.path.relpath(site.group(1), os.path.dirname(str(path)) or '.')
+    named = Path(site.group(1)).name
     return None if named == Path(path).name else Path(named).as_posix()
 
 
