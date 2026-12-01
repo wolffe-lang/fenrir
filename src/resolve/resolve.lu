@@ -1075,7 +1075,7 @@ fn imported_item(s: front.Syntax, mut r: Resolved, sc: Scopes, imp: int, member:
     let d = if id >= 0 then sc.tables[sc.imports[imp].module][id] else -1
     if d < 0 { fail(mut r, "E0301", "module `{key}` has no item named `{text}`", member); return -1 }
     let seen = sc.visibility[r.decls[d].node]
-    if seen == 0 { fail(mut r, "E0304", "`{text}` exists in `{key}`, but it is private", member); return -1 }
+    if seen == 3 { fail(mut r, "E0304", "`{text}` exists in `{key}`, but it is private", member); return -1 }
     if seen == 2 { fail(mut r, "F0001", "not yet in fenrir: `pub(pkg)`", member); return -1 }
     d
 }
