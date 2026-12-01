@@ -294,6 +294,11 @@ and reports none, so the interpreter reports none either. There is no folding,
 reordering or alternate arithmetic profile. Resource refusals print their named
 tag on stderr, never a `wolf-trap:` line.
 
+With `--costs COSTS` after the report, the run also writes COSTS as exactly two lines, `steps S` and `bytes B`: the
+steps it consumed and the logical bytes its ledger charged (the `Outcome`'s `steps` and `bytes`), after the outcome
+file. It is written for a run that executes; an input refused before execution writes none. COSTS may not name the
+input or the outcome file, and may not be empty (FIR_LIMIT usage). The outcome file is unchanged by it.
+
 The outcome file is a separate, closed one-line protocol: `exit N`, `trap KIND`,
 or `refused CODE`, followed by a newline. A normal program returning 4 writes
 `exit 4`; budget exhaustion writes `refused FIR_STEP_BUDGET` or
