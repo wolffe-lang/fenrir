@@ -38,33 +38,42 @@ fn refused(p: front.Syntax, code: str) -> Typed {
         row_tags: List[int](), main: -1 }
 }
 
-/// The typed entry every driver command shares: read `path`, parse it, refuse
-/// a program of several files (F0001), then check it (docs/TYPED.md).
+/// The typed entry every driver command shares: read `path` and the other files of its module, parse them as one
+/// unit in name order (fenrir#44), then check it (docs/TYPED.md).
 pub fn load(path: str) -> Source {
     let got = read_source(path)
-    let p = front.parse(path, got.text)
     if got.status != 0 {
+        let p = front.parse(path, got.text)
         let t = refused(p, "E0200")
         return Source { syntax: p, typed: t, status: got.status }
+    }
+    var unreadable = false
+    var files = module_files(path) else |_| {
+        eprint("{path}:1:1: error[E0200]: cannot read the source file's directory")
+        unreadable = true
+        [path]
+    }
+    var texts = List[str]()
+    for file in files {
+        if file == path { (mut texts).push(got.text); continue }
+        let member = read_source(file)
+        if member.status != 0 {
+            let p = front.parse(path, got.text)
+            let t = refused(p, "E0200")
+            return Source { syntax: p, typed: t, status: member.status }
+        }
+        (mut texts).push(member.text)
+    }
+    let p = if files.len == 1 then front.parse(path, got.text) else front.parse_module(files, texts)
+    if unreadable {
+        let t = refused(p, "E0200")
+        return Source { syntax: p, typed: t, status: 2 }
     }
     if p.code != "" {
         report(p.code, p.message, p.error)
         let t = refused(p, p.code)
         let status = front.status(p.code)
         return Source { syntax: p, typed: t, status: status }
-    }
-    var shape = module_shape(path) else |_| {
-        eprint("{path}:1:1: error[E0200]: cannot read the source file's directory")
-        "unreadable"
-    }
-    if shape == "unreadable" {
-        let t = refused(p, "E0200")
-        return Source { syntax: p, typed: t, status: 2 }
-    }
-    if shape != "" {
-        eprint("{path}:1:1: error[F0001]: not yet in fenrir: {shape} (bytes 0..0)")
-        let t = refused(p, "F0001")
-        return Source { syntax: p, typed: t, status: 4 }
     }
     let t = check(p)
     var status = 0
@@ -75,7 +84,7 @@ pub fn load(path: str) -> Source {
     } else {
         for w in t.warnings {
             let span = copy p.nodes[w.node].span
-            eprint("{span.file}:{span.line}:{span.col}: warning[{w.code}]: {w.message} (bytes {span.start}..{span.end})")
+            eprint("{span.file}:{span.line}:{span.col}: warning[{w.code}]: {w.message} (bytes {span.start - span.base}..{span.end - span.base})")
         }
     }
     Source { syntax: p, typed: t, status: status }
