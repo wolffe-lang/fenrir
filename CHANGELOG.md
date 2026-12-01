@@ -1,5 +1,14 @@
 ## Unreleased
 
+- One call's claims are exclusive (`[mem.tier0.excl]`): two claims whose places
+  conflict (`mut` arguments, a `mut` receiver, a `mut` inside a later argument),
+  or a claim beside a conflicting non-`Copy` place passed `read`, are E1002 at
+  the reference's site. Paths conflict by prefix; index steps follow
+  `[mem.model.place.elem]`, with R1's offsets and R2's literal induction for one
+  call's claims. 21 corpus rows the reference refuses with E1002 are now refused
+  as it refuses them; a write or a move inside a later argument and a `read`
+  parameter's escape stay named differences.
+
 - A call's result counts as made where the call is when its callee is proven
   fresh: every result it gives is made in its own current region (outside any
   `region` or `in` block, never a parameter), found as a least fixpoint over the
