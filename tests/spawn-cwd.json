@@ -9,6 +9,10 @@
       "how": "resolves its output root",
       "evidence": "a.out = a.out.resolve()"
     },
+    "tests/backend/interpreter_costs.py": {
+      "how": "resolves its output root and writes the program inside it",
+      "evidence": "work = a.out.resolve() / 'costs'"
+    },
     "tests/backend/linux_readiness.py": {
       "how": "resolves its root and output",
       "evidence": "out=args.out.resolve()"
