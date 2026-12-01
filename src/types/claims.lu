@@ -1,0 +1,254 @@
+//! member: true
+
+use front
+use resolve
+
+// [mem.tier0.excl] (docs/MEMORY.md): the claims of one call. A `mut` argument, a receiver's `mut` and a `mut` met
+// inside a later argument (a nested call, a block) each claim a place for the call; a non-`Copy` place passed `read`
+// is lent into it. Two claims whose places conflict, or a claim and a lent place that conflict with it, are E1002
+// at the lent place, or else at the later claim ([mem.tier0.excl.1], [mem.tier0.excl.2], [mem.tier0.excl.4]). A
+// `Copy` value read is never a lend, and a nested call's own `read` arguments lend nothing to this call. Two places
+// conflict when one path is a prefix of the other ([mem.model.path.disjoint]); two index steps are one place unless
+// [mem.model.place.elem] proves them distinct: different literals (1a, 1b), R1's offsets of one `int` local the
+// call leaves unwritten (`xs[i]`, `xs[i + 1]`, on a `List`), or R2's literal-bounded `for` binding against a literal
+// outside its range. A write or a move inside a later argument, a `read` parameter's escape, and moves, borrows and
+// iteration are not checked here; each stays a named difference (docs/MEMORY.md).
+
+// A place: its root declaration (-1 when the expression is not a place) and its field and index steps, outermost
+// first.
+struct Place { root: int, steps: List[int], at: int }
+
+// One item of a call: a place it claims (`mut`) or lends (`read`), and the argument it belongs to.
+struct Claim { place: Place, claims: bool, argument: int }
+
+fn place_of(s: front.Syntax, r: resolve.Resolved, e: int) -> Place {
+    var steps = List[int]()
+    var c = e
+    while kind_of(s, c) == "Member" || kind_of(s, c) == "Index" {
+        (mut steps).push(c)
+        c = first_of(s, c)
+    }
+    let root = if kind_of(s, c) == "Name" then r.node_decl[c] else -1
+    Place { root: root, steps: steps, at: e }
+}
+
+/// The key expression of index node `n`.
+fn index_key(s: front.Syntax, n: int) -> int { last_of(s, first_of(s, last_of(s, n))) }
+
+/// The value of an integer literal, or -1.
+fn literal_int(s: front.Syntax, e: int) -> int {
+    if e < 0 || kind_of(s, e) != "Literal" || token_of(s, e) != "int" { return -1 }
+    spell_of(s, e).to_int() else -1
+}
+
+// R1's reading of an index: `i` or `i + k` for a local `i` and a positive integer literal `k`; root -1 otherwise.
+struct Offset { root: int, by: int }
+
+fn index_offset(s: front.Syntax, r: resolve.Resolved, e: int) -> Offset {
+    if kind_of(s, e) == "Name" { return Offset { root: r.node_decl[e], by: 0 } }
+    if kind_of(s, e) == "Binary" {
+        let left = first_of(s, e)
+        let op = next_of(s, left)
+        let right = last_of(s, e)
+        let k = literal_int(s, right)
+        if kind_of(s, left) == "Name" && spell_of(s, op) == "+" && k > 0 { return Offset { root: r.node_decl[left], by: k } }
+    }
+    Offset { root: -1, by: 0 }
+}
+
+// Whether two index keys of one container provably never denote the same element.
+fn distinct_keys(s: front.Syntax, r: resolve.Resolved, mut c: Checker, list: bool, written: List[int], x: int, y: int) -> bool {
+    // 1a, 1b: two literals whose values differ.
+    let a = literal_int(s, x)
+    let b = literal_int(s, y)
+    if a >= 0 && b >= 0 { return a != b }
+    if kind_of(s, x) == "Literal" && kind_of(s, y) == "Literal" && token_of(s, x) == token_of(s, y) && token_of(s, x) != "int" {
+        let p = spell_of(s, x)
+        let q = spell_of(s, y)
+        if !p.contains("\\") && !q.contains("\\") { return p != q }
+        return false
+    }
+    if !list { return false }
+    // R1: offsets of one `int` local the call leaves unwritten.
+    let i = index_offset(s, r, x)
+    let j = index_offset(s, r, y)
+    if i.root >= 0 && i.root == j.root && int_local(r, mut c, i.root) && !holds(written, i.root) { return i.by != j.by }
+    // R2: a literal-bounded `for` binding against a literal outside its range.
+    if a >= 0 && j.root >= 0 && j.by == 0 { return outside_range(s, r, j.root, a) }
+    if b >= 0 && i.root >= 0 && i.by == 0 { return outside_range(s, r, i.root, b) }
+    false
+}
+
+fn holds(xs: List[int], v: int) -> bool {
+    for x in xs { if x == v { return true } }
+    false
+}
+
+/// Whether `d` is a local (a `var`, `let` or `for` binding) of type `int`.
+fn int_local(r: resolve.Resolved, mut c: Checker, d: int) -> bool {
+    let k = r.decls[d].kind
+    if k != "var" && k != "let" && !r.loop_bound[d] { return false }
+    let t = solved(mut c, c.decl_type[d])
+    t == int_type() || (t < 0 && integer(c, t))
+}
+
+// R2: `d` is bound by `for d in lo..hi` (or `..=`) with integer-literal bounds and never assigned in the loop's
+// body, and `v` lies outside that range.
+fn outside_range(s: front.Syntax, r: resolve.Resolved, d: int, v: int) -> bool {
+    if !r.loop_bound[d] { return false }
+    var n: int = 0
+    while n < s.nodes.len {
+        if kind_of(s, n) == "Loop" && spell_of(s, first_of(s, n)) == "for" {
+            let pattern = next_of(s, first_of(s, n))
+            if kind_of(s, pattern) == "NamePattern" && r.node_decl[last_of(s, first_of(s, pattern))] == d {
+                let range = next_of(s, pattern)
+                let body = last_of(s, n)
+                if kind_of(s, range) != "Range" { return false }
+                let lo_node = first_of(s, range)
+                let op = next_of(s, lo_node)
+                let lo = literal_int(s, lo_node)
+                let hi = literal_int(s, last_of(s, range))
+                if lo < 0 || hi < 0 || kind_of(s, lo_node) == "Operator" || writes(s, r, body, d) { return false }
+                let top = if spell_of(s, op) == "..=" then hi + 1 else hi
+                return v < lo || v >= top
+            }
+        }
+        n += 1
+    }
+    false
+}
+
+/// Whether the tree at `n` assigns `d` or claims it `mut`.
+fn writes(s: front.Syntax, r: resolve.Resolved, n: int, d: int) -> bool {
+    var found = List[int]()
+    written_in(s, r, n, mut found)
+    holds(found, d)
+}
+
+/// The roots the tree at `n` assigns or claims `mut`, appended to `out`.
+fn written_in(s: front.Syntax, r: resolve.Resolved, n: int, mut out: List[int]) {
+    if n < 0 { return }
+    let k = kind_of(s, n)
+    if k == "Assignment" {
+        let p = place_of(s, r, first_of(s, n))
+        if p.root >= 0 { (mut out).push(p.root) }
+    }
+    if k == "Argument" && kind_of(s, first_of(s, n)) == "Mode" && spell_of(s, first_of(s, n)) == "mut" {
+        let p = place_of(s, r, last_of(s, n))
+        if p.root >= 0 { (mut out).push(p.root) }
+    }
+    if k == "Receiver" && kind_of(s, first_of(s, n)) == "Mode" {
+        let p = place_of(s, r, last_of(s, n))
+        if p.root >= 0 { (mut out).push(p.root) }
+    }
+    var c = first_of(s, n)
+    while c >= 0 {
+        written_in(s, r, c, mut out)
+        c = next_of(s, c)
+    }
+}
+
+/// The `mut` claims inside the tree at `n` (a nested call's `mut` argument or `mut` receiver), appended to `out`.
+fn nested_claims(s: front.Syntax, r: resolve.Resolved, n: int, argument: int, mut out: List[Claim]) {
+    if n < 0 { return }
+    let k = kind_of(s, n)
+    if k == "Closure" || k == "Function" { return }
+    if (k == "Argument" || k == "Receiver") && kind_of(s, first_of(s, n)) == "Mode" && spell_of(s, first_of(s, n)) == "mut" {
+        (mut out).push(Claim { place: place_of(s, r, last_of(s, n)), claims: true, argument: argument })
+    }
+    var c = first_of(s, n)
+    while c >= 0 {
+        nested_claims(s, r, c, argument, mut out)
+        c = next_of(s, c)
+    }
+}
+
+// Whether places `p` and `q` conflict: one root, and every step pair the same field or not provably distinct
+// elements, until one path ends.
+fn conflict(s: front.Syntax, r: resolve.Resolved, mut c: Checker, written: List[int], p: Place, q: Place) -> bool {
+    if p.root < 0 || p.root != q.root { return false }
+    var i = p.steps.len - 1
+    var j = q.steps.len - 1
+    while i >= 0 && j >= 0 {
+        let x = p.steps[i]
+        let y = q.steps[j]
+        if kind_of(s, x) == "Member" && kind_of(s, y) == "Member" {
+            if spell_of(s, last_of(s, x)) != spell_of(s, last_of(s, y)) { return false }
+        } else if kind_of(s, x) == "Index" && kind_of(s, y) == "Index" {
+            let list = kind_is(c, solved(mut c, c.term[first_of(s, x)]), "list")
+            if distinct_keys(s, r, mut c, list, written, index_key(s, x), index_key(s, y)) { return false }
+        } else {
+            return false
+        }
+        i -= 1
+        j -= 1
+    }
+    true
+}
+
+/// Whether a value of type `t` is `Copy`: a scalar, `str` or `()`.
+fn copy_value(mut c: Checker, t0: int) -> bool {
+    let t = solved(mut c, t0)
+    if t < 0 { return true }
+    if t == unit_type() || t == bool_type() || t == str_type() || t == never_type() || t == char_type() || t == byte_type() { return true }
+    t == c.float_id || integer(c, t)
+}
+
+/// The item argument node `a` contributes: a `mut` claim, a lent non-`Copy` place, or none (root -1).
+fn argument_item(s: front.Syntax, r: resolve.Resolved, mut c: Checker, a: int, i: int) -> Claim {
+    let first = first_of(s, a)
+    let value = last_of(s, a)
+    let none = Claim { place: Place { root: -1, steps: List[int](), at: value }, claims: false, argument: i }
+    if kind_of(s, first) == "Mode" {
+        // A `take` argument moves where it is written ([mem.tier0.excl.4]); only `mut` claims.
+        if spell_of(s, first) != "mut" { return none }
+        return Claim { place: place_of(s, r, value), claims: true, argument: i }
+    }
+    let p = place_of(s, r, value)
+    if p.root < 0 || copy_value(mut c, c.term[value]) { return none }
+    Claim { place: p, claims: false, argument: i }
+}
+
+/// Check the claims of call `n`, whose arguments are the `Argument` children of `args`, and whose receiver, when
+/// `receiver` is a `mut` `Receiver` node, claims first.
+fn one_call(s: front.Syntax, r: resolve.Resolved, mut c: Checker, args: int, receiver: int) {
+    var items = List[Claim]()
+    if receiver >= 0 { (mut items).push(Claim { place: place_of(s, r, last_of(s, receiver)), claims: true, argument: -1 }) }
+    var nested = List[Claim]()
+    var written = List[int]()
+    if receiver >= 0 { written_in(s, r, receiver, mut written) }
+    var a = first_of(s, args)
+    var i: int = 0
+    while a >= 0 {
+        (mut items).push(argument_item(s, r, mut c, a, i))
+        nested_claims(s, r, last_of(s, a), i, mut nested)
+        written_in(s, r, a, mut written)
+        i += 1
+        a = next_of(s, a)
+    }
+    var j: int = 0
+    while j < items.len {
+        let later = copy items[j]
+        if later.place.root >= 0 {
+            var k: int = 0
+            while k < j {
+                let earlier = copy items[k]
+                if earlier.place.root >= 0 && (earlier.claims || later.claims) && conflict(s, r, mut c, written, earlier.place, later.place) {
+                    let at = if !earlier.claims then earlier.place.at else later.place.at
+                    fail(mut c, "E1002", "`{source_of(s, later.place.at)}` and `{source_of(s, earlier.place.at)}` are one place, claimed `mut` and used again in the same call", at)
+                    return
+                }
+                k += 1
+            }
+        }
+        j += 1
+    }
+    for n in nested {
+        for earlier in items {
+            if earlier.argument < n.argument && earlier.claims && earlier.place.root >= 0 && conflict(s, r, mut c, written, earlier.place, n.place) {
+                fail(mut c, "E1002", "`{source_of(s, n.place.at)}` is claimed `mut` inside an argument while `{source_of(s, earlier.place.at)}` is claimed by the same call", n.place.at)
+                return
+            }
+        }
+    }
+}
