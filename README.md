@@ -54,7 +54,10 @@ more `use` a directory module ([its rows](tests/types/imports.py)); they enter t
 [second record](tests/types/fn44-imports-language-delta.json), named before the census learned
 imports, and one more names an imported struct as a list's element type
 ([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). fenrir does not yet
-compile its own source.
+compile its own source as it stands: its core lacks the host I/O builtins its drivers call. With those
+stubbed in a copy, it types, lowers and assembles its whole source, and its self-compiled FIR, run on
+its own interpreter, reproduces its own token, AST and typed views of a program
+([the self-census](tests/self_census.py), a gate step).
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
 that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
