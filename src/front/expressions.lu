@@ -444,7 +444,10 @@ fn block(mut p: Syntax) -> int {
 /// Parse one UTF-8 unit, stopping at the first syntax error without recovery.
 pub fn parse(file: str, text: str) -> Syntax {
     var l = lex(file, text)
-    units(file, text, take l.tokens, l.code, l.message, l.error)
+    var p = unparsed(file, text, l.error)
+    p.tokens = move l.tokens
+    units(mut p, l.code, l.message, l.error)
+    p
 }
 
 /// Parse the files of one module as one unit ([gram.item.module], fenrir#44): each file is lexed on its own, then
@@ -455,7 +458,7 @@ pub fn parse_module(files: List[str], texts: List[str]) -> Syntax {
     var joined = ""
     var code = ""
     var message = ""
-    var error = Span { file: files[0], start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }
+    var failed_at = Span { file: files[0], start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }
     var i: int = 0
     while i < files.len {
         var l = lex(files[i], texts[i])
@@ -465,10 +468,10 @@ pub fn parse_module(files: List[str], texts: List[str]) -> Syntax {
         if open >= 0 && code == "" {
             code = "E0202"
             message = "unclosed delimiter"
-            error = copy l.tokens[open].span
-            error.start += base
-            error.end += base
-            error.base = base
+            failed_at = copy l.tokens[open].span
+            failed_at.start += base
+            failed_at.end += base
+            failed_at.base = base
         }
         for t in l.tokens {
             if t.kind == "eof" && i + 1 < files.len { continue }
@@ -481,22 +484,28 @@ pub fn parse_module(files: List[str], texts: List[str]) -> Syntax {
         if l.code != "" && code == "" {
             code = l.code
             message = l.message
-            error = copy l.error
-            error.start += base
-            error.end += base
-            error.base = base
+            failed_at = copy l.error
+            failed_at.start += base
+            failed_at.end += base
+            failed_at.base = base
         }
         joined = joined + texts[i]
         i += 1
     }
-    units(files[0], joined, take tokens, code, message, error)
+    var p = unparsed(files[0], joined, failed_at)
+    p.tokens = move tokens
+    units(mut p, code, message, failed_at)
+    p
 }
 
-fn units(file: str, text: str, take tokens: List[Token], lex_code: str, lex_message: str, lex_error: Span) -> Syntax {
-    var p = Syntax { file: file, text: text, tokens: move tokens, nodes: List[Node](),
-        root: -1, pos: 0, depth: 0, expression_depth: 0, string_depth: 0, code: "",
-        message: "", error: copy lex_error }
-    if p.tokens.len == 0 { p.code = lex_code; p.message = lex_message; return p }
+fn unparsed(file: str, text: str, failed_at: Span) -> Syntax {
+    Syntax { file: file, text: text, tokens: List[Token](), nodes: List[Node](), root: -1, pos: 0, depth: 0,
+        expression_depth: 0, string_depth: 0, code: "", message: "", error: copy failed_at }
+}
+
+/// The items of `p`'s tokens, then the first error: the parser's, an unclosed delimiter's, or the lexer's.
+fn units(mut p: Syntax, lex_code: str, lex_message: str, lex_error: Span) {
+    if p.tokens.len == 0 { p.code = lex_code; p.message = lex_message; return }
     let root = node(mut p, "Unit", 0)
     p.root = root
     parse_attributes(mut p, root, true); terms(mut p)
@@ -515,5 +524,4 @@ fn units(file: str, text: str, take tokens: List[Token], lex_code: str, lex_mess
     if lex_code != "" && (p.code == "" || lex_error.start <= p.error.start) {
         p.code = lex_code; p.message = lex_message; p.error = copy lex_error
     }
-    p
 }
