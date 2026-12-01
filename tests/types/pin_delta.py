@@ -36,10 +36,15 @@ def native(row):
 
 
 def later_units(path, deltas=None):
-    """Each language delta that admits rows over the ledger at `path`, by its issue: {issue: rows}."""
+    """Each language delta that admits rows over the ledger at `path`, by its issue: {issue: rows}. The deltas of one
+    issue (a unit landed in stages) are joined."""
     if deltas is None:
         deltas = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-language-delta.json'))]
-    return {d['issue']: set(d['rows']) for d in deltas if d.get('issue') and d.get('ledger') == path}
+    units = {}
+    for d in deltas:
+        if d.get('issue') and d.get('ledger') == path:
+            units.setdefault(d['issue'], set()).update(d['rows'])
+    return units
 
 
 def later_corrections(path, corrections=None):
