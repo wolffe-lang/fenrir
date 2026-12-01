@@ -29,6 +29,10 @@
       "how": "runs the differ at the repository root, where its callers' relative paths are rooted",
       "evidence": "cwd=ROOT)"
     },
+    "tests/lower/plan_walks.py": {
+      "how": "resolves its output root and writes the program inside it",
+      "evidence": "work = a.out.resolve() / 'plan-walks'"
+    },
     "tests/memory/byte_assembly.py": {
       "how": "resolves its output root and runs compiler inputs relative to the repository root",
       "evidence": "out = a.out.resolve()"
