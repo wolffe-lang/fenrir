@@ -92,6 +92,7 @@ reference over the typed rows and compares them.
 | E0815 | an empty range pattern, such as `5..5` or `9..=3` | coverage |
 | E0827 | a pattern or parameter list binds a name twice; the second binding is primary and the message identifies the first | resolution and typing |
 | E0828 | or-pattern alternatives bind different names, at an alternative missing a name that another binds | typing |
+| E1002 | two claims of one call whose places conflict, or a claim beside a conflicting non-`Copy` place lent `read` (`[mem.tier0.excl]`), at the lent place, or else at the later claim (a nested receiver's at the receiver) | typing |
 | E1007 | an argument whose mode differs from its parameter's: `mut` or `take` not written for a moded parameter, or written for a `read` one (`[mem.tier0.mode]`), at the argument | typing |
 | E1009 | a `mut` argument that names no place (a literal, a call, any value that is not a local or a field or element path from one), at the argument | typing |
 | E1014 | an assignment to a parameter, which is `read` for the whole call, or the same parameter lent `mut` (at the argument) | resolution and typing |
