@@ -69,6 +69,12 @@ CASES = [
         'fmt/float/float.lu': 'use math.float as mf\n\npub fn probe(v: int) -> int {\n    mf.probe(v) + 10\n}\n',
         'math/float/float.lu': 'pub fn probe(v: int) -> int {\n    v + 2\n}\n',
     }, '13 3\n'),
+    ('qualified-type', 'run', {
+        'main.lu': ENTRY + 'use geometry\n\nfn twice(p: geometry.Point) -> geometry.Point {\n'
+                   '    geometry.Point { x: p.x * 2, y: p.y * 2 }\n}\n\nfn main() {\n'
+                   '    let q: geometry.Point = twice(geometry.Point { x: 1, y: 2 })\n    print("{q.x + q.y}")\n}\n',
+        'geometry/point.lu': 'pub struct Point { pub x: int, pub y: int }\n',
+    }, '6\n'),
     ('mut-across-modules', 'run', {
         'main.lu': ENTRY + 'use lists\n\nfn main() {\n    var xs = [1, 2]\n    lists.grow(mut xs)\n'
                    '    print("{xs.len} {xs[2]}")\n}\n',
