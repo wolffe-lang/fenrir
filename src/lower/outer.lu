@@ -179,7 +179,7 @@ fn outer_walk(s: front.Syntax, t: types.Typed, mut p: OuterPlan, mut stores: Lis
             }
         }
         let callee = t.node_decl[n]
-        if kind_of(s, head) == "Name" && callee >= 0 && t.decls[callee].kind == "function" {
+        if (kind_of(s, head) == "Name" || kind_of(s, head) == "Member") && callee >= 0 && t.decls[callee].kind == "function" {
             var a = first_of(s, last_of(s, n))
             var i: int = 0
             while a >= 0 {

@@ -84,7 +84,7 @@ fn call_reads(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int) -> b
     let head = first_of(s, n)
     let args = last_of(s, n)
     let callee = t.node_decl[n]
-    if kind_of(s, head) == "Member" && (callee < 0 || t.decls[callee].kind != "variant") {
+    if kind_of(s, head) == "Member" && (callee < 0 || (t.decls[callee].kind != "variant" && t.decls[callee].kind != "function")) {
         var receiver = first_of(s, head)
         // A receiver lent `mut` (`(mut row).push(9)`, `(mut row[0]).push(9)`) writes through the binding.
         if kind_of(s, receiver) == "Receiver" {
@@ -101,7 +101,7 @@ fn call_reads(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int) -> b
         }
         return true
     }
-    let own_function = kind_of(s, head) == "Name" && callee >= 0 && l.fn_map[callee] >= 0
+    let own_function = (kind_of(s, head) == "Name" || kind_of(s, head) == "Member") && callee >= 0 && t.decls[callee].kind == "function" && l.fn_map[callee] >= 0
     if !reads_in(s, t, l, d, head, false) { return false }
     for a in children(s, args) {
         // A `mut` or `take` argument that is a path from the binding writes it or gives it away.
