@@ -478,8 +478,8 @@
   "oracle-refused-fenrir-accepts": 132,
   "oracle-refused-same-code": 119,
   "out-of-core": 609,
-  "out-of-core-classified-by-node": 526,
-  "out-of-core-f0001": 553,
+  "out-of-core-classified-by-node": 525,
+  "out-of-core-f0001": 552,
   "out-of-core-refused-like-oracle": 18,
   "out-of-core-same-construct-and-site": 458,
   "syntax-refused": 40
@@ -27017,19 +27017,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    20,
-    41,
-    "qualified type"
-   ],
+   "code": null,
    "construct": "`use`",
    "file": "corpus/memory/versioned_loop_cross_module/main.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "55e5c90f68d1fdf99638c277a1462127a7ae3b831d304db1839dd23b8eb2d5d6",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,

@@ -1,14 +1,14 @@
 {
  "counts": {
-  "classified-by-node": 526,
+  "classified-by-node": 525,
   "fenrir-site-not-a-blocker": 27,
-  "listed": 68,
+  "listed": 67,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
   "name": 20,
-  "site": 48
+  "site": 47
  },
  "format": 1,
  "name_pairs": [
@@ -483,22 +483,6 @@
    "model": [
     "`use`",
     11,
-    1
-   ]
-  },
-  {
-   "fenrir": [
-    "qualified type",
-    20,
-    41
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/memory/versioned_loop_cross_module/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "`use`",
-    12,
     1
    ]
   },
