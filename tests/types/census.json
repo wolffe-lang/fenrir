@@ -486,9 +486,9 @@
   "oracle-refused-fenrir-accepts": 133,
   "oracle-refused-same-code": 124,
   "out-of-core": 591,
-  "out-of-core-classified-by-node": 522,
-  "out-of-core-f0001": 549,
-  "out-of-core-refused-like-oracle": 15,
+  "out-of-core-classified-by-node": 523,
+  "out-of-core-f0001": 550,
+  "out-of-core-refused-like-oracle": 14,
   "out-of-core-same-construct-and-site": 480,
   "syntax-refused": 40
  },
@@ -7023,9 +7023,10 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "E0301",
+    "F0001",
     25,
-    54
+    54,
+    "qualified row tag"
    ],
    "construct": "prelude `acquire`",
    "file": "corpus/errors.lu",
@@ -7036,7 +7037,7 @@
    ],
    "oracle_code": "E0301",
    "sha256": "8e622d58bfc0b73fdab13b76901c415cccacb8afa5b3d358b2fbb3494b753bdf",
-   "typed": 2
+   "typed": 4
   },
   {
    "ast": 0,
