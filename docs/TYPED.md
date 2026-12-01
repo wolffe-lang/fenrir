@@ -30,7 +30,11 @@ file**. By `[conf.directive.standalone]` a directory is a module and every `.lu`
 file in it joins unless it is a standalone entry, so `fenrir --emit=typed FILE`
 refuses FILE with F0001 ("a module of several files") when a sibling `.lu` file
 is a member; a named file whose siblings are all standalone entries is a
-one-file program. Inside that one file:
+one-file program. A sibling is a standalone entry when its leading `//!` block
+says `member: false` or carries both `check:` and `phase:`, when it begins with a
+`#!` line (script mode), or when its name ends `_test.lu`. A byte order mark at
+the start of a sibling is stripped before its header is read (D74), as the lexer
+strips it from the named file. Inside that one file:
 
 - **items:** functions with typed, mode-free parameters and an optional result;
   structs with typed fields; `pub` is accepted and has no effect in one file;
