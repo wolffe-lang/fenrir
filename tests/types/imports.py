@@ -326,7 +326,7 @@ def check(compiler, engine, out):
             print(f'FAIL imports-{name}-{engine} fenrir exit {fir.returncode}: {fir.stderr[:240]!r}', flush=True)
             failures += 1
             continue
-        blobs = [bytes.fromhex(line[5:]).decode(errors='replace')
+        blobs = [(bytes.fromhex(line[5:]) if line[5:] != '-' else b'').decode(errors='replace')
                  for line in fir.stdout.decode(errors='replace').splitlines() if line.startswith('blob ')]
         if blobs[:1] != ['main.lu']:
             print(f'FAIL imports-{name}-{engine} FIR blob 0 is {blobs[:1]}, not the entry main.lu', flush=True)
