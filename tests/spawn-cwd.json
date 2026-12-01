@@ -109,6 +109,10 @@
       "how": "resolves its work root",
       "evidence": "a.work = a.work.resolve()"
     },
+    "tests/types/row_assign.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/types/tranche_corpus.py": {
       "how": "runs the differ at the repository root",
       "evidence": "cwd=ROOT, stdout=output"
