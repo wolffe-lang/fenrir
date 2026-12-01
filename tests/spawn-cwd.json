@@ -113,6 +113,10 @@
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
     },
+    "tests/types/standalone.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/types/tranche_corpus.py": {
       "how": "runs the differ at the repository root",
       "evidence": "cwd=ROOT, stdout=output"
