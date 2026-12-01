@@ -17,6 +17,9 @@ Kinds:
 - `run`: fenrir compiles the entry with the modules it imports and runs it on the engine; the output is the
   references'. The FIR's blob 0 names the entry (fenrir's own facet).
 - `refuse`: fenrir refuses with the code, in the file, at the line and column the references report.
+- `outside`: a shape the two tools disagree on, which fenrir refuses by name (F0001) until it is ruled. No reference
+  answer is recorded for it: wolf runs a `use` of an item and lupin answers `unsupported`; wolf refuses an unused
+  `use std.fs` with E0305 and lupin runs it; lupin answers `unsupported` for `use a.{b, c}`.
 
   imports.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
 """
@@ -85,12 +88,30 @@ CASES = [
         'main.lu': ENTRY + 'use tools\n\nfn main() {\n    print("0")\n}\n',
         'tools/kit.lu': 'pub fn sharpen() -> int {\n    1\n}\n',
     }, None),
+    ('use-item', 'outside', {
+        'main.lu': ENTRY + 'use geometry.area\n\nfn main() {\n    print("{area(3)}")\n}\n',
+        'geometry/shapes.lu': AREA,
+    }, None),
+    ('use-items', 'outside', {
+        'main.lu': ENTRY + 'use geometry.{area}\n\nfn main() {\n    print("{area(3)}")\n}\n',
+        'geometry/shapes.lu': AREA,
+    }, None),
+    ('use-std', 'outside', {
+        'main.lu': ENTRY + 'use std.fs\n\nfn main() {\n    print("1")\n}\n',
+    }, None),
     ('cycle', 'refuse', {
         'main.lu': ENTRY + 'use alpha\n\nfn main() {\n    print("{alpha.ping(3)}")\n}\n',
         'alpha/a.lu': 'use beta\n\npub fn ping(n: int) -> int {\n    if n == 0 { 0 } else { beta.pong(n - 1) }\n}\n',
         'beta/b.lu': 'use alpha\n\npub fn pong(n: int) -> int {\n    if n == 0 { 1 } else { alpha.ping(n - 1) }\n}\n',
     }, None),
 ]
+
+# fenrir's refusal of each `outside` row, by name: [file, code, line, column, construct].
+OUTSIDE = {
+    'use-item': ['main.lu', 'F0001', 3, 1, '`use` of an item'],
+    'use-items': ['main.lu', 'F0001', 3, 15, '`use` of items'],
+    'use-std': ['main.lu', 'F0001', 3, 1, '`use std`'],
+}
 
 # The answer both references give for each `refuse` row, [file, code, line, column], as measured.
 REFUSALS = {
@@ -142,6 +163,8 @@ def fenrir_site(stderr):
 def reference(out):
     failures = 0
     for name, kind, files, answer in CASES:
+        if kind == 'outside':
+            continue
         work = tree(out / 'reference', name, files)
         native = run([ROOT / '.wolf-bin/wolf', 'run', '--no-cache', 'main.lu'], work)
         interp = run([ROOT / '.wolf-bin/lupin', 'conform-run', '--json', 'main.lu'], work)
@@ -168,6 +191,15 @@ def check(compiler, engine, out):
     for name, kind, files, answer in CASES:
         work = tree(out, name, files)
         fir = run([compiler, '--emit=fir', 'main.lu'], work)
+        if kind == 'outside':
+            want = OUTSIDE[name]
+            got = fenrir_site(fir.stderr)
+            named = re.search(rb'not yet in fenrir: (.*) \(bytes', fir.stderr)
+            ok = fir.returncode == 4 and got == want[:4] and named is not None and named.group(1).decode() == want[4]
+            print(('PASS' if ok else 'FAIL') + f' imports-{name}-{engine} {want}'
+                  + ('' if ok else f': exit {fir.returncode} {got} {fir.stderr[:200]!r}'), flush=True)
+            failures += not ok
+            continue
         if kind == 'refuse':
             want = REFUSALS.get(name)
             got = fenrir_site(fir.stderr)
