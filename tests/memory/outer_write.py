@@ -3,8 +3,10 @@
 
 A `copy` written at a store into an outer value is made in the outer value's region (docs/LOWERING.md). fenrir
 names that region statically, so a store it cannot place is refused by name (F0001) before lowering, never placed
-in the wrong region. Each refused shape is a row; `born-by-call` is a named over-refusal: fenrir's stand-in would
-place it right, but fenrir cannot prove it. Each placed program runs on the given engine and must print the
+in the wrong region. Each refused shape is a row; `mutual-recursion` is a named over-refusal: fenrir's stand-in would
+place it right, but fenrir cannot prove it. A call's result counts as made where the call is only when its callee is
+fresh (docs/LOWERING.md): the refused call rows are callees that are not, and the placed ones callees that are. Each
+placed program runs on the given engine and must print the
 reference's answer, recorded here from the pinned release. NATIVE_DEFECTS explicitly names the native
 copy refusals; those expectations come from the specification and lupin 0.1.62, not a refused native run.
 One placed program reads its caller's entry ambient through a probe region: its FIR frees that region in the same
@@ -17,7 +19,7 @@ Prediction for the aggregate-copy repair: enum-copy-fixed prints `1 2`, not
 region-fault. Both released oracles agree. No syntax, FIR edition, ABI or
 corpus membership changes. Inactive variant storage must never be read.
 
-Cost: three refusals and fourteen small programs. Result ok/error and caught-row copies
+Cost: seven refusals and fifteen small programs. Result ok/error and caught-row copies
 must also be independent; outward result payloads must survive the source region.
 """
 import argparse
@@ -86,6 +88,84 @@ fn main() {
     print("{keep.len} {keep[0]} {region_bytes(v) > vb}")
 }
 ''', [17, 14], 'exit(0) "25\\n1 y2 true\\n"', False),
+    # A callee that hands back its (taken) parameter: its result lives wherever the argument was made.
+    ('returns-taken-call', MK + '''fn pass(take xs: List[str]) -> List[str] {
+    xs
+}
+
+fn main() {
+    let v = region()
+    region s {
+        var xs = pass(take mk(v))
+        let vb = region_bytes(v)
+        let sb = region_bytes(s)
+        region t {
+            (mut xs).push(copy "x{1}")
+        }
+        print("{xs.len} {xs[0]} {region_bytes(v) > vb} {region_bytes(s) > sb}")
+    }
+}
+''', [17, 13], 'exit(0) "1 x1 true false\\n"', False),
+    # A callee whose result is a call of a function that is not fresh.
+    ('fresh-calls-non-fresh', MK + '''fn wrap(r: region) -> List[str] {
+    mk(r)
+}
+
+fn main() {
+    let v = region()
+    region s {
+        var xs = wrap(v)
+        let vb = region_bytes(v)
+        let sb = region_bytes(s)
+        region t {
+            (mut xs).push(copy "x{1}")
+        }
+        print("{xs.len} {xs[0]} {region_bytes(v) > vb} {region_bytes(s) > sb}")
+    }
+}
+''', [17, 13], 'exit(0) "1 x1 true false\\n"', False),
+    # A callee with one fresh result and one that is not.
+    ('one-return-not-fresh', MK + '''fn either(r: region, far: bool) -> List[str] {
+    if far {
+        return mk(r)
+    }
+    List[str]()
+}
+
+fn main() {
+    let v = region()
+    region s {
+        var xs = either(v, true)
+        let vb = region_bytes(v)
+        let sb = region_bytes(s)
+        region t {
+            (mut xs).push(copy "x{1}")
+        }
+        print("{xs.len} {xs[0]} {region_bytes(v) > vb} {region_bytes(s) > sb}")
+    }
+}
+''', [20, 13], 'exit(0) "1 x1 true false\\n"', False),
+    # Mutual recursion: not fresh until proven, and the least fixpoint proves neither.
+    ('mutual-recursion', '''fn even(n: int) -> List[str] {
+    if n == 0 { List[str]() } else { odd(n - 1) }
+}
+
+fn odd(n: int) -> List[str] {
+    if n == 0 { List[str]() } else { even(n - 1) }
+}
+
+fn main() {
+    var out = List[str]()
+    region s {
+        var xs = even(4)
+        region t {
+            (mut xs).push(copy "z{3}")
+        }
+        out = copy xs
+    }
+    print("{out.len} {out[0]}")
+}
+''', [14, 13], 'exit(0) "1 z3\\n"', True),
 ]
 
 BOOK = 'struct Book {\n    lines: List[str],\n}\n\n'
@@ -313,6 +393,27 @@ fn main() {
     print("{xs.len} {xs[0]}")
 }
 ''', '1 k4\n'),
+    # A fresh callee that calls one that is not, and returns its own list.
+    ('fresh-ignores-non-fresh', MK + '''fn fresh_after(r: region) -> List[str] {
+    let a = mk(r)
+    var b = List[str]()
+    (mut b).push(copy "n{a.len}")
+    b
+}
+
+fn main() {
+    let v = region()
+    var out = List[str]()
+    region s {
+        var xs = fresh_after(v)
+        region t {
+            (mut xs).push(copy "x{1}")
+        }
+        out = copy xs
+    }
+    print("{out.len} {out[0]} {out[1]}")
+}
+''', '2 n0 x1\n'),
 ]
 
 # These accepted shapes expose the released native compiler's documented copy gap.
