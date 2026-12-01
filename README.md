@@ -40,15 +40,19 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 459 core run rows; all
-459 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 505 core rows, 499 of them run rows; all
+505 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **53.31% of the released corpus's 861 run rows** (wolf 0.2.42), not whole-corpus parity.
+That is **57.82% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
+46 of those rows are `corpus/grammar/` entries fenrir once read as one module, because a
+byte order mark and a `#!` line hid two siblings' headers; they enter through a
+[frozen correction](tests/types/standalone-correction.json), named before the fix.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
 that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
-row is held by name ([named differences](tests/types/core-differences.json),
-[named refusals](tests/types/core-refusals.json)).
+row is held as a named difference ([named differences](tests/types/core-differences.json)); two
+grammar rows are held as [named refusals](tests/types/core-refusals.json) until fenrir#40 and
+fenrir#41 land.
 The [latest delta](tests/types/byte-layout-language-delta.json) restores the
 byte-ledger row after width-1 storage on both engines, with no other gain or
 regression. Its sole classification change is `named-difference` to `core`, not
@@ -155,7 +159,7 @@ piece of F3 that lowers it.
 F3's [frozen membership](tests/types/f3-membership.json) places 206
 native-comparable run rows by piece (87, 47, 17, 50 and 5), checked against
 every blocker the census records for each row; 14 of them expect undefined
-behavior and earn no parity credit, so F3 would end at 482 of 861.
+behavior and earn no parity credit, so F3 would end at 482 of 863.
 The typed coverage holds every memory clause: the 75 the core now runs have
 positive and negative rows, and each negative the reference refuses with a
 memory-tier code fenrir does not check yet is a
