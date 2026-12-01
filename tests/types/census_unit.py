@@ -44,6 +44,17 @@ class Gate(unittest.TestCase):
         self.assertEqual(censuslib.Classify(tree, set()).run(), ('`enum`', [1, 1]))
 
 
+class LaterUnits(unittest.TestCase):
+    """tests/types/pin_delta.py: the language deltas over one ledger, by issue."""
+    def test_two_deltas_of_one_issue_are_joined(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import pin_delta
+        deltas = [dict(issue='fenrir#44', ledger='l.json', rows=['corpus/a.lu']),
+                  dict(issue='fenrir#44', ledger='l.json', rows=['corpus/b.lu']),
+                  dict(issue='fenrir#31', ledger='other.json', rows=['corpus/c.lu'])]
+        self.assertEqual(pin_delta.later_units('l.json', deltas), {'fenrir#44': {'corpus/a.lu', 'corpus/b.lu'}})
+
+
 class Modules(unittest.TestCase):
     """fenrir#44: a module's files are classified as one tree, as fenrir parses them."""
     @staticmethod
