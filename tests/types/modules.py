@@ -13,7 +13,8 @@ answer wolf 0.2.42 (`wolf run`) and lupin 0.1.63 (`conform-run`) both give for t
 rechecked by `--reference`. A row where the two tools disagree is not a row.
 
 Kinds:
-- `run`: fenrir compiles the entry with its members and runs it on the engine; the output is the references'.
+- `run`: fenrir compiles the entry with its members and runs it on the engine; the output is the references'. The
+  FIR's blob 0 names the entry, wherever it sorts among the module's files (fenrir's own facet).
 - `refuse`: fenrir refuses with the code, in the file, at the line and column the references report.
 
   modules.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
@@ -167,6 +168,13 @@ def check(compiler, engine, out):
             continue
         if fir.returncode != 0:
             print(f'FAIL modules-{name}-{engine} fenrir exit {fir.returncode}: {fir.stderr[:240]!r}', flush=True)
+            failures += 1
+            continue
+        # fenrir's own facet: the module is named for its entry, wherever the entry sorts (blob 0 of the FIR).
+        blobs = [bytes.fromhex(line[5:]).decode(errors='replace')
+                 for line in fir.stdout.decode(errors='replace').splitlines() if line.startswith('blob ')]
+        if blobs[:1] != ['main.lu']:
+            print(f'FAIL modules-{name}-{engine} FIR blob 0 is {blobs[:1]}, not the entry main.lu', flush=True)
             failures += 1
             continue
         if engine == 'interpreter':
