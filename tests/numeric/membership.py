@@ -96,8 +96,10 @@ def correction_gains(census, others, corrections=None, oracle=None):
     """The rows a frozen census correction admits into the core.
 
     Each `tests/types/*-correction.json` names rows fenrir's own misreading held out of the core. It admits them only
-    while each file it says was misread is an entry in tests/oracle.json, each named row is in the core, and it names
-    every core row of its directory that nothing else (`others`) admits: no more, no fewer.
+    while each file it says was misread is an entry in tests/oracle.json, and only if it names every core row of its
+    directory that nothing else (`others`) admits: no more, no fewer. A named row that does not enter the core must be
+    held by name or by construct: a named refusal (tests/types/core-refusals.json, with its issue), or out of the core
+    under a construct the census names. It is then not admitted.
     """
     if corrections is None:
         corrections = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('*-correction.json'))]
@@ -107,6 +109,8 @@ def correction_gains(census, others, corrections=None, oracle=None):
         oracle = json.loads((ROOT / 'tests/oracle.json').read_text())
     entries = {r['file'] for r in oracle['rows'] if not r.get('member')}
     core = {r['file'] for r in census['rows'] if r['cls'] == 'core'}
+    held = {r['file'] for r in census['rows']
+            if r['cls'] == 'named-refusal' or (r['cls'] == 'out-of-core' and r.get('construct'))}
     gains = set()
     for record in corrections:
         what = record['correction']
@@ -114,11 +118,12 @@ def correction_gains(census, others, corrections=None, oracle=None):
         assert len(named) == len(record['rows']), f'the {what} correction names a row twice'
         assert set(record['misread']) <= entries, (f'the {what} correction holds while its misread files are entries, '
                                                    f'but the oracle records {sorted(set(record["misread"]) - entries)} as members')
-        assert named <= core, f'the {what} correction names rows outside the core: {sorted(named - core)}'
+        assert named <= core | held, (f'the {what} correction names rows neither in the core nor held by name or '
+                                      f'construct: {sorted(named - core - held)}')
         here = {f for f in core if f.rsplit('/', 1)[0] == record['directory']} - others
-        assert here == named, (f'the {what} correction does not match its directory\'s core: names '
-                               f'{sorted(named - here)} admitted otherwise, misses {sorted(here - named)}')
-        gains |= named
+        assert here == named & core, (f'the {what} correction does not match its directory\'s core: names '
+                                      f'{sorted((named & core) - here)} admitted otherwise, misses {sorted(here - named)}')
+        gains |= named & core
     return gains
 
 
@@ -278,7 +283,7 @@ def main():
                         raise AssertionError('membership accepted a ' + label)
             corrections = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('*-correction.json'))]
             if corrections:
-                for label in ('correction-missing-row', 'correction-misread-still-member', 'correction-row-outside-core'):
+                for label in ('correction-missing-row', 'correction-misread-still-member', 'correction-row-unheld'):
                     broken = copy.deepcopy(corrections)
                     target = broken[0]
                     oracle = json.loads((ROOT / 'tests/oracle.json').read_text())
@@ -289,7 +294,8 @@ def main():
                         next(r for r in oracle['rows'] if r['file'] == target['misread'][0])['member'] = True
                     else:
                         trial = copy.deepcopy(census)
-                        next(r for r in trial['rows'] if r['file'] == target['rows'][0])['cls'] = 'out-of-core'
+                        lost = next(r for r in trial['rows'] if r['file'] in set(target['rows']) and r['cls'] == 'core')
+                        lost.update(cls='out-of-core', construct=None)
                     try:
                         correction_gains(trial, set(), broken, oracle)
                     except AssertionError:
