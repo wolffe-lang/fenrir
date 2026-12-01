@@ -490,9 +490,10 @@ ROWS = [
          exit=0, checks=[['text', 'tab:\there\n  two\n']]),
     dict(name='text-multiline-interpolation', anchor='type.str',
          source=program('    let n = 1\n    let s = """\n        {n}\n        """\n'), exit=4, code='F0001', location=[4, 9]),
-    # Module formation ([conf.directive.standalone]): a directory is a module.
-    dict(name='module-member-sibling', anchor='gram.item.module', source=program(''),
-         siblings={'helper.lu': 'fn helper() -> int { 1 }\n'}, exit=4, code='F0001', location=[1, 1]),
+    # Module formation ([conf.directive.standalone]): a directory is a module, its member files read with the
+    # entry (fenrir#44), so the member's function is declared in the entry's typed view.
+    dict(name='module-member-sibling', anchor='gram.item.module', source=program('    let n = helper()\n'),
+         siblings={'helper.lu': 'fn helper() -> int { 1 }\n'}, exit=0, joined=True, decls=['helper', 'main']),
     dict(name='module-standalone-siblings', anchor='gram.item.module', source=program(''),
          siblings={'other.lu': '//! member: false\nfn main() {}\n', 'pair.lu': '//! check: pass\n//! phase: run\nfn f() {}\n',
                    'script.lu': '#!/usr/bin/env wolf\nfn main() {}\n', 'unit_test.lu': 'fn test_one() {}\n'},
