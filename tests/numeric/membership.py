@@ -92,7 +92,37 @@ def language_gains(ledgers=None, deltas=None):
     return gains
 
 
-def validate(census, verdicts=None, ledgers=None, deltas=None):
+def correction_gains(census, others, corrections=None, oracle=None):
+    """The rows a frozen census correction admits into the core.
+
+    Each `tests/types/*-correction.json` names rows fenrir's own misreading held out of the core. It admits them only
+    while each file it says was misread is an entry in tests/oracle.json, each named row is in the core, and it names
+    every core row of its directory that nothing else (`others`) admits: no more, no fewer.
+    """
+    if corrections is None:
+        corrections = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('*-correction.json'))]
+    if not corrections:
+        return set()
+    if oracle is None:
+        oracle = json.loads((ROOT / 'tests/oracle.json').read_text())
+    entries = {r['file'] for r in oracle['rows'] if not r.get('member')}
+    core = {r['file'] for r in census['rows'] if r['cls'] == 'core'}
+    gains = set()
+    for record in corrections:
+        what = record['correction']
+        named = set(record['rows'])
+        assert len(named) == len(record['rows']), f'the {what} correction names a row twice'
+        assert set(record['misread']) <= entries, (f'the {what} correction holds while its misread files are entries, '
+                                                   f'but the oracle records {sorted(set(record["misread"]) - entries)} as members')
+        assert named <= core, f'the {what} correction names rows outside the core: {sorted(named - core)}'
+        here = {f for f in core if f.rsplit('/', 1)[0] == record['directory']} - others
+        assert here == named, (f'the {what} correction does not match its directory\'s core: names '
+                               f'{sorted(named - here)} admitted otherwise, misses {sorted(here - named)}')
+        gains |= named
+    return gains
+
+
+def validate(census, verdicts=None, ledgers=None, deltas=None, corrections=None):
     model = json.loads((ROOT / 'tests/types/fn08-membership.json').read_text())
     baseline_path = ROOT / 'tests/numeric/baseline.json'
     assert hashlib.sha256(baseline_path.read_bytes()).hexdigest() == model['inputs_sha256']['tests/lower/core-verdicts.json'], 'frozen baseline digest changed'
@@ -125,6 +155,7 @@ def validate(census, verdicts=None, ledgers=None, deltas=None):
     # A pin move's new sources enter the core only through its recorded ledger (core_added, placed `core`).
     live = verdicts if verdicts is not None else json.loads((ROOT / 'tests/lower/core-verdicts.json').read_text())
     gained = pin_gains(baseline['identity'], live['identity'], ledgers) | language_gains(ledgers, deltas)
+    gained |= correction_gains(census, original | inside | later | gained, corrections)
     assert selected <= original | inside | later | gained, 'unruled or later-milestone row entered F2: ' + str(sorted(selected - original - inside - later - gained))
     for name in selected - original - later - gained:
         assert current[name]['sha256'] == frozen[name]['sha256'], 'changed frozen corpus source: ' + name
@@ -241,6 +272,26 @@ def main():
                         target['rows'] = target['rows'][1:]
                     try:
                         language_gains(ledgers, broken)
+                    except AssertionError:
+                        print('PASS numeric-membership-rejects-' + label)
+                    else:
+                        raise AssertionError('membership accepted a ' + label)
+            corrections = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('*-correction.json'))]
+            if corrections:
+                for label in ('correction-missing-row', 'correction-misread-still-member', 'correction-row-outside-core'):
+                    broken = copy.deepcopy(corrections)
+                    target = broken[0]
+                    oracle = json.loads((ROOT / 'tests/oracle.json').read_text())
+                    trial = census
+                    if label == 'correction-missing-row':
+                        target['rows'] = target['rows'][1:]
+                    elif label == 'correction-misread-still-member':
+                        next(r for r in oracle['rows'] if r['file'] == target['misread'][0])['member'] = True
+                    else:
+                        trial = copy.deepcopy(census)
+                        next(r for r in trial['rows'] if r['file'] == target['rows'][0])['cls'] = 'out-of-core'
+                    try:
+                        correction_gains(trial, set(), broken, oracle)
                     except AssertionError:
                         print('PASS numeric-membership-rejects-' + label)
                     else:
