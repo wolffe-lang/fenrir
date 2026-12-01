@@ -193,6 +193,13 @@ CASES = [
                    'fn main() {\n    print("{probe("abc") else 0}")\n}\n',
         'disk/d.lu': PRIVATE_DISK,
     }, None),
+    # A list made by an imported module's function is made where it is declared ([mem.region.escape], stage 7).
+    ('imported-call-result', 'run', {
+        'main.lu': ENTRY + 'use lists\n\nfn main() {\n    var out = List[str]()\n    region s {\n'
+                   '        var xs = lists.fresh()\n        region t {\n            (mut xs).push(copy "z{3}")\n'
+                   '        }\n        out = copy xs\n    }\n    print("{out.len} {out[0]}")\n}\n',
+        'lists/l.lu': '/// A fresh list.\npub fn fresh() -> List[str] {\n    List[str]()\n}\n',
+    }, '1 z3\n'),
     ('private-item', 'refuse', {
         'main.lu': ENTRY + 'use vault\n\nfn main() {\n    print("{vault.secret()}")\n}\n',
         'vault/keys.lu': 'fn secret() -> int {\n    41\n}\npub fn open() -> int {\n    secret()\n}\n',
