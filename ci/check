@@ -99,6 +99,7 @@ step types-coverage python3 -I tests/types/coverage.py .wolf-bin/reference/spec 
 step types-outside-unit python3 -I tests/types/outside_unit.py
 step types-rows python3 -I tests/types/check.py "$root/target/fenrir" --work "$root/target/types-rows"
 step row-assign python3 -I tests/types/row_assign.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/row-assign" --reference
+step bare-return python3 -I tests/types/bare_return.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/bare-return" --reference
 step standalone python3 -I tests/types/standalone.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/standalone" --reference
 step modules python3 -I tests/types/modules.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/modules" --reference
 step imports python3 -I tests/types/imports.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/imports" --reference
