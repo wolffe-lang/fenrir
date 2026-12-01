@@ -1047,7 +1047,8 @@ fn check_assignment(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n:
     if c.code != "" { return }
     let ps = solved(mut c, p)
     let who = "`{source_of(s, place)}` is"
-    if op == "=" { let _ = unify(mut c, r.decls, v, p, rhs, who); return }
+    // fenrir#38: a plain value where a result is expected is that result's ok half, as in a declaration.
+    if op == "=" { let _ = accept(mut c, r.decls, v, p, rhs, who); return }
     if ps == str_type() {
         let vs = solved(mut c, v)
         if op != "+=" { fail(mut c, "E0409", "`{op}` cannot be applied to `str`", place); return }
