@@ -51,7 +51,7 @@ Two more are modules of two files in one directory, which fenrir reads and parse
 ([fenrir#44](https://github.com/wolffe-lang/fenrir/issues/44)); they enter through a
 [frozen record](tests/types/fn44-language-delta.json), named before the source change. fenrir
 also compiles `use` of another directory module ([its rows](tests/types/imports.py)). No corpus
-row enters the core through imports yet: eleven that fenrir now compiles are
+row enters the core through imports yet: twelve that fenrir now compiles are
 [held by name](tests/types/held-rows.json) for a later stage. fenrir does not yet compile its
 own source.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
