@@ -1,14 +1,14 @@
 {
  "counts": {
-  "classified-by-node": 524,
-  "fenrir-site-not-a-blocker": 7,
-  "listed": 43,
+  "classified-by-node": 522,
+  "fenrir-site-not-a-blocker": 6,
+  "listed": 42,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
   "name": 14,
-  "site": 29
+  "site": 28
  },
  "format": 1,
  "name_pairs": [
@@ -122,22 +122,6 @@
     "prelude `Mutex`",
     12,
     13
-   ]
-  },
-  {
-   "fenrir": [
-    "qualified row tag",
-    25,
-    54
-   ],
-   "fenrir_site_is_a_blocker": false,
-   "file": "corpus/errors.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `acquire`",
-    26,
-    15
    ]
   },
   {

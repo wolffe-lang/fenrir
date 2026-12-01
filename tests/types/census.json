@@ -445,10 +445,6 @@
    1
   ],
   [
-   "qualified row alias",
-   1
-  ],
-  [
    "std.list `frob`",
    1
   ],
@@ -486,14 +482,14 @@
   "files": 1409,
   "named-difference": 0,
   "named-refusal": 2,
-  "oracle-refused": 256,
+  "oracle-refused": 257,
   "oracle-refused-fenrir-accepts": 133,
-  "oracle-refused-same-code": 123,
-  "out-of-core": 592,
-  "out-of-core-classified-by-node": 524,
-  "out-of-core-f0001": 551,
-  "out-of-core-refused-like-oracle": 14,
-  "out-of-core-same-construct-and-site": 481,
+  "oracle-refused-same-code": 124,
+  "out-of-core": 591,
+  "out-of-core-classified-by-node": 522,
+  "out-of-core-f0001": 549,
+  "out-of-core-refused-like-oracle": 15,
+  "out-of-core-same-construct-and-site": 480,
   "syntax-refused": 40
  },
  "format": 1,
@@ -7027,10 +7023,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
+    "E0301",
     25,
-    54,
-    "qualified row tag"
+    54
    ],
    "construct": "prelude `acquire`",
    "file": "corpus/errors.lu",
@@ -7041,7 +7036,7 @@
    ],
    "oracle_code": "E0301",
    "sha256": "8e622d58bfc0b73fdab13b76901c415cccacb8afa5b3d358b2fbb3494b753bdf",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -33075,11 +33070,6 @@
      "other:`use` of an item",
      17,
      1
-    ],
-    [
-     "other:qualified row alias",
-     19,
-     31
     ]
    ],
    "cls": "out-of-core",
@@ -33747,24 +33737,17 @@
   {
    "ast": 0,
    "at": [
+    11,
+    1
+   ],
+   "blockers": [],
+   "cls": "oracle-refused",
+   "code": [
+    "E0304",
     13,
     27
    ],
-   "blockers": [
-    [
-     "other:qualified row alias",
-     13,
-     27
-    ]
-   ],
-   "cls": "out-of-core",
-   "code": [
-    "F0001",
-    13,
-    27,
-    "qualified row alias"
-   ],
-   "construct": "qualified row alias",
+   "construct": "`use`",
    "file": "corpus/rows/negative/error_alias_private/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -33773,7 +33756,7 @@
    ],
    "oracle_code": "E0304",
    "sha256": "5cc81f4117647f6b68f0144f6d167d91f416f29e7f50eb4e5b9c9bfb4d31702e",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
