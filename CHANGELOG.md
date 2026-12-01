@@ -1,5 +1,17 @@
 ## Unreleased
 
+- A program whose entry has member files beside it in its directory is no
+  longer refused with F0001 ("a module of several files"): fenrir reads the
+  entry's module, every sibling `.lu` file that is not a standalone entry, and
+  parses its files as one unit in name order (fenrir#44). The files share one
+  namespace; a name declared in two of them is E0302 in the file that sorts
+  later, and a member's own errors name that member's file, line and column. The
+  specification has no modules chapter yet (wolf-lang#1262), so each of these
+  behaviours is the one answer wolf and lupin both give. Two corpus rows join the
+  core through a record frozen before the change, and three are refused as the
+  oracle refuses them: 507 core rows, 501 of 863 run rows. `use` of another
+  directory stays outside the core.
+
 - A `.lu` file that begins with a byte order mark, or with a `#!` line, or
   whose name ends `_test.lu`, is a standalone entry beside another entry, as
   `[conf.directive.standalone]` says; fenrir and its corpus reader had read two
