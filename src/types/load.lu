@@ -64,7 +64,7 @@ pub fn load(path: str) -> Source {
         }
         (mut texts).push(member.text)
     }
-    let p = if files.len == 1 then front.parse(path, got.text) else front.parse_module(files, texts)
+    let p = if files.len == 1 then front.parse(path, got.text) else front.parse_module(path, files, texts)
     if unreadable {
         let t = refused(p, "E0200")
         return Source { syntax: p, typed: t, status: 2 }

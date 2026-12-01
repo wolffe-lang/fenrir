@@ -452,13 +452,14 @@ pub fn parse(file: str, text: str) -> Syntax {
 
 /// Parse the files of one module as one unit ([gram.item.module], fenrir#44): each file is lexed on its own, then
 /// their tokens are joined in the given order (name order), each span moved by where its file starts in the joined
-/// text and keeping its own file, line and column. The first lexical error, in that order, stands.
-pub fn parse_module(files: List[str], texts: List[str]) -> Syntax {
+/// text and keeping its own file, line and column. The first lexical error, in that order, stands. The syntax is
+/// named for `entry`, the file the command was given, wherever it sorts.
+pub fn parse_module(entry: str, files: List[str], texts: List[str]) -> Syntax {
     var tokens = List[Token]()
     var joined = ""
     var code = ""
     var message = ""
-    var failed_at = Span { file: files[0], start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }
+    var failed_at = Span { file: entry, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }
     var i: int = 0
     while i < files.len {
         var l = lex(files[i], texts[i])
@@ -492,7 +493,7 @@ pub fn parse_module(files: List[str], texts: List[str]) -> Syntax {
         joined = joined + texts[i]
         i += 1
     }
-    var p = unparsed(files[0], joined, failed_at)
+    var p = unparsed(entry, joined, failed_at)
     p.tokens = move tokens
     units(mut p, code, message, failed_at)
     p
