@@ -19,7 +19,7 @@ def directives(path):
     """The leading `//!` block. A byte order mark at the start is stripped first (D74), and a `#!` first line is
     the script-mode interpreter line, trivia before the block ([conf.directive.standalone])."""
     result = {}
-    lines = path.read_text().removeprefix('\ufeff').splitlines()
+    lines = path.read_text().removeprefix('\ufffe').splitlines()
     if lines and lines[0].startswith('#!'):
         lines = lines[1:]
     for line in lines:
