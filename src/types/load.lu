@@ -35,7 +35,7 @@ fn refused(p: front.Syntax, code: str) -> Typed {
         decls: List[resolve.Decl](), param_mode: List[str](), texts: List[str](), node_type: List[int](), node_decl: List[int](),
         node_site: List[int](), node_value: List[int](), functions: List[int](), structs: List[int](),
         enums: List[int](), warnings: List[Warning](), analysis: List[Analysis](), tags: List[Tag](),
-        row_tags: List[int](), main: -1 }
+        row_tags: List[int](), main: -1, kept_copy: List[int]() }
 }
 
 /// One module the program loads: its directory and its files in name order, with their text.
