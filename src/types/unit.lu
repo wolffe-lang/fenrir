@@ -2,7 +2,7 @@
 
 // Module formation ([conf.directive.standalone]): every `.lu` file in a
 // directory joins that directory's module unless it is a standalone entry.
-// The F1 core is one file, so a program of several files is refused (F0001).
+// The module's files are read and parsed together, in name order (fenrir#44).
 // Headers are scanned as bytes: a `str` slice must end on a scalar boundary.
 
 fn bytes_at(b: List[byte], at: int, s: str) -> bool {
@@ -71,8 +71,22 @@ fn standalone(name: str, text: str) -> bool {
     check && phase
 }
 
-/// "" when `path` is a one-file program; otherwise the construct to refuse.
-fn module_shape(path: str) -> str ! {unreadable} {
+/// Whether `a` sorts before `b`, byte by byte.
+fn sorts_before(a: str, b: str) -> bool {
+    let x = a.bytes()
+    let y = b.bytes()
+    var i: int = 0
+    while i < x.len && i < y.len {
+        if x[i] != y[i] { return (x[i] as int) < (y[i] as int) }
+        i += 1
+    }
+    x.len < y.len
+}
+
+/// The files of `path`'s module, in name order: `path` itself and every sibling `.lu` file that is not a standalone
+/// entry ([conf.directive.standalone]; fenrir#44). A one-file program answers `path` alone. The named file is its
+/// own root module whatever its markers.
+fn module_files(path: str) -> List[str] ! {unreadable} {
     let pb = path.bytes()
     var cut: int = -1
     var i: int = 0
@@ -80,14 +94,22 @@ fn module_shape(path: str) -> str ! {unreadable} {
     let dir = if cut < 0 then "." else if cut == 0 then "/" else path[0..cut]
     let own = path[cut + 1..path.len]
     let names = fs_read_dir(dir) else |_| { return unreadable }
+    var files = [path]
     for name in names {
         let nb = name.bytes()
         if name == own || !bytes_at(nb, nb.len - 3, ".lu") { continue }
-        let sibling = if dir == "/" then "/" + name else dir + "/" + name
+        let sibling = if cut < 0 then name else if dir == "/" then "/" + name else dir + "/" + name
         let body = fs_read_text(sibling) else |_| { return unreadable }
-        if !standalone(name, body) { return "a module of several files" }
+        if standalone(name, body) { continue }
+        // Kept in name order: the paths share their directory, so the whole path orders as the name does.
+        (mut files).push(sibling)
+        var at = files.len - 1
+        while at > 0 && sorts_before(files[at], files[at - 1]) {
+            let held = files[at - 1]
+            files[at - 1] = files[at]
+            files[at] = held
+            at -= 1
+        }
     }
-    // The named file is its own root module whatever its markers, so with
-    // only standalone siblings it is a one-file program.
-    ""
+    files
 }
