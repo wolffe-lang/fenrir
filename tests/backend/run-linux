@@ -87,6 +87,7 @@ if in_proof 1; then step float-fir-native python3 -I tests/numeric/float_fir.py 
 if in_proof 2; then step mode-cases-native python3 -I tests/memory/mode_cases.py check --compiler target/fenrir --engine native --out target/backend-linux/mode-cases; fi
 if in_proof 2; then step region-cases-native python3 -I tests/memory/region_cases.py check --compiler target/fenrir --engine native --out target/backend-linux/region-cases; fi
 if in_proof 2; then step outer-write-native python3 -I tests/memory/outer_write.py check --compiler target/fenrir --engine native --out target/backend-linux/outer-write; fi
+if in_proof 2; then step arguments-native python3 -I tests/memory/arguments.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/arguments"; fi
 if in_proof 2; then step byte-runtime-boundary python3 -I tests/memory/byte_runtime.py --out "$root/target/backend-linux/byte-runtime"; fi
 if in_proof 2; then step byte-list-native python3 -I tests/memory/byte_lists.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/byte-list"; fi
 if in_proof 2; then step mut-assign-native python3 -I tests/memory/mut_assign.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/mut-assign"; fi
