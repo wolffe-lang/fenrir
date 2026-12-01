@@ -882,7 +882,7 @@ pub fn resolve(s: front.Syntax) -> Resolved {
         i += 1
     }
     let count = r.names.text.len
-    var sc = Scopes { module: empty(count), tables: List[List[int]](), current: -1, dirs: List[str](),
+    var sc = copy Scopes { module: empty(count), tables: List[List[int]](), current: -1, dirs: List[str](),
         visibility: List[int](), imports: List[Import](), prelude: empty(count), local: empty(count),
         undo: List[int](), stamp: List[int](), loops: 0, tail: -1, fallible: false, nested: -1 }
     i = 0
