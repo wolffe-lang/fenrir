@@ -42,7 +42,9 @@ one file is visible in every other, whatever the order, and a name declared in
 two files is E0302 at the declaration in the file that sorts later. A span keeps
 its own file, line and column, and its `base` is where its file starts in the
 syntax's joined text, so a diagnostic names the member file and its byte range
-within that file. The specification has no chapter for modules yet
+within that file. The typed tree of such a module is keyed by that joined
+arena; `--emit=ast FILE` stays a view of one file, so its node ids pair with
+`--emit=typed FILE` only for a one-file program. The specification has no chapter for modules yet
 (wolf-lang#1262); where it is silent, the behaviour is the one both released
 tools give on the same directory (`tests/types/modules.py`). `use` of another
 directory is outside the core (F0001). Inside that module:
