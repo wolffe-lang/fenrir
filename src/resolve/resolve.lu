@@ -842,7 +842,7 @@ pub fn resolve(s: front.Syntax) -> Resolved {
                 let text = copy r.decls[i].name
                 // Across a module's files (fenrir#44) the first declaration is named with its file.
                 let at = if first.file == s.nodes[name].span.file then "{first.line}:{first.col}" else "{first.file}:{first.line}:{first.col}"
-                fail(mut r, "E0302", "the name `{text}` is defined twice in this module; the first declaration is at {at}", name)
+                if first.file == s.nodes[name].span.file { fail(mut r, "E0302", "the name `{text}` is defined twice in this module; the first declaration is at {at}", name) }
             }
             else { sc.module[id] = i }
         }
