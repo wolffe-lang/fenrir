@@ -17,6 +17,10 @@ Stage 4 adds a type of an imported module spelled as a type argument, `List[geom
 tools disagree on four refusals of that shape, which are not rows (wolf-interp#399): a private struct or a missing
 item as the argument, an imported struct as a `Map` key, and a function as the argument.
 
+Stage 5 adds an error row alias of an imported module, `T ! disk.IoErrors`, also as an entry of a braced row. A
+private alias is E0304 at the start of the path in both tools. Not rows: a missing alias, where the tools disagree,
+and a struct named as a row, which both tools run and fenrir refuses by name.
+
 Kinds:
 - `run`: fenrir compiles the entry with the modules it imports and runs it on the engine; the output is the
   references'. The FIR's blob 0 names the entry (fenrir's own facet).
@@ -42,6 +46,14 @@ MORE = ('struct Hidden {\n    v: int,\n}\n'
         'pub fn area(side: int) -> int {\n    side * side\n}\n'
         'pub enum Shape {\n    Square(int),\n    Dot,\n}\n'
         'pub fn dot() -> Shape {\n    Shape.Dot\n}\n')
+
+DISK = ('/// The failure set every `disk` call raises from.\npub error IoErrors = {not_found, denied, io}\n'
+        '/// The byte count behind `p`, or the tag it stands for.\npub fn size(p: str) -> int ! IoErrors {\n'
+        '    if p == "missing" { return not_found }\n    if p == "locked" { return denied }\n    p.len\n}\n')
+PRIVATE_DISK = ('/// The failure set, kept to this module.\nerror IoErrors = {not_found, io}\n'
+                '/// The byte count behind `p`.\npub fn size(p: str) -> int ! IoErrors {\n'
+                '    if p == "missing" { return not_found }\n    p.len\n}\n')
+LIMITS = '/// A limit and its failures.\npub error Failure = {Limit(str, int), Internal(str)}\n'
 
 
 def imported_main(body, use='use geometry'):
@@ -141,6 +153,46 @@ CASES = [
                    '    print("{b.items.len} {b.items[0].y}")\n}\n',
         'geometry/point.lu': POINT,
     }, '1 3\n'),
+    # An error row alias of an imported module (stage 5): `T ! module.Alias`, also as an entry of a braced row.
+    ('qualified-row-alias', 'run', {
+        'main.lu': ENTRY + 'use disk\n\nfn probe(p: str) -> int ! disk.IoErrors {\n    let n = disk.size(p)?\n    n\n}\n\n'
+                   'fn main() {\n    let a = probe("missing") else |e| { print("tag: {e}"); 0 }\n'
+                   '    print("{a} {probe("four") else 0}")\n}\n',
+        'disk/d.lu': DISK,
+    }, 'tag: not_found\n0 4\n'),
+    ('only-in-the-row', 'run', {
+        'main.lu': ENTRY + 'use disk\n\nfn guard(p: str) -> int ! disk.IoErrors {\n    if p == "" { return denied }\n    1\n}\n\n'
+                   'fn main() {\n    print("{guard("") else 9} {guard("x") else 9}")\n}\n',
+        'disk/d.lu': DISK,
+    }, '9 1\n'),
+    ('aliased-module-row', 'run', {
+        'main.lu': ENTRY + 'use disk as d\n\nfn probe(p: str) -> int ! d.IoErrors {\n    let n = d.size(p)?\n    n + 1\n}\n\n'
+                   'fn main() {\n    print("{probe("ab") else 0} {probe("locked") else 0}")\n}\n',
+        'disk/d.lu': DISK,
+    }, '3 0\n'),
+    ('payload-tags', 'run', {
+        'main.lu': ENTRY + 'use limits\n\nfn grab(n: int) -> int ! limits.Failure {\n'
+                   '    if n > 3 { return Limit("cells", n) }\n    if n < 0 { return Internal("negative") }\n    n\n}\n\n'
+                   'fn main() {\n    print("{grab(2) else 0} {grab(5) else 0} {grab(-1) else 7}")\n}\n',
+        'limits/l.lu': LIMITS,
+    }, '2 0 7\n'),
+    ('unit-result', 'run', {
+        'main.lu': ENTRY + 'use disk\n\nfn check(p: str) -> () ! disk.IoErrors {\n    if p == "" { return io }\n}\n\n'
+                   'fn run(p: str) -> int ! disk.IoErrors {\n    check("x")?\n    check(p)?\n    1\n}\n\n'
+                   'fn main() {\n    print("{run("y") else 0} {run("") else 0}")\n}\n',
+        'disk/d.lu': DISK,
+    }, '1 0\n'),
+    ('alias-entry-in-a-row', 'run', {
+        'main.lu': ENTRY + 'use disk\n\nfn probe(p: str) -> int ! {disk.IoErrors, timeout} {\n'
+                   '    if p == "slow" { return timeout }\n    let n = disk.size(p)?\n    n\n}\n\n'
+                   'fn main() {\n    print("{probe("slow") else 0} {probe("abc") else 0}")\n}\n',
+        'disk/d.lu': DISK,
+    }, '0 3\n'),
+    ('private-alias', 'refuse', {
+        'main.lu': ENTRY + 'use disk\n\nfn probe(p: str) -> int ! disk.IoErrors {\n    let n = disk.size(p)?\n    n\n}\n\n'
+                   'fn main() {\n    print("{probe("abc") else 0}")\n}\n',
+        'disk/d.lu': PRIVATE_DISK,
+    }, None),
     ('private-item', 'refuse', {
         'main.lu': ENTRY + 'use vault\n\nfn main() {\n    print("{vault.secret()}")\n}\n',
         'vault/keys.lu': 'fn secret() -> int {\n    41\n}\npub fn open() -> int {\n    secret()\n}\n',
@@ -179,6 +231,7 @@ REFUSALS = {
     'private-item': ['main.lu', 'E0304', 6, 19],
     'unused-import': ['main.lu', 'E0305', 3, 5],
     'cycle': ['beta/b.lu', 'E0303', 1, 1],
+    'private-alias': ['main.lu', 'E0304', 5, 27],
 }
 
 def run(argv, cwd, timeout=300):
