@@ -385,6 +385,11 @@ fn core_type_argument(s: front.Syntax, mut c: Core, n: int) {
         while e >= 0 && c.node < 0 { core_type_argument(s, mut c, e); e = next_of(s, e) }
         return
     }
+    if k == "Member" {
+        // `module.Type`, a type of an imported module (fenrir#44); a longer path stays out.
+        if kind_of(s, first_of(s, n)) != "Name" { out(mut c, "qualified type", n) }
+        return
+    }
     core_type(s, mut c, n)
 }
 
