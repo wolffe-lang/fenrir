@@ -577,6 +577,23 @@ class Needs(unittest.TestCase):
         tree = self.imports_tree(self.use('geometry'), point, main, imports={'geometry': {'Point': ('struct', 1)}})
         self.assertEqual(sorted(needslib.LiveNeeds(tree, self.NAMES).run()), [])
 
+    def test_a_type_of_an_imported_module_as_a_type_argument(self):
+        # fenrir#44, stage 4: `List[geometry.Point]()` names an imported struct; a longer path stays out by name,
+        # and a `pub(pkg)` type stays out as `pub(pkg)` does.
+        import needslib
+        def live(element, seen=1):
+            constructor = ('Index', '', [self.name('List'), ('IndexArguments', '', [('Argument', '', [element])])])
+            body = [self.let('l', self.call(constructor)),
+                    ('Tail', '', [('Member', '', [self.name('l'), ('MemberName', 'len', [])])])]
+            tree = self.imports_tree(self.use('geometry'), self.function('main', body, self.named_type('int')),
+                                     imports={'geometry': {'Point': ('struct', seen)}})
+            return needslib.LiveNeeds(tree, self.NAMES).run()
+        self.assertNotIn('other:type expression `Member`', live(self.qualified('geometry', 'Point')))
+        self.assertNotIn('other:qualified type', live(self.qualified('geometry', 'Point')))
+        longer = ('Member', '', [self.qualified('outer', 'geometry'), ('MemberName', 'Point', [])])
+        self.assertIn('other:qualified type', live(longer))
+        self.assertIn('other:`pub(pkg)`', live(self.qualified('geometry', 'Point'), seen=2))
+
     def test_a_qualified_row_alias_is_its_own_construct(self):
         # fenrir's core extent refuses `T ! module.Alias` by name (F0001 "qualified row alias").
         import needslib
