@@ -162,7 +162,7 @@ def module_tree(root_files, ast_of, module_files):
                 bindings[alias or segments[-1]] = target
                 if target in stack or target in items:
                     continue
-                visit(load(target, files), stack + [target])
+                visit(load(target, files[:1]), stack + [target])
 
     visit(load('', list(root_files)), [''])
     tree = merged([tr for _, tr in order])
