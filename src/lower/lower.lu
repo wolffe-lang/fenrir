@@ -130,13 +130,25 @@ fn blob(mut l: Lowering, text: str) -> int {
     l.blobs.len - 1
 }
 
+/// The blob naming a site's file: the entry's is blob 0; a module member's is added the first time a site needs it,
+/// so a one-file program's FIR is unchanged.
+fn file_blob(mut l: Lowering, file: str) -> int {
+    var i: int = 0
+    while i < l.blobs.len {
+        if l.blobs[i] == file { return i }
+        i += 1
+    }
+    blob(mut l, file)
+}
+
 /// The trap site of node `n`: the start of its innermost Statement or Tail.
 fn site(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
     let stmt = t.node_site[n]
     if stmt < 0 { return l.fsite }
     if l.site_of[stmt] < 0 {
         let span = s.nodes[stmt].span
-        (mut l.sites).push(fir.Site { file: 0, line: span.line, column: span.col })
+        let file = file_blob(mut l, span.file)
+        (mut l.sites).push(fir.Site { file: file, line: span.line, column: span.col })
         l.site_of[stmt] = l.sites.len - 1
     }
     l.site_of[stmt]
@@ -144,7 +156,8 @@ fn site(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
 
 fn node_site(s: front.Syntax, mut l: Lowering, n: int) -> int {
     let span = s.nodes[n].span
-    (mut l.sites).push(fir.Site { file: 0, line: span.line, column: span.col })
+    let file = file_blob(mut l, span.file)
+    (mut l.sites).push(fir.Site { file: file, line: span.line, column: span.col })
     l.sites.len - 1
 }
 
