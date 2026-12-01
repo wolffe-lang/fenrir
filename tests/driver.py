@@ -43,18 +43,23 @@ with tempfile.TemporaryDirectory(prefix='driver-', dir=ROOT / 'target') as work:
                 raise SystemExit(f'source refusal failed: {args}: {text!r}: {result.returncode}: {result.stderr!r}')
             if output.read_bytes() != b'preserve existing output':
                 raise SystemExit('a source refusal replaced the output')
-    # A file with a sibling joins its directory's module, which is outside the
-    # one-file core: every source command refuses it as the typed view does.
+    # A file with a sibling joins its directory's module, and every source command
+    # reads the member with it (fenrir#44). A member's own error refuses the
+    # program in the member's file, and leaves the output alone.
     package = work / 'package'
     package.mkdir()
-    (package / 'main.lu').write_text('fn main() { print("hello, wolf") }\n')
+    (package / 'main.lu').write_text('fn main() { print("{helper()}") }\n')
     (package / 'sibling.lu').write_text('fn helper() -> int { 1 }\n')
+    result = invoke([str(ROOT / 'target/fenrir'), 'run', str(package / 'main.lu')])
+    if result.returncode != 0 or result.stdout != b'1\n' or result.stderr:
+        raise SystemExit(f'module member not read: run: {result.returncode}: {result.stdout!r} {result.stderr!r}')
+    (package / 'sibling.lu').write_text('fn helper() -> int { 1 }\nfn main() {}\n')
     for args in (['build', str(package / 'main.lu'), '-o', str(output)], ['--emit=fir', str(package / 'main.lu')]):
         result = invoke([str(ROOT / 'target/fenrir'), *args])
-        if result.returncode != 4 or b'error[F0001]' not in result.stderr or result.stdout:
-            raise SystemExit(f'module member not refused: {args}: {result.returncode}: {result.stderr!r}')
+        if result.returncode != 2 or b'sibling.lu:2:4: error[E0302]' not in result.stderr or result.stdout:
+            raise SystemExit(f'a member\'s duplicate not refused: {args}: {result.returncode}: {result.stderr!r}')
         if output.read_bytes() != b'preserve existing output':
-            raise SystemExit('a module-member refusal replaced the output')
+            raise SystemExit('a module refusal replaced the output')
     source.write_text('fn main() { print("hello, wolf") }\n')
     for mode, head in (('fir', b'fir 1\n'), ('asm', b'.text\n')):
         first = invoke([str(ROOT / 'target/fenrir'), '--emit=' + mode, str(source)])
