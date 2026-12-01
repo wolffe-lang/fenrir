@@ -462,6 +462,7 @@ fn resolve_type_argument(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int) {
 fn resolve_row(s: front.Syntax, mut r: Resolved, sc: Scopes, row: int) {
     if kind_of(s, row) != "ErrorRow" {
         let name = first_of(s, row)
+        if next_of(s, name) >= 0 { row_alias(s, mut r, sc, row, row); return }
         let d = sc.module[r.node_name[name]]
         if d >= 0 && r.decls[d].kind == "alias" { r.node_decl[name] = d; r.node_decl[row] = d }
         return
@@ -472,12 +473,29 @@ fn resolve_row(s: front.Syntax, mut r: Resolved, sc: Scopes, row: int) {
             let path = first_of(s, entry)
             let name = first_of(s, path)
             var ty = next_of(s, path)
-            let d = sc.module[r.node_name[name]]
-            if d >= 0 && r.decls[d].kind == "alias" { r.node_decl[name] = d; r.node_decl[entry] = d }
+            if next_of(s, name) >= 0 { row_alias(s, mut r, sc, path, entry) }
+            else {
+                let d = sc.module[r.node_name[name]]
+                if d >= 0 && r.decls[d].kind == "alias" { r.node_decl[name] = d; r.node_decl[entry] = d }
+            }
             while ty >= 0 && r.code == "" { resolve_type(s, mut r, sc, ty); ty = next_of(s, ty) }
         }
         entry = next_of(s, entry)
     }
+}
+
+/// `module.Alias` in a row (fenrir#44): an `error` alias of an imported module, through the file's import, keyed
+/// on `keyed` as a local alias is. A private or missing item is refused at the path's start; a name that is not an
+/// alias stays out by name.
+fn row_alias(s: front.Syntax, mut r: Resolved, sc: Scopes, path: int, keyed: int) {
+    let name = first_of(s, path)
+    let imp = import_of(s, r, sc, name)
+    if imp < 0 { fail(mut r, "E0301", "nothing named `{spell_of(s, name)}` is in scope", path); return }
+    let d = imported_at(s, mut r, sc, imp, next_of(s, name), path)
+    if d < 0 { return }
+    if r.decls[d].kind != "alias" { fail(mut r, "F0001", "not yet in fenrir: qualified row alias", path); return }
+    r.node_decl[next_of(s, name)] = d
+    r.node_decl[keyed] = d
 }
 
 fn resolve_value(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int, call: bool, tag: bool) {
@@ -1077,15 +1095,21 @@ fn import_of(s: front.Syntax, r: Resolved, sc: Scopes, n: int) -> int {
 /// The item `member` (a `MemberName` or `Name`) names in import `imp`'s module, or -1 once refused: E0301 when the
 /// module has no such item, E0304 when it is private there.
 fn imported_item(s: front.Syntax, mut r: Resolved, sc: Scopes, imp: int, member: int) -> int {
+    imported_at(s, mut r, sc, imp, member, member)
+}
+
+/// `imported_item`, refused at `at`: a row's `module.Alias` is refused at the path's start, as both released tools
+/// report it (fenrir#44).
+fn imported_at(s: front.Syntax, mut r: Resolved, sc: Scopes, imp: int, member: int, at: int) -> int {
     r.import_used[imp] = true
     let id = r.node_name[member]
     let text = spell_of(s, member)
     let key = sc.imports[imp].key
     let d = if id >= 0 then sc.tables[sc.imports[imp].module][id] else -1
-    if d < 0 { fail(mut r, "E0301", "module `{key}` has no item named `{text}`", member); return -1 }
+    if d < 0 { fail(mut r, "E0301", "module `{key}` has no item named `{text}`", at); return -1 }
     let seen = sc.visibility[r.decls[d].node]
-    if seen == 0 { fail(mut r, "E0304", "`{text}` exists in `{key}`, but it is private", member); return -1 }
-    if seen == 2 { fail(mut r, "F0001", "not yet in fenrir: `pub(pkg)`", member); return -1 }
+    if seen == 0 { fail(mut r, "E0304", "`{text}` exists in `{key}`, but it is private", at); return -1 }
+    if seen == 2 { fail(mut r, "F0001", "not yet in fenrir: `pub(pkg)`", at); return -1 }
     d
 }
 
