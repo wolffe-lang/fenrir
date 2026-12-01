@@ -15,7 +15,8 @@ rechecked by `--reference`. A row where the two tools disagree is not a row.
 Kinds:
 - `run`: fenrir compiles the entry with its members and runs it on the engine; the output is the references'. The
   FIR's blob 0 names the entry, wherever it sorts among the module's files (fenrir's own facet).
-- `refuse`: fenrir refuses with the code, in the file, at the line and column the references report.
+- `refuse`: fenrir refuses with the code, in the file, at the line and column the references report. A duplicate
+  across files also names the first declaration's file in fenrir's message (fenrir's own facet).
 
   modules.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
 """
@@ -96,6 +97,13 @@ REFUSALS = {
     'member-type-error': ['helper.lu', 'E0401', 2, 18],
 }
 
+# fenrir's own facet of a duplicate across files: its message names the file of the first declaration.
+FIRST = {
+    'dup-across-files': 'main.lu:3:4',
+    'dup-member-sorts-first': 'a_twice.lu:1:4',
+    'member-main': 'main.lu:3:4',
+}
+
 
 def run(argv, cwd, timeout=300):
     return subprocess.run([str(a) for a in argv], cwd=cwd, capture_output=True, timeout=timeout)
@@ -162,6 +170,8 @@ def check(compiler, engine, out):
             want = REFUSALS.get(name)
             got = fenrir_site(fir.stderr)
             ok = fir.returncode != 0 and got == want
+            if name in FIRST:
+                ok = ok and f'the first declaration is at {FIRST[name]}'.encode() in fir.stderr
             print(('PASS' if ok else 'FAIL') + f' modules-{name}-{engine} {want}'
                   + ('' if ok else f': exit {fir.returncode} {got} {fir.stderr[:200]!r}'), flush=True)
             failures += not ok
