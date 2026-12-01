@@ -331,6 +331,17 @@ class Needs(unittest.TestCase):
         length = ('Member', '', [self.call(self.name('print'), ('Literal', 'raw', [])), ('MemberName', 'len', [])])
         self.assertEqual(self.needs(self.function('main', [('Tail', '', [length])])), ['unknown:`len`'])
 
+    def test_a_computed_format_spec_is_its_own_construct(self):
+        # fenrir#42: `{x:>{w}}` interpolates its width, which fenrir refuses with F0001; `{x:>8}` does not.
+        import needslib
+        def live(*parts):
+            hole = ('Interpolation', '', [self.name('x'), *parts])
+            body = [self.let('x', ('Literal', '1', [])), self.let('w', ('Literal', '8', [])),
+                    ('Tail', '', [self.call(self.name('print'), ('String', 'open', [hole]))])]
+            return needslib.LiveNeeds(self.Tree(('Unit', '', [('Item', '', [self.function('main', body)])])), self.NAMES).run()
+        self.assertIn('other:computed format spec', live(('Format', '>', []), ('FormatArgument', '', [self.name('w')])))
+        self.assertNotIn('other:computed format spec', live(('Format', '>8', [])))
+
     def test_core_program_needs_nothing(self):
         body = [('Tail', '', [self.call(self.name('print'), ('Literal', 'raw', []))])]
         self.assertEqual(self.needs(self.function('main', body)), [])
