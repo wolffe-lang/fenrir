@@ -1136,6 +1136,10 @@ fn jump_expression(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
             if l.current < 0 { return }
             v = coerce(t, mut l, v0, t.node_type[operand], l.full, at)
             if l.result != 0 && v >= 0 { (mut uses).push(v) }
+        } else if l.result != 0 && l.full >= 0 && t.types[l.full].kind == "result" {
+            // A bare `return` from `() ! row` leaves with the ok half, as the body's end does.
+            v = coerce(t, mut l, -1, t.types[l.full].inner, l.full, at)
+            if v >= 0 { (mut uses).push(v) }
         }
         if exited_scope(l, l.scopes.len - 1, 2) >= 0 {
             // The value is formed; the open blocks' defers run; then it returns.
