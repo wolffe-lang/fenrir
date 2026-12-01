@@ -3,12 +3,12 @@
 - A module imports a directory module with `use a.b` or `use a.b as c`
   (fenrir#44): fenrir loads every imported module, gives each module its own
   namespace, binds each import for its own file, and reaches a `pub` function or
-  struct as `name.item`. A private item is E0304, an unused import E0305, an
+  struct as `name.item`, also as a type. A private item is E0304, an unused import E0305, an
   import cycle E0303, and a missing module E0301; `use std.…`, `use a.{…}` and a
   `use` of an item stay F0001. These behaviours rest on both released tools
   agreeing; where they disagree (an import used from another file of its module,
   a private field read across modules) nothing is pinned. No corpus row enters
-  the core through this change: eleven rows fenrir now compiles are held by name
+  the core through this change: twelve rows fenrir now compiles are held by name
   for a later stage, because the corpus prediction for imports was not written
   before the change.
 
