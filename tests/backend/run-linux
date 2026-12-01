@@ -92,6 +92,7 @@ if in_proof 2; then step byte-list-native python3 -I tests/memory/byte_lists.py 
 if in_proof 2; then step mut-assign-native python3 -I tests/memory/mut_assign.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/mut-assign"; fi
 if in_proof 2; then step row-assign-native python3 -I tests/types/row_assign.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/row-assign"; fi
 if in_proof 2; then step bare-return-native python3 -I tests/types/bare_return.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/bare-return"; fi
+if in_proof 2; then step exclusivity-native python3 -I tests/types/exclusivity.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/exclusivity"; fi
 if in_proof 2; then step standalone-native python3 -I tests/types/standalone.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/standalone"; fi
 if in_proof 2; then step modules-native python3 -I tests/types/modules.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/modules"; fi
 if in_proof 2; then step imports-native python3 -I tests/types/imports.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/imports"; fi
