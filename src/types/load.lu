@@ -100,6 +100,11 @@ fn visit(root: str, mut mods: List[Loaded], mut stack: List[str], m: int) -> Fau
             if known { continue }
             let files = directory_files(u.dir, "") else |_| { List[str]() }
             if files.len == 0 {
+                // `use a.b` where `a/b` is no module but `a` is names an item of `a`: not yet in fenrir.
+                let parent = directory_of(u.dir)
+                var above = List[str]()
+                if u.key.contains(".") { above = directory_files(parent, "") else |_| { List[str]() } }
+                if above.len > 0 { return Fault { code: "F0001", message: "not yet in fenrir: `use` of an item", at: copy u.at } }
                 return Fault { code: "E0301", message: "there is no module named `{u.key}` to import", at: copy u.path }
             }
             var texts = List[str]()
@@ -154,7 +159,7 @@ pub fn load(path: str) -> Source {
         if fault.code != "E0200" { report(fault.code, fault.message, fault.at) }
         let p = front.parse(path, got.text)
         let t = refused(p, fault.code)
-        return Source { syntax: p, typed: t, status: 2 }
+        return Source { syntax: p, typed: t, status: if fault.code == "F0001" then 4 else 2 }
     }
     var all = List[str]()
     var all_texts = List[str]()
