@@ -1039,7 +1039,7 @@ fn modules(s: front.Syntax, mut r: Resolved, mut sc: Scopes, count: int) {
                 }
                 let alias = next_of(s, path)
                 let bound = if alias >= 0 then alias else last_of(s, path)
-                var m = module_index(sc.dirs, target)
+                var m = module_index(sc.dirs, root)
                 if m < 0 { (mut sc.dirs).push(target); m = sc.dirs.len - 1 }
                 (mut sc.imports).push(Import { file: s.nodes[c].span.file, name: r.node_name[bound], module: m, node: path, key: key })
                 (mut r.import_used).push(false)
