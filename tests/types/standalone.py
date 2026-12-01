@@ -20,8 +20,8 @@ Two kinds of rows:
   The answer is the one wolf 0.2.42 and lupin 0.1.63 both give for the same directory, rechecked by `--reference`.
   Every sibling that is an entry declares its own `main`, so a sibling wrongly made a member could not compile with
   `main.lu` (E0302).
-  - The `member` row is the control. Its sibling is a plain member, so the program is a module of several files,
-    which fenrir refuses with F0001 until it compiles several-file modules. That refusal is its expectation here.
+  - The `member` row is the control. Its sibling is a plain member, so the program is a module of two files, which
+    fenrir compiles since several-file modules (fenrir#44, tests/types/modules.py).
 
   standalone.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
 """
@@ -45,7 +45,7 @@ ENTRY_ROWS = [
     ('script-sibling', 's.lu', '#!/usr/bin/env -S wolf run\n' + OWN_MAIN, 'run'),
     ('test-name-sibling', 'x_test.lu', OWN_MAIN, 'run'),
     ('member-false-sibling', 'f.lu', '//! member: false\n' + OWN_MAIN, 'run'),
-    ('member', 'helper.lu', 'fn helper() -> int {\n    1\n}\n', ['F0001', 1, 1]),
+    ('member', 'helper.lu', 'fn helper() -> int {\n    1\n}\n', 'run'),
 ]
 
 # The named entry may itself begin with a byte order mark.
