@@ -109,6 +109,10 @@
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
     },
+    "tests/types/exclusivity.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/types/imports.py": {
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
