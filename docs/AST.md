@@ -36,8 +36,12 @@ never assume that a subtree occupies a contiguous arena slice. No mutable arena
 reference may be kept across an append. Consumers may retain integer ids.
 
 `Span` fields are `file: str`, `start: int`, `end: int`, `line: int`, `col: int`,
-`end_line: int`, `end_col: int`. Byte intervals are zero-based, half-open, on the
-original source, including an initial BOM if present. Lines and columns are
+`end_line: int`, `end_col: int`, `base: int`. Byte intervals are zero-based, half-open, on the
+original source, including an initial BOM if present. When the files of a module are parsed as
+one unit (`front.parse_module`, `docs/TYPED.md`), the syntax's text is their texts joined in
+name order: `start` and `end` are offsets in that joined text, `base` is where the span's own
+file starts in it, and `file`, `line` and `col` stay the file's own. `base` is 0 for a one-file
+parse, so `start - base` is always an offset in the span's own file. Lines and columns are
 one-based; a column counts Unicode scalars, not bytes or display cells. A tab
 counts one. An initial BOM consumes bytes but not a source column. Endpoints
 are UTF-8 boundaries. EOF and inserted EOF terminators can have empty spans.
