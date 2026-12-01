@@ -80,9 +80,22 @@ class Needs:
                 elif k == 'ErrorAlias':
                     self.aliases.add(t.spell(children[0]))
         self.fields = {f for fields in self.structs.values() for f in fields}
+        # fenrir#44: a tree of a program's modules carries its import bindings, {binding: {item: (kind, visibility)}}
+        # with visibility 0 private, 1 `pub`, 2 `pub(pkg)`, and the loader's own label for a `use` it refuses.
+        # A tree without them is one module, where `use` stays outside the core.
+        self.imports = getattr(tree, 'imports', None)
+        self.use_labels = getattr(tree, 'use_labels', {})
         self.scopes = []
         self.loops = 0
         self.fallible = False
+
+    def binding(self, n):
+        """The import binding `n` (a `Name`) spells, when no local hides it, or None."""
+        t = self.t
+        if self.imports is None or t.kind(n) != 'Name':
+            return None
+        name = t.spell(n)
+        return name if name in self.imports and self.lookup(name) is None else None
 
     # -- recording -----------------------------------------------------------
     def need(self, label, node):
@@ -141,7 +154,9 @@ class Needs:
             cs = t.children(n)
             names = t.children(cs[0])
             name = t.spell(names[-1])
-            if len(names) != 1:
+            imported = len(names) == 2 and self.binding(names[0]) is not None \
+                and self.imports[t.spell(names[0])].get(name, ('', 0))[0] in ('struct', 'enum')
+            if len(names) != 1 and not imported:
                 self.need('other:qualified type', n)
                 return
             if len(cs) > 1:
@@ -203,6 +218,10 @@ class Needs:
             return
         if k == 'ErrorAlias':
             self.need('err:error alias', d)
+            return
+        if k == 'Use' and self.imports is not None:
+            if d in self.use_labels:
+                self.need(self.use_labels[d], d)
             return
         if k in ITEM_OUT:
             self.need('other:' + ITEM_OUT[k], d)
@@ -416,6 +435,8 @@ class Needs:
                 fam = 'str' if name in ('str_from_utf8',) else 'other'
                 self.need('%s:prelude `%s`' % (fam, name), n)
             return ('?',)
+        if self.binding(n) is not None:
+            return ('module', name)
         self.need('err:error tag' if self.fallible else 'unknown:unresolved name', n)
         return ('?',)
 
@@ -470,6 +491,22 @@ class Needs:
         if k == 'Call':
             return self.call(n)
         if k == 'StructLiteral':
+            head = cs[0]
+            if t.kind(head) == 'Member' and self.binding(t.children(head)[0]) is not None:
+                # `module.Struct { … }` (fenrir#44); its name is the struct's.
+                binding, member = t.children(head)
+                info = self.imports[t.spell(binding)].get(t.spell(member), ('', 0))
+                if info[0] != 'struct':
+                    self.need('other:qualified struct literal', head)
+                elif info[1] == 2:
+                    self.need('other:`pub(pkg)`', member)
+                for f in cs[1:]:
+                    parts = t.children(f)
+                    if len(parts) > 1:
+                        self.expr(parts[1])
+                    else:
+                        self.name(parts[0], False)
+                return ('struct', t.spell(member))
             if t.kind(cs[0]) != 'Name':
                 self.need('other:qualified struct literal', cs[0])
             for f in cs[1:]:
@@ -481,6 +518,12 @@ class Needs:
             return ('struct', t.spell(cs[0]))
         if k == 'Member':
             recv, member = cs
+            if self.binding(recv) is not None:
+                # `module.item` named, not called (fenrir#44).
+                kind = self.imports[t.spell(recv)].get(t.spell(member), ('', 0))[0]
+                if kind:
+                    self.need('other:a function used as a value' if kind == 'function' else 'other:a type used as a value', n)
+                return ('?',)
             if t.kind(recv) == 'Name' and t.spell(recv) in self.enums and not self.lookup(t.spell(recv)):
                 return ('enum', t.spell(recv))
             if t.kind(recv) == 'Receiver':
@@ -651,6 +694,18 @@ class Needs:
         t = self.t
         recv, args = t.children(n)
         kr = t.kind(recv)
+        if kr == 'Member' and self.binding(t.children(recv)[0]) is not None:
+            # A call of an imported module's function (fenrir#44): a missing or private item is fenrir's refusal
+            # by code, not a construct; `pub(pkg)` stays out by name.
+            base, member = t.children(recv)
+            kind, seen = self.imports[t.spell(base)].get(t.spell(member), ('', 0))
+            if seen == 2:
+                self.need('other:`pub(pkg)`', member)
+            elif kind and kind != 'function':
+                self.need('other:a type used as a value', recv)
+            for a in t.children(args):
+                self.argument(a)
+            return self.fns.get(t.spell(member), ('?',)) if kind == 'function' else ('?',)
         if kr == 'Member':
             base, member = t.children(recv)
             moded = t.kind(base) == 'Receiver'
