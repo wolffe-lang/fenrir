@@ -17,7 +17,7 @@ use sem
 fn written_argument(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -> int {
     let k = kind_of(s, n)
     if k == "Argument" { return written_argument(s, mut r, mut c, last_of(s, n)) }
-    if k == "Name" || k == "Member" {
+    if k == "Name" || k == "Mumble" {
         // A `Member` is `module.Type`, resolved through the file's import (fenrir#44).
         let t = named_type(r, mut c, r.node_decl[n])
         c.term[n] = t
