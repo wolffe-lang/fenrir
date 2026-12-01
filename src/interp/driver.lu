@@ -51,10 +51,19 @@ fn input_refused(output: str) -> int {
     4
 }
 
-/// Text entry, with a separate outcome record so program exit 4 is unambiguous.
+/// The run's consumed steps and charged bytes, two lines beside the outcome record (docs/FIR.md).
+fn publish_costs(result: Outcome, output: str) -> bool {
+    let text = "steps {result.steps}\nbytes {result.bytes}\n"
+    fs_write_bytes(output, text.bytes()) else |_| { eprint("fenrir: FIR_IO cannot write interpreter costs"); return false }
+    true
+}
+
+/// Text entry, with a separate outcome record so program exit 4 is unambiguous, and optionally a costs record.
 pub fn command(args: List[str]) -> int {
-    if args.len != 7 || args[1] != "--steps" || args[3] != "--bytes" || args[5] != "--report" || args[0] == args[6] || args[6].len == 0 {
-        eprint("fenrir: FIR_LIMIT usage: interpret FILE --steps N --bytes N --report OUTPUT")
+    let costs = args.len == 9 && args[7] == "--costs"
+    let named = !costs || (args[8].len > 0 && args[8] != args[0] && args[8] != args[6])
+    if (args.len != 7 && !costs) || args[1] != "--steps" || args[3] != "--bytes" || args[5] != "--report" || args[0] == args[6] || args[6].len == 0 || !named {
+        eprint("fenrir: FIR_LIMIT usage: interpret FILE --steps N --bytes N --report OUTPUT [--costs OUTPUT]")
         return 2
     }
     let steps = args[2].to_int() else |_| { eprint("fenrir: FIR_LIMIT invalid step budget"); return 2 }
@@ -72,6 +81,7 @@ pub fn command(args: List[str]) -> int {
         Internal(message) => { eprint("fenrir: {message}"); return 70 },
     }
     if !publish(result, args[6]) { return 2 }
+    if costs && !publish_costs(result, args[8]) { return 2 }
     if result.kind == "refused" { eprint("fenrir: {result.code} interpreter budget exhausted") }
     if result.kind == "trap" {
         let site = m.sites[result.site]
