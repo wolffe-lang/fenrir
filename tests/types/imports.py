@@ -13,6 +13,10 @@ cycle error, and E0304 for a function. Those rows are spec-silent. Their oracle 
 that does not import it (wolf-interp#398), and a field without `pub` read from another module (wolf-lang#1267), stay
 out until they are ruled.
 
+Stage 4 adds a type of an imported module spelled as a type argument, `List[geometry.Point]()` and the like. The two
+tools disagree on four refusals of that shape, which are not rows (wolf-interp#399): a private struct or a missing
+item as the argument, an imported struct as a `Map` key, and a function as the argument.
+
 Kinds:
 - `run`: fenrir compiles the entry with the modules it imports and runs it on the engine; the output is the
   references'. The FIR's blob 0 names the entry (fenrir's own facet).
@@ -33,6 +37,16 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 ENTRY = '//! check: run(exit=0)\n//! phase: run\n'
 AREA = 'pub fn area(side: int) -> int {\n    side * side\n}\n'
+POINT = 'pub struct Point {\n    pub x: int,\n    pub y: int,\n}\n'
+MORE = ('struct Hidden {\n    v: int,\n}\n'
+        'pub fn area(side: int) -> int {\n    side * side\n}\n'
+        'pub enum Shape {\n    Square(int),\n    Dot,\n}\n'
+        'pub fn dot() -> Shape {\n    Shape.Dot\n}\n')
+
+
+def imported_main(body, use='use geometry'):
+    return ENTRY + use + '\n\nfn main() {\n' + body + '}\n'
+
 
 # (name, kind, files {path: text}; the entry is main.lu, answer: stdout for `run`, None for `refuse`)
 CASES = [
@@ -86,6 +100,47 @@ CASES = [
         'lists/sum.lu': 'pub fn sum(xs: List[int]) -> int {\n    var t = 0\n    for x in xs {\n        t += x\n'
                         '    }\n    t\n}\n',
     }, '6\n'),
+    # A type of an imported module as a type argument (stage 4): `List[name.Type]()`, `Map[K, name.Type]()`, nested,
+    # in a tuple, through an alias, and as a field's type and initialiser.
+    ('list-of-imported-struct', 'run', {
+        'main.lu': imported_main('    var l = List[geometry.Point]()\n    (mut l).push(geometry.Point { x: 3, y: 4 })\n'
+                                 '    (mut l).push(geometry.Point { x: 10, y: 20 })\n    print("{l.len} {l[0].x + l[1].y}")\n'),
+        'geometry/point.lu': POINT,
+    }, '2 23\n'),
+    ('only-in-the-argument', 'run', {
+        'main.lu': imported_main('    let l = List[geometry.Point]()\n    print("{l.len}")\n'),
+        'geometry/point.lu': POINT,
+    }, '0\n'),
+    ('map-of-imported-struct', 'run', {
+        'main.lu': imported_main('    var m = Map[str, geometry.Point]()\n    m["a"] = geometry.Point { x: 5, y: 6 }\n'
+                                 '    m["b"] = geometry.Point { x: 7, y: 8 }\n    print("{m.len}")\n'),
+        'geometry/point.lu': POINT,
+    }, '2\n'),
+    ('nested-list', 'run', {
+        'main.lu': imported_main('    var l = List[List[geometry.Point]]()\n    (mut l).push([geometry.Point { x: 1, y: 2 }])\n'
+                                 '    print("{l.len} {l[0][0].y}")\n'),
+        'geometry/point.lu': POINT,
+    }, '1 2\n'),
+    ('tuple-element', 'run', {
+        'main.lu': imported_main('    var l = List[(int, geometry.Point)]()\n    (mut l).push((7, geometry.Point { x: 1, y: 2 }))\n'
+                                 '    print("{l.len} {l[0].0}")\n'),
+        'geometry/point.lu': POINT,
+    }, '1 7\n'),
+    ('aliased-module', 'run', {
+        'main.lu': imported_main('    var l = List[g.Point]()\n    (mut l).push(g.Point { x: 8, y: 9 })\n    print("{l[0].x}")\n',
+                                 use='use geometry as g'),
+        'geometry/point.lu': POINT,
+    }, '8\n'),
+    ('imported-enum-element', 'run', {
+        'main.lu': imported_main('    var l = List[geometry.Shape]()\n    (mut l).push(geometry.dot())\n    print("{l.len}")\n'),
+        'geometry/point.lu': POINT + MORE,
+    }, '1\n'),
+    ('struct-field-initializer', 'run', {
+        'main.lu': ENTRY + 'use geometry\n\nstruct Bag {\n    items: List[geometry.Point],\n}\n\nfn main() {\n'
+                   '    var b = Bag { items: List[geometry.Point]() }\n    (mut b.items).push(geometry.Point { x: 2, y: 3 })\n'
+                   '    print("{b.items.len} {b.items[0].y}")\n}\n',
+        'geometry/point.lu': POINT,
+    }, '1 3\n'),
     ('private-item', 'refuse', {
         'main.lu': ENTRY + 'use vault\n\nfn main() {\n    print("{vault.secret()}")\n}\n',
         'vault/keys.lu': 'fn secret() -> int {\n    41\n}\npub fn open() -> int {\n    secret()\n}\n',
