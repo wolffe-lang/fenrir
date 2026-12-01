@@ -66,6 +66,7 @@ step copy-width-cases python3 -I tests/backend/copy_width.py cases "$root/target
 step mode-cases python3 -I tests/memory/mode_cases.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/mode-cases"
 step region-cases python3 -I tests/memory/region_cases.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/region-cases"
 step outer-write python3 -I tests/memory/outer_write.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/outer-write" --reference
+step arguments python3 -I tests/memory/arguments.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/arguments" --reference
 step plan-walks python3 -I tests/lower/plan_walks.py --compiler "$root/target/fenrir" --out "$root/target/evidence/plan-walks"
 step mut-assign python3 -I tests/memory/mut_assign.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/mut-assign" --reference
 step own-values python3 -I tests/memory/own_values.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/own-values" --reference
