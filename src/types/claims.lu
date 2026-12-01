@@ -166,6 +166,24 @@ fn nested_claims(s: front.Syntax, r: resolve.Resolved, n: int, argument: int, mu
     }
 }
 
+/// The places the tree at `n` writes, appended to `out`: an assignment's target, an argument passed `mut` or `take`,
+/// and a `mut` receiver, the argument node itself included.
+fn written_places(s: front.Syntax, r: resolve.Resolved, n: int, mut out: List[Place]) {
+    if n < 0 { return }
+    let k = kind_of(s, n)
+    if k == "Closure" || k == "Function" { return }
+    if k == "Assignment" { (mut out).push(place_of(s, r, first_of(s, n))) }
+    if (k == "Argument" || k == "Receiver") && kind_of(s, first_of(s, n)) == "Mode" {
+        let mode = spell_of(s, first_of(s, n))
+        if mode == "mut" || (k == "Argument" && mode == "take") { (mut out).push(place_of(s, r, last_of(s, n))) }
+    }
+    var c = first_of(s, n)
+    while c >= 0 {
+        written_places(s, r, c, mut out)
+        c = next_of(s, c)
+    }
+}
+
 // Whether places `p` and `q` conflict: one root, and every step pair the same field or not provably distinct
 // elements, until one path ends.
 fn conflict(s: front.Syntax, r: resolve.Resolved, mut c: Checker, written: List[int], p: Place, q: Place) -> bool {
@@ -251,6 +269,30 @@ fn one_call(s: front.Syntax, r: resolve.Resolved, mut c: Checker, args: int, rec
             if earlier.argument < n.argument && earlier.claims && earlier.place.root >= 0 && conflict(s, r, mut c, written, earlier.place, n.place) {
                 fail(mut c, "E1002", "`{source_of(s, n.place.at)}` is claimed `mut` inside an argument while `{source_of(s, earlier.place.at)}` is claimed by the same call", n.place.at)
                 return
+            }
+        }
+    }
+    // A place lent `read` whose place a later argument writes keeps the caller's copy in lowering (wolf-lang#1275:
+    // when a `read` lend begins is open), by the same path rule as the claims above (Typed.kept_copy).
+    var places = List[Place]()
+    var owner = List[int]()
+    a = first_of(s, args)
+    i = 0
+    while a >= 0 {
+        written_places(s, r, a, mut places)
+        while owner.len < places.len { (mut owner).push(i) }
+        i += 1
+        a = next_of(s, a)
+    }
+    for item in items {
+        if !item.claims && item.place.root >= 0 && item.argument >= 0 {
+            var w: int = 0
+            while w < places.len {
+                if owner[w] > item.argument && conflict(s, r, mut c, written, item.place, places[w]) {
+                    (mut c.kept_copy).push(item.place.at)
+                    break
+                }
+                w += 1
             }
         }
     }
