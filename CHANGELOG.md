@@ -1,5 +1,15 @@
 ## Unreleased
 
+- The census reads a program's modules as fenrir loads them (fenrir#44): an
+  entry's tree holds every module it imports, a `use` of a directory module is
+  no blocker, and `name.item` resolves through the import. Eleven rows that use
+  a directory module join the core through a record frozen before this change,
+  and the twelve rows held by name are released: 518 core rows, 512 of 863 run
+  rows. Five refuse as the oracle refuses them, among them
+  `memory/region_kept_arg_module`, which reaches E1010 across modules: E1010 is
+  a check fenrir does not implement. One row of F3's frozen membership record is
+  listed outside it, because it reaches an F3 construct only through a module.
+
 - A module imports a directory module with `use a.b` or `use a.b as c`
   (fenrir#44): fenrir loads every imported module, gives each module its own
   namespace, binds each import for its own file, and reaches a `pub` function or
