@@ -1,6 +1,19 @@
 {
- "count": 0,
+ "count": 2,
  "format": 1,
- "refusals": [],
+ "refusals": [
+  {
+   "code": "E0808",
+   "file": "corpus/grammar/match_range_char.lu",
+   "issue": "fenrir#40",
+   "why": "a `char` range pattern ('a'..='z') at 12:9: fenrir refuses it, while [type.char.order] orders `char` by scalar value and both released tools run the row"
+  },
+  {
+   "code": "E0415",
+   "file": "corpus/grammar/range_header_inclusive_max.lu",
+   "issue": "fenrir#41",
+   "why": "a `for` header over 0..=9223372036854775807 at 14:18: fenrir types the literal `i32` and refuses it, while [type.range.value] builds no range value in a header and both released tools run the row"
+  }
+ ],
  "scope": "census rows fenrir refuses with the stated code while the reference accepts them, until the issue each entry names lands; each is outside the core and the corpus selection (tools/censuslib.py named_refusals). A refusal by any other code is not accepted. The count is held: adding an entry is a visible change that requires review."
 }
