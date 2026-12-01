@@ -48,8 +48,9 @@ fn standalone(name: str, text: str) -> bool {
     let nb = name.bytes()
     if bytes_at(nb, nb.len - 8, "_test.lu") { return true }
     let b = text.bytes()
-    if bytes_at(b, 0, "#!") { return true }
-    var at: int = 0
+    // [gram.lex.source] (D74): a byte order mark at the very start is stripped, so it hides no header.
+    var at: int = if b.len >= 3 && b[0] as int == 239 && b[1] as int == 187 && b[2] as int == 191 then 3 else 0
+    if bytes_at(b, at, "#!") { return true }
     var check = false
     var phase = false
     var member = -1
