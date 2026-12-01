@@ -49,8 +49,11 @@ byte order mark and a `#!` line hid two siblings' headers; they enter through a
 [frozen correction](tests/types/standalone-correction.json), named before the fix.
 Two more are modules of two files in one directory, which fenrir reads and parses as one unit
 ([fenrir#44](https://github.com/wolffe-lang/fenrir/issues/44)); they enter through a
-[frozen record](tests/types/fn44-language-delta.json), named before the source change. `use` of
-another directory is still outside the core, so fenrir does not yet compile its own source.
+[frozen record](tests/types/fn44-language-delta.json), named before the source change. fenrir
+also compiles `use` of another directory module ([its rows](tests/types/imports.py)). No corpus
+row enters the core through imports yet: eleven that fenrir now compiles are
+[held by name](tests/types/held-rows.json) for a later stage. fenrir does not yet compile its
+own source.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
 that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
