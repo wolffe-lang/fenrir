@@ -16,8 +16,13 @@ SITE = re.compile(r'^  at (.+):(\d+):(\d+)$', re.M)
 
 
 def directives(path):
+    """The leading `//!` block. A byte order mark at the start is stripped first (D74), and a `#!` first line is
+    the script-mode interpreter line, trivia before the block ([conf.directive.standalone])."""
     result = {}
-    for line in path.read_text().splitlines():
+    lines = path.read_text().removeprefix('\ufeff').splitlines()
+    if lines and lines[0].startswith('#!'):
+        lines = lines[1:]
+    for line in lines:
         if not line.strip():
             continue
         if not line.startswith('//!'):
@@ -39,7 +44,11 @@ def corpus_rows(root):
     rows = []
     for source in sorted(root.rglob('*.lu')):
         header = directives(source)
-        member = header.get('member') == 'true' or (header.get('member') != 'false' and not ('check' in header and 'phase' in header))
+        # [conf.directive.standalone]: an explicit `member:` decides; otherwise script mode (a `#!` first line), a
+        # `_test.lu` name, or `check:` with `phase:` makes a standalone entry.
+        script = source.read_bytes().removeprefix(b'\xef\xbb\xbf').startswith(b'#!')
+        entry = script or source.name.endswith('_test.lu') or ('check' in header and 'phase' in header)
+        member = header.get('member') == 'true' or (header.get('member') != 'false' and not entry)
         rows.append({'file': source.relative_to(root.parent).as_posix(),
                      'sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
                      'directives': header, 'member': member,
