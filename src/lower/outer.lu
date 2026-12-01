@@ -117,7 +117,9 @@ fn outer_plan(s: front.Syntax, t: types.Typed) -> OuterPlan {
     var calls = List[OuterCall]()
     // Freshness is a least fixpoint: every function starts not fresh, and the walk repeats until no more is proven.
     var settled = false
+    var rounds: int = 0
     while !settled {
+        rounds += 1
         stores = List[OuterStore]()
         calls = List[OuterCall]()
         var returns = List[OuterReturn]()
@@ -142,6 +144,9 @@ fn outer_plan(s: front.Syntax, t: types.Typed) -> OuterPlan {
             if !p.fresh[d] && !spoiled[d] && result_fresh(s, t, p, lent, last_of(s, t.decls[d].node)) { p.fresh[d] = true; settled = false }
         }
     }
+    // One line per plan computed, only when asked: a unit should plan once (tests/lower/plan_walks.py).
+    let counting = env_get("FENRIR_PLAN_WALKS") else |_| { "" }
+    if counting == "1" { eprint("PLAN-WALKS rounds={rounds}") }
     // A container store's copy through a `mut` parameter needs the region its caller passes; a caller that
     // passes its own `mut` parameter on needs one too.
     for st in stores {
