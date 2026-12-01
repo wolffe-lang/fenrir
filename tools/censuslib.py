@@ -683,6 +683,46 @@ def named_refusals(rows, listed):
     return problems
 
 
+def held_rows(rows, listed):
+    """Apply tests/types/held-rows.json: a row the census puts outside the core that fenrir now compiles is held
+    there by name, until a stage admits it through a record written before its change (fenrir#44). A held row
+    must be out of the core, fenrir must compile it, and the reference must answer as its entry says (`accepted`,
+    or the code it refuses with). Answers each failed condition, an entry without an issue or a reason, an entry
+    naming no row or named twice, and a held count that is not the entries' own."""
+    import re
+    problems = []
+    entries = listed.get('held', [])
+    files = [entry.get('file') for entry in entries]
+    if listed.get('count') != len(entries):
+        problems.append(f'held-rows count {listed.get("count")} is held, but {len(entries)} entries are listed')
+    for name in sorted({f for f in files if files.count(f) > 1}):
+        problems.append(f'held-rows {name} is listed twice')
+    by_file = {r['file']: r for r in rows}
+    for entry in entries:
+        name = entry.get('file')
+        missing = [what for what, ok in (
+            ('issue', re.fullmatch(r'fenrir#\d+', str(entry.get('issue') or ''))),
+            ('reason', str(entry.get('why') or '').strip())) if not ok]
+        if missing:
+            problems += [f'held-rows {name} names no {what}' for what in missing]
+            continue
+        r = by_file.get(name)
+        if r is None:
+            problems.append(f'held-rows {name} names no census row')
+            continue
+        answer = 'accepted' if r['oracle'] == 'accepted' else (r['oracle_code'] or 'refused')
+        if r['cls'] != 'out-of-core':
+            problems.append(f'held-rows {name} is held, but the census puts it in {r["cls"]}')
+        elif r['typed'] != 0:
+            problems.append(f'held-rows {name} is held as compiled, but fenrir answers {r["typed"]} {r["code"]}')
+        elif entry.get('answer') != answer:
+            problems.append(f'held-rows {name} is held with the reference answering {entry.get("answer")}, '
+                            f'but it answers {answer}')
+        else:
+            r['held'] = True
+    return problems
+
+
 def gate(rows):
     """Every failed condition, by row. An empty list is a pass."""
     problems = []
@@ -696,6 +736,9 @@ def gate(rows):
         elif r['construct'] == 'module member':
             # A member is compiled through its package's entry and never on its
             # own; fenrir's standalone view of it need only not crash.
+            continue
+        elif r['cls'] == 'out-of-core' and r.get('held'):
+            # Held by name (tests/types/held-rows.json): fenrir compiles it, and no stage admits it yet.
             continue
         elif r['cls'] == 'out-of-core':
             like_oracle = r['oracle'] == 'refused' and code is not None and code == r['oracle_code']
