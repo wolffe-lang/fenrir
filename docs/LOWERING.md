@@ -341,6 +341,14 @@ that are not fresh among them, and placed rows for the fresh ones.
 `mutual-recursion` is a named over-refusal: both functions are fresh, but the
 least fixpoint proves neither.
 
+This plan (which locals are made where they are declared, and which functions
+are fresh) is computed once a unit, by the driver before the refusals, and
+lowering is handed that same plan rather than computing it again. With
+`FENRIR_PLAN_WALKS=1` in the environment, fenrir writes `PLAN-WALKS rounds=R`
+to standard error each time it computes one, and nothing otherwise;
+`tests/lower/plan_walks.py` holds a unit to one plan, with the same FIR either
+way.
+
 `region_bytes(r)` and `live_region_bytes()` are the bytes and live
 operations. `reserve(n)` is FIR's `reserve`, and `reset()` is `clear`, which
 keeps the storage. A region is never read through: the native runtime owns
