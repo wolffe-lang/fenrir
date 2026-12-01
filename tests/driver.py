@@ -50,9 +50,11 @@ with tempfile.TemporaryDirectory(prefix='driver-', dir=ROOT / 'target') as work:
     package.mkdir()
     (package / 'main.lu').write_text('fn main() { print("{helper()}") }\n')
     (package / 'sibling.lu').write_text('fn helper() -> int { 1 }\n')
-    result = invoke([str(ROOT / 'target/fenrir'), 'run', str(package / 'main.lu')])
-    if result.returncode != 0 or result.stdout != b'1\n' or result.stderr:
-        raise SystemExit(f'module member not read: run: {result.returncode}: {result.stdout!r} {result.stderr!r}')
+    # The FIR view, not `run`: a native run links, which can outlast this harness's ten-second bound on a busy
+    # host; tests/types/modules.py runs modules on both engines.
+    result = invoke([str(ROOT / 'target/fenrir'), '--emit=fir', str(package / 'main.lu')])
+    if result.returncode != 0 or not result.stdout.startswith(b'fir ') or result.stderr:
+        raise SystemExit(f'module member not read: --emit=fir: {result.returncode}: {result.stderr!r}')
     (package / 'sibling.lu').write_text('fn helper() -> int { 1 }\nfn main() {}\n')
     for args in (['build', str(package / 'main.lu'), '-o', str(output)], ['--emit=fir', str(package / 'main.lu')]):
         result = invoke([str(ROOT / 'target/fenrir'), *args])
