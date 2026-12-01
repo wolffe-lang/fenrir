@@ -40,13 +40,17 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 505 core rows, 499 of them run rows; all
-505 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 507 core rows, 501 of them run rows; all
+507 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **57.82% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
+That is **58.05% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
 46 of those rows are `corpus/grammar/` entries fenrir once read as one module, because a
 byte order mark and a `#!` line hid two siblings' headers; they enter through a
 [frozen correction](tests/types/standalone-correction.json), named before the fix.
+Two more are modules of two files in one directory, which fenrir reads and parses as one unit
+([fenrir#44](https://github.com/wolffe-lang/fenrir/issues/44)); they enter through a
+[frozen record](tests/types/fn44-language-delta.json), named before the source change. `use` of
+another directory is still outside the core, so fenrir does not yet compile its own source.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
 that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
