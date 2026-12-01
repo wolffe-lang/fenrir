@@ -353,8 +353,9 @@ fn core_type(s: front.Syntax, mut c: Core, n: int) {
         let inner = first_of(s, n)
         core_type(s, mut c, inner)
         let row = next_of(s, inner)
+        // A row, an alias, or `module.Alias`, an error alias of an imported module (fenrir#44); a longer path stays out.
         if row >= 0 && kind_of(s, row) == "ErrorRow" { core_row(s, mut c, row) }
-        else if row >= 0 && next_of(s, first_of(s, row)) >= 0 { out(mut c, "qualified row alias", row) }
+        else if row >= 0 && longer_than_two(s, row) { out(mut c, "qualified row alias", row) }
         return
     }
     if k == "FunctionType" { out(mut c, "fn type", n); return }
@@ -394,12 +395,18 @@ fn core_type_argument(s: front.Syntax, mut c: Core, n: int) {
 }
 
 // An error row's entries: a tag with optional payload types, or an alias.
+/// A path of more than two names: a row entry may name a tag, an alias, or `module.Alias` (fenrir#44).
+fn longer_than_two(s: front.Syntax, path: int) -> bool {
+    let second = next_of(s, first_of(s, path))
+    second >= 0 && next_of(s, second) >= 0
+}
+
 fn core_row(s: front.Syntax, mut c: Core, n: int) {
     var entry = first_of(s, n)
     while entry >= 0 && c.node < 0 {
         if kind_of(s, entry) == "RowEntry" {
             let path = first_of(s, entry)
-            if next_of(s, first_of(s, path)) >= 0 { out(mut c, "qualified row tag", path); return }
+            if longer_than_two(s, path) { out(mut c, "qualified row tag", path); return }
             var ty = next_of(s, path)
             while ty >= 0 && c.node < 0 { core_type(s, mut c, ty); ty = next_of(s, ty) }
         }
