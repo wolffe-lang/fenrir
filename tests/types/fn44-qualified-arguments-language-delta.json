@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "issue": "fenrir#44",
+ "scope": "the row a type of an imported module spelled as a type argument (fenrir#44, stage 4: `List[module.Type]()` and the like) lets fenrir compile, admitted into the core by this stage: an entry whose only blocker is that spelling, which the reference accepts and no frozen model places. Frozen before the source change. tests/numeric/membership.py admits it through it; tests/types/pin_delta.py leaves it out of the 0.2.42 move, joined with the other deltas of the same issue.",
+ "ledger": "tests/types/fn-0.2.42-pin-delta.json",
+ "rows": [
+  "corpus/generics/list_imported_elem/main.lu"
+ ]
+}
