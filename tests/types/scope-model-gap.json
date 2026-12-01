@@ -1,14 +1,14 @@
 {
  "counts": {
-  "classified-by-node": 509,
+  "classified-by-node": 540,
   "fenrir-site-not-a-blocker": 7,
-  "listed": 33,
+  "listed": 36,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
-  "name": 12,
-  "site": 21
+  "name": 14,
+  "site": 22
  },
  "format": 1,
  "name_pairs": [
@@ -16,6 +16,16 @@
    "prefix `copy`",
    "copy region block",
    9
+  ],
+  [
+   "member `e5`",
+   "member `e5` of `{integer}`",
+   1
+  ],
+  [
+   "member `s`",
+   "member `s` of `{integer}`",
+   1
   ],
   [
    "method `starts_with`",
@@ -127,6 +137,54 @@
    "model": [
     "prelude `acquire`",
     26,
+    15
+   ]
+  },
+  {
+   "fenrir": [
+    "closure",
+    10,
+    28
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/grammar/closure_extent.lu",
+   "kind": "site",
+   "member": false,
+   "model": [
+    "std.list `sorted_by`",
+    10,
+    15
+   ]
+  },
+  {
+   "fenrir": [
+    "member `e5` of `{integer}`",
+    10,
+    15
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/grammar/intdot_exponent.lu",
+   "kind": "name",
+   "member": false,
+   "model": [
+    "member `e5`",
+    10,
+    15
+   ]
+  },
+  {
+   "fenrir": [
+    "member `s` of `{integer}`",
+    7,
+    15
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/grammar/intdot_member.lu",
+   "kind": "name",
+   "member": false,
+   "model": [
+    "member `s`",
+    7,
     15
    ]
   },
