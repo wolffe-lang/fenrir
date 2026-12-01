@@ -38,6 +38,87 @@ fn refused(p: front.Syntax, code: str) -> Typed {
         row_tags: List[int](), main: -1 }
 }
 
+/// One module the program loads: its directory and its files in name order, with their text.
+struct Loaded { dir: str, key: str, files: List[str], texts: List[str] }
+
+/// One `use` of a directory module, read from its file's own parse: the module's directory under the package root,
+/// its dotted name, and the sites of the item and of its path.
+struct UseSite { dir: str, key: str, at: front.Span, path: front.Span }
+
+/// The first refusal module loading meets, or code "".
+struct Fault { code: str, message: str, at: front.Span }
+
+fn no_fault(file: str) -> Fault {
+    Fault { code: "", message: "", at: front.Span { file: file, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 } }
+}
+
+/// The `use` items of one file, in source order ([gram.item.use]): `use a.b` names the directory `a/b` under `root`.
+/// A file that does not parse names none here; the joined parse reports its error.
+fn uses_of(root: str, file: str, text: str) -> List[UseSite] {
+    let p = front.parse(file, text)
+    var found = List[UseSite]()
+    if p.code != "" || p.root < 0 { return found }
+    var item = p.nodes[p.root].first
+    while item >= 0 {
+        var c = if p.nodes[item].kind == "Item" then p.nodes[item].first else -1
+        while c >= 0 {
+            if p.nodes[c].kind == "Use" {
+                let path = p.nodes[c].first
+                var key = ""
+                var dir = root
+                var segment = p.nodes[path].first
+                while segment >= 0 {
+                    let token = p.nodes[segment].token
+                    let name = p.text[p.tokens[token].span.start..p.tokens[token].span.end]
+                    key = if key == "" then name else key + "." + name
+                    dir = joined(dir, name)
+                    segment = p.nodes[segment].next
+                }
+                (mut found).push(UseSite { dir: dir, key: key, at: copy p.nodes[c].span, path: copy p.nodes[path].span })
+            }
+            c = p.nodes[c].next
+        }
+        item = p.nodes[item].next
+    }
+    found
+}
+
+/// Loads, depth first, every module that module `m`'s files import ([gram.item.use], fenrir#44): a module's files
+/// in name order, its `use` items in source order. `stack` holds the directories on the current path, so a `use` of
+/// one of them closes a cycle (E0303, at that `use`). A module already loaded is not loaded again.
+fn visit(root: str, mut mods: List[Loaded], mut stack: List[str], m: int) -> Fault {
+    var f: int = 0
+    while f < mods[m].files.len {
+        for u in uses_of(root, mods[m].files[f], mods[m].texts[f]) {
+            // `use std.…` names no directory here; the core refuses it by name.
+            if u.key == "std" || u.key.starts_with("std.") { continue }
+            for open in stack {
+                if open == u.dir { return Fault { code: "E0303", message: "importing `{u.key}` here closes a cycle of imports", at: copy u.at } }
+            }
+            var known = false
+            for loaded in mods { if loaded.dir == u.dir { known = true } }
+            if known { continue }
+            let files = directory_files(u.dir, "") else |_| { List[str]() }
+            if files.len == 0 {
+                return Fault { code: "E0301", message: "there is no module named `{u.key}` to import", at: copy u.path }
+            }
+            var texts = List[str]()
+            for file in files {
+                let read = read_source(file)
+                if read.status != 0 { return Fault { code: "E0200", message: "", at: copy u.path } }
+                (mut texts).push(read.text)
+            }
+            (mut mods).push(Loaded { dir: u.dir, key: u.key, files: files, texts: texts })
+            (mut stack).push(u.dir)
+            let fault = visit(root, mut mods, mut stack, mods.len - 1)
+            if fault.code != "" { return fault }
+            let _ = (mut stack).pop()
+        }
+        f += 1
+    }
+    no_fault(root)
+}
+
 /// The typed entry every driver command shares: read `path` and the other files of its module, parse them as one
 /// unit in name order (fenrir#44), then check it (docs/TYPED.md).
 pub fn load(path: str) -> Source {
@@ -64,7 +145,24 @@ pub fn load(path: str) -> Source {
         }
         (mut texts).push(member.text)
     }
-    let p = if files.len == 1 then front.parse(path, got.text) else front.parse_module(path, files, texts)
+    // The modules the entry's module imports, and theirs, each parsed with the rest as one unit, module by module.
+    let root = directory_of(path)
+    var mods = [Loaded { dir: root, key: "", files: files, texts: texts }]
+    var stack = [root]
+    let fault = visit(root, mut mods, mut stack, 0)
+    if fault.code != "" {
+        if fault.code != "E0200" { report(fault.code, fault.message, fault.at) }
+        let p = front.parse(path, got.text)
+        let t = refused(p, fault.code)
+        return Source { syntax: p, typed: t, status: 2 }
+    }
+    var all = List[str]()
+    var all_texts = List[str]()
+    for loaded in mods {
+        for file in loaded.files { (mut all).push(file) }
+        for text in loaded.texts { (mut all_texts).push(text) }
+    }
+    let p = if all.len == 1 then front.parse(path, got.text) else front.parse_module(path, all, all_texts)
     if unreadable {
         let t = refused(p, "E0200")
         return Source { syntax: p, typed: t, status: 2 }
