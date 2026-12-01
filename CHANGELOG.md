@@ -5,7 +5,7 @@
   entry's module, every sibling `.lu` file that is not a standalone entry, and
   parses its files as one unit in name order (fenrir#44). The files share one
   namespace; a name declared in two of them is E0302 in the file that sorts
-  later, and a member's own errors name that member's file, line and column. The
+  later, naming the first declaration's file, and a member's own errors name that member's file, line and column. The
   specification has no modules chapter yet (wolf-lang#1262), so each of these
   behaviours is the one answer wolf and lupin both give. Two corpus rows join the
   core through a record frozen before the change, and three are refused as the
