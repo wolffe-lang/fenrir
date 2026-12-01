@@ -81,6 +81,10 @@
       "how": "names its fixture absolutely, inside a temporary directory",
       "evidence": "source = package / 'hello.lu'"
     },
+    "tests/self_census.py": {
+      "how": "resolves its output root and runs each compile inside its own copy of the source",
+      "evidence": "fenrir, out = a.compiler.resolve(), a.out.resolve()"
+    },
     "tests/strings/corpus.py": {
       "how": "runs the differ at the repository root",
       "evidence": "cwd=ROOT, stdout=stdout"
