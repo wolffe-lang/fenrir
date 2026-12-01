@@ -38,7 +38,9 @@ Fields occupy whole words in declaration order without padding; a struct's
 width is the sum of its fields'.
 
 A module holds UTF-8 blobs, source sites, struct types and functions. A site
-names a nonempty file blob and positive, one-based line and column. Function 0
+names a nonempty file blob and positive, one-based line and column. Blob 0 is the
+entry's path; a member file of the entry's module gets a blob the first time one
+of its sites is lowered, so a one-file program's blobs are unchanged. Function 0
 is the entry, takes no parameters and returns int (the process status).
 Functions have declared parameter and result types, typed stack slots and
 ordered blocks. Block 0's parameters exactly match the function's parameters.
