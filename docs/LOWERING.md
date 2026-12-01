@@ -170,8 +170,16 @@ less one, so an empty list answers the empty variant), `is_empty`, `len` or
 
 **Copies.** A value that owns a list or map, directly or inside a struct,
 tuple, enum, result or caught row, is copied deep where it is stored: pushed,
-written to an element or a map entry, placed in a list literal, assigned to a
-local or field, or passed as an argument. A binding takes the value as it is. A list whose elements
+written to an element or a map entry, placed in a list literal, or assigned to
+a local or field. A binding takes the value as it is. A plain argument (passed
+`read`) is passed as it is: the callee may only read it for the whole call
+(`[mem.tier0.mode.read]`). The callee copies a `read` parameter once, at
+entry, only when its body moves it out or stores it, by the same `reads_only`
+predicate that decides a binding's copy (docs/MEMORY.md); a callee that only
+reads costs no copy. One case keeps the caller's copy: an argument whose root
+a later argument of the same call assigns, or passes `mut` or `take`, or claims
+as a `mut` receiver. When that argument's lend begins is wolf-lang#1275, and
+until it is answered fenrir keeps the answer it gave. A list whose elements
 own no container copies with one whole-list `slice`, one instruction whose
 cost is the words it copies; a list of lists, maps or values holding them
 copies element by element through its helper. The reference's move
