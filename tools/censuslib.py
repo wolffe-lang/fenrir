@@ -60,6 +60,27 @@ class Tree:
         return out
 
 
+def merged(trees):
+    """One tree of a module's files as fenrir parses them (fenrir#44): the files in the order given (name order),
+    each file's items in turn under the first file's root. Lines and columns stay each file's own."""
+    out = Tree.__new__(Tree)
+    out.tokens, out.nodes, roots = [], [], []
+    for t in trees:
+        to, no = len(out.tokens), len(out.nodes)
+        out.tokens += t.tokens
+        out.nodes += [(kind, tok + to, first + no if first >= 0 else -1, nxt + no if nxt >= 0 else -1, line, col)
+                      for kind, tok, first, nxt, line, col in t.nodes]
+        roots.append(t.root + no)
+    out.root = roots[0]
+    items = [c for r in roots for c in out.children(r)]
+    kind, tok, _, nxt, line, col = out.nodes[out.root]
+    out.nodes[out.root] = (kind, tok, items[0] if items else -1, nxt, line, col)
+    for i, c in enumerate(items):
+        k, t2, first, _, ln, cl = out.nodes[c]
+        out.nodes[c] = (k, t2, first, items[i + 1] if i + 1 < len(items) else -1, ln, cl)
+    return out
+
+
 class Out(Exception):
     def __init__(self, what, node):
         super().__init__(what)
@@ -516,13 +537,13 @@ def census(binary, corpus, oracle, prelude):
     recorded = {row['file']: row for row in json.loads(Path(oracle).read_text())['rows']}
     rows = []
     sources = sorted(Path(corpus).rglob('*.lu'))
-    member_dirs = set()
+    members = {}
     from differlib import corpus_rows
     from predictlib import Implemented
     listed = corpus_rows(Path(corpus))
     for entry in listed:
         if entry['member']:
-            member_dirs.add(str(Path(entry['file']).parent))
+            members.setdefault(str(Path(entry['file']).parent), []).append(entry['file'])
     for entry, source in zip(listed, sources):
         assert entry['file'] == source.relative_to(Path(corpus).parent).as_posix(), 'enumeration order'
         o = recorded[entry['file']]
@@ -533,6 +554,16 @@ def census(binary, corpus, oracle, prelude):
         every = []
         if ast_status == 0:
             tree = Tree(ast_out.decode())
+            siblings = [] if entry['member'] else members.get(str(Path(entry['file']).parent), [])
+            if siblings:
+                # The entry and its directory's members form one module (fenrir#44): classify them as one tree, in
+                # name order, as fenrir parses them. A member that does not parse is fenrir's refusal to report.
+                parts = {source.name: tree}
+                for name in siblings:
+                    status, out, _ = run(binary, 'ast', Path(corpus).parent / name)
+                    if status == 0:
+                        parts[Path(name).name] = Tree(out.decode())
+                tree = merged([parts[k] for k in sorted(parts)])
             construct, where = Classify(tree, names).run()
             if construct is not None:
                 extended, beyond = scope_blocker(tree, names)
@@ -544,9 +575,6 @@ def census(binary, corpus, oracle, prelude):
         elif entry['member']:
             cls, construct, where = 'out-of-core', 'module member', None
             every = [['other:module member', None, None]]
-        elif str(Path(entry['file']).parent) in member_dirs:
-            cls, construct, where = 'out-of-core', 'a module of several files', None
-            every = [['other:a module of several files', None, None]] + every
         elif construct is not None and extended is not None:
             cls, construct, where = 'out-of-core', extended, beyond
         elif verdict == 'refused':
