@@ -1,5 +1,12 @@
 ## Unreleased
 
+- A bare `return` from a function whose result is `()` with an error row lowers
+  as the ok half; it was an internal error (FIR_ARITY) in the FIR verifier. The
+  resolver's scopes are made where they are declared. With these, fenrir types,
+  lowers and assembles its whole own source once the host I/O builtins its
+  drivers call are stubbed in a copy, and a gate step (`tests/self_census.py`)
+  holds it there, running the self-compiled FIR on fenrir's interpreter.
+
 - An error row may name an imported module's `error` alias, `T ! name.Alias`,
   also inside a braced row (fenrir#44). A private alias is E0304 at the start of
   the path, as both released tools report it, so `rows/negative/error_alias_private`
