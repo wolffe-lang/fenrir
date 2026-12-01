@@ -9,8 +9,15 @@ in assembly or FIR text; every other row must equal its seal byte for byte. So a
 binding, a match arm binding or a list read that only reads emits nothing new, and the
 rows that do change are exactly the ones read in advance as needing a copy.
 
-  own_value_delta.py capture --compiler OLD --compiler-head SHA --out BASELINE.json
-  own_value_delta.py check --compiler NEW [--baseline ...] [--changes ...]
+A later stage that moves emission on purpose gets its own dated pair, captured with the
+compiler at its base and committed before its source change, and never edits an earlier
+pair. Its check holds its own list exact against its own seal; an earlier seal's check
+reads the later list with `--also-allowed`, taking only the rows that seal holds.
+Stage 9 (plain arguments passed as they are) is `own-value-stage9-baseline.json` and
+`own-value-stage9-changes.json`, over every core row of the census at its base.
+
+  own_value_delta.py capture --compiler OLD --compiler-head SHA --out BASELINE.json [--scope TEXT]
+  own_value_delta.py check --compiler NEW [--baseline ...] [--changes ...] [--also-allowed LIST ...]
   own_value_delta.py selftest
 """
 import argparse
@@ -45,7 +52,10 @@ def core_rows(census):
     return sorted(r['file'] for r in table['rows'] if r['cls'] == 'core')
 
 
-def capture(compiler, compiler_head, census, out):
+SCOPE = 'every core row before fenrir#31: assembly and FIR text of the compiler before the change'
+
+
+def capture(compiler, compiler_head, census, out, scope=SCOPE):
     assert not out.exists(), 'never overwrite a sealed capture'
     sealed = []
     for name in core_rows(census):
@@ -56,7 +66,7 @@ def capture(compiler, compiler_head, census, out):
                            asm_sha256=digest(asm), fir_sha256=digest(emit(compiler, 'fir', source))))
         print('PASS own-value-capture ' + name, flush=True)
     out.write_text(json.dumps(dict(
-        format=1, scope='every core row before fenrir#31: assembly and FIR text of the compiler before the change',
+        format=1, scope=scope,
         baseline_compiler_sha256=digest(Path(compiler).read_bytes()), baseline_compiler_head=compiler_head,
         source_argument_prefix=str(PREFIX) + '/', rows=sealed), indent=1, sort_keys=True) + '\n')
     print(f'PASS own-value-capture rows={len(sealed)}', flush=True)
@@ -87,14 +97,26 @@ def load_changes(path):
     return set(names)
 
 
-def check(compiler, baseline, changes):
+def further(later, held):
+    """The rows of a later stage's list that an earlier seal takes as allowed: only those it holds."""
+    return set(later) & set(held)
+
+
+def check(compiler, baseline, changes, also=()):
     sealed = json.loads(Path(baseline).read_text())
     allowed = load_changes(changes)
-    unknown = allowed - {r['file'] for r in sealed['rows']}
+    held = {r['file'] for r in sealed['rows']}
+    unknown = allowed - held
     failed, moved_count = [], 0
     if unknown:
         failed.append('listed rows outside the seal: ' + ', '.join(sorted(unknown)))
         print('FAIL own-value-delta ' + failed[-1], flush=True)
+    for later in also:
+        # A later stage's list allows further changes, but only of the rows this seal holds.
+        taken = further(load_changes(later), held)
+        print(f'PASS own-value-delta also-allowed {Path(later).name}: {len(taken)} of its rows are held by this seal',
+              flush=True)
+        allowed |= taken
     for row in sealed['rows']:
         source = PREFIX / row['file']
         asm = emit(compiler, 'asm', source)
@@ -129,6 +151,8 @@ def selftest():
     problems, _ = judge(row, set(), b'asm', b'asm-again', b'fir', b'src')
     assert 'nondeterministic assembly' in problems
     print('PASS own-value-selftest-nondeterminism-fails', flush=True)
+    assert further({'corpus/a.lu', 'corpus/new.lu'}, {'corpus/a.lu', 'corpus/b.lu'}) == {'corpus/a.lu'}
+    print('PASS own-value-selftest-later-list-takes-only-held-rows', flush=True)
 
 
 def main():
@@ -140,6 +164,8 @@ def main():
     parser.add_argument('--out', type=Path)
     parser.add_argument('--baseline', type=Path, default=BASELINE)
     parser.add_argument('--changes', type=Path, default=CHANGES)
+    parser.add_argument('--also-allowed', type=Path, action='append', default=[])
+    parser.add_argument('--scope', default=SCOPE)
     a = parser.parse_args()
     selftest()
     if a.mode == 'selftest':
@@ -148,9 +174,9 @@ def main():
         print('FAIL own-value-delta: build the compiler first (not a skip)', flush=True)
         return 1
     if a.mode == 'capture':
-        capture(a.compiler.resolve(), a.compiler_head, a.census, a.out.resolve())
+        capture(a.compiler.resolve(), a.compiler_head, a.census, a.out.resolve(), a.scope)
         return 0
-    return check(a.compiler.resolve(), a.baseline, a.changes)
+    return check(a.compiler.resolve(), a.baseline, a.changes, a.also_allowed)
 
 
 if __name__ == '__main__':
