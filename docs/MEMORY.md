@@ -362,7 +362,35 @@ what 32 more rows built and never walked cost (0 bytes for the walk), and walked
 by a loop that stores through its binding they cost 32 copies of one row more
 (160 bytes each for a two-element `List[int]` row).
 `tests/backend/own_value_delta.py` holds the 444 earlier core rows to their sealed
-emission except the six listed before the change.
+emission except the six listed before the change, and the rows a later stage lists.
+
+A plain argument is passed as it is (fenrir#44, stage 9; `[mem.tier0.mode.read]`):
+the callee copies a `read` parameter once, at entry, only when `reads_only` finds its
+body moving it out or storing it, so a call that only reads costs nothing new.
+`tests/memory/arguments.py` holds four cost rows to both references and to a bound
+on the interpreter's charged bytes (`interpret --costs`, docs/FIR.md); the six corpus
+programs that return or store their `read` parameter to lupin's answer, which guards
+the callee's copy (wolf refuses them with E1002, a named difference: wolf-interp#402,
+wolf-interp#404); and the open row of wolf-lang#1275, a place passed `read` and
+written by a later argument of the same call, to the answer fenrir gave before, `2`.
+
+Stage 9 moves emission on purpose, so it has its own dated records, committed before
+its source change and never edited after it.
+`tests/backend/own-value-stage9-baseline.json` seals all 519 core rows at its base;
+the 75 core rows added after the earlier seal had no seal before it.
+`tests/backend/own-value-stage9-changes.json` lists the 61 rows it changes, each one
+equal to its base once the removed caller copies and the added entry copies are taken
+out. Each listed row also carries its base FIR digest, its opcode counts there and
+the change in them, and the call count of each of its functions before the copy
+helpers with the change in those, and must move by exactly that change: an added
+instruction, an undone removal, or a call moved to another function is red even on a
+row allowed to move. Four rows move a copy from a caller into its callee with the
+opcode counts unchanged; for them the per-function calls are what tell that move
+from any other edit (one call fewer in the caller, one more in the callee). Its check holds that list
+exact, and the earlier check reads it as further allowed changes for the 59 of its
+own rows. `read-argument`'s record
+(`tests/memory/own-values-stage9-seal.json`) starts from the earlier seal, and the row
+must lose exactly one `call`, the caller's copy of `total(row)`, and nothing else.
 
 A run row fenrir refuses while the reference accepts it is a `named-refusal`
 only by name: `tests/types/core-refusals.json` lists the row, the exact code
