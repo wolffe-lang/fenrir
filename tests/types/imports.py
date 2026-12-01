@@ -193,7 +193,7 @@ CASES = [
                    'fn main() {\n    print("{probe("abc") else 0}")\n}\n',
         'disk/d.lu': PRIVATE_DISK,
     }, None),
-    # A list made by an imported module's function is made where it is declared ([mem.region.escape], stage 7).
+    # A list made by an imported module's fresh function is made where the call is (docs/LOWERING.md).
     ('imported-call-result', 'run', {
         'main.lu': ENTRY + 'use lists\n\nfn main() {\n    var out = List[str]()\n    region s {\n'
                    '        var xs = lists.fresh()\n        region t {\n            (mut xs).push(copy "z{3}")\n'
