@@ -472,11 +472,21 @@ def run(binary, mode, path, timeout=30, where=None):
     if found and named:
         found.append(named.group(1))
     if where is not None:
-        # The file fenrir's first error names, when it is not the one it was given: a module member (fenrir#44).
-        site = re.search(r'^(\S+):\d+:\d+: error\[', text, re.M)
-        if site and Path(site.group(1)).name != Path(path).name:
-            where.append(Path(site.group(1)).name)
+        named_file = error_file(text, path)
+        if named_file is not None:
+            where.append(named_file)
     return r.returncode, r.stdout, found
+
+
+def error_file(text, path):
+    """The file fenrir's first error names, relative to the entry's directory, when it is not the entry: a member of
+    the entry's module or a file of an imported one (fenrir#44), spelled as the oracle's record spells it."""
+    import os
+    site = re.search(r'^(\S+):\d+:\d+: error\[', text, re.M)
+    if not site:
+        return None
+    named = os.path.relpath(site.group(1), os.path.dirname(str(path)) or '.')
+    return None if named == Path(path).name else Path(named).as_posix()
 
 
 def position(data, offset):
