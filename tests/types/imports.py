@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Several-file modules, stage 2: imports of directory modules under the package root (`[gram.item.use]`, D32).
+
+`use NAME` binds the module of the directory `NAME` beside the entry, `use outer.inner` the one under `outer/`, and
+`use … as alias` binds it under another name. A `pub` item of that module is reached as `NAME.item`; a private one is
+E0304. An import used nowhere in its file is E0305, and modules that import each other are E0303.
+
+The specification gives the syntax of `use` (`[gram.item.use]`), E0305 (10-types) and E0304 for statics
+(`[mem.static.4]`). The rest has no chapter yet (wolf-lang#1262): how `use` finds a directory, nested paths, the
+cycle error, and E0304 for a function. Those rows are spec-silent. Their oracle is the one answer wolf 0.2.42
+(`wolf run`) and lupin 0.1.63 (`conform-run`) both give for the same tree, recorded here and rechecked by
+`--reference`. A shape where the two tools disagree is not a row: an import used from another file of the module
+that does not import it (wolf-interp#398), and a field without `pub` read from another module (wolf-lang#1267), stay
+out until they are ruled.
+
+Kinds:
+- `run`: fenrir compiles the entry with the modules it imports and runs it on the engine; the output is the
+  references'. The FIR's blob 0 names the entry (fenrir's own facet).
+- `refuse`: fenrir refuses with the code, in the file, at the line and column the references report.
+
+  imports.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+ENTRY = '//! check: run(exit=0)\n//! phase: run\n'
+AREA = 'pub fn area(side: int) -> int {\n    side * side\n}\n'
+
+# (name, kind, files {path: text}; the entry is main.lu, answer: stdout for `run`, None for `refuse`)
+CASES = [
+    ('use-sibling-dir', 'run', {
+        'main.lu': ENTRY + 'use geometry\n\nfn main() {\n    print("{geometry.area(3)}")\n}\n',
+        'geometry/shapes.lu': AREA,
+    }, '9\n'),
+    ('use-two-files-in-module', 'run', {
+        'main.lu': ENTRY + 'use geometry\n\nfn main() {\n    print("{geometry.area(3) + geometry.twice(2)}")\n}\n',
+        'geometry/shapes.lu': AREA,
+        'geometry/more.lu': 'pub fn twice(n: int) -> int {\n    helper(n) * 2\n}\nfn helper(n: int) -> int {\n    n\n}\n',
+    }, '13\n'),
+    ('module-private-inside', 'run', {
+        'main.lu': ENTRY + 'use vault\n\nfn main() {\n    print("{vault.open()}")\n}\n',
+        'vault/keys.lu': 'fn secret() -> int {\n    41\n}\npub fn open() -> int {\n    secret() + 1\n}\n',
+    }, '42\n'),
+    ('pub-struct-field', 'run', {
+        'main.lu': ENTRY + 'use geometry\n\nfn main() {\n    let p = geometry.Point { x: 3, y: 4 }\n'
+                   '    print("{p.x + geometry.norm1(p)}")\n}\n',
+        'geometry/point.lu': 'pub struct Point { pub x: int, pub y: int }\n'
+                             'pub fn norm1(p: Point) -> int {\n    p.x + p.y\n}\n',
+    }, '10\n'),
+    ('use-nested', 'run', {
+        'main.lu': ENTRY + 'use outer.inner\n\nfn main() {\n    print("{inner.five()}")\n}\n',
+        'outer/inner/five.lu': 'pub fn five() -> int {\n    5\n}\n',
+    }, '5\n'),
+    ('use-alias', 'run', {
+        'main.lu': ENTRY + 'use geometry as g\n\nfn main() {\n    print("{g.area(2)}")\n}\n',
+        'geometry/shapes.lu': AREA,
+    }, '4\n'),
+    ('leaf-twins', 'run', {
+        'main.lu': ENTRY + 'use fmt.float\nuse math.float as mfloat\n\nfn main() {\n'
+                   '    print("{float.probe(1)} {mfloat.probe(1)}")\n}\n',
+        'fmt/float/float.lu': 'use math.float as mf\n\npub fn probe(v: int) -> int {\n    mf.probe(v) + 10\n}\n',
+        'math/float/float.lu': 'pub fn probe(v: int) -> int {\n    v + 2\n}\n',
+    }, '13 3\n'),
+    ('mut-across-modules', 'run', {
+        'main.lu': ENTRY + 'use lists\n\nfn main() {\n    var xs = [1, 2]\n    lists.grow(mut xs)\n'
+                   '    print("{xs.len} {xs[2]}")\n}\n',
+        'lists/grow.lu': 'pub fn grow(mut xs: List[int]) {\n    (mut xs).push(9)\n}\n',
+    }, '3 9\n'),
+    ('for-binding-across-modules', 'run', {
+        'main.lu': ENTRY + 'use lists\n\nfn main() {\n    var total = 0\n    for row in [[1, 2], [3]] {\n'
+                   '        total += lists.sum(row)\n    }\n    print("{total}")\n}\n',
+        'lists/sum.lu': 'pub fn sum(xs: List[int]) -> int {\n    var t = 0\n    for x in xs {\n        t += x\n'
+                        '    }\n    t\n}\n',
+    }, '6\n'),
+    ('private-item', 'refuse', {
+        'main.lu': ENTRY + 'use vault\n\nfn main() {\n    print("{vault.secret()}")\n}\n',
+        'vault/keys.lu': 'fn secret() -> int {\n    41\n}\npub fn open() -> int {\n    secret()\n}\n',
+    }, None),
+    ('unused-import', 'refuse', {
+        'main.lu': ENTRY + 'use tools\n\nfn main() {\n    print("0")\n}\n',
+        'tools/kit.lu': 'pub fn sharpen() -> int {\n    1\n}\n',
+    }, None),
+    ('cycle', 'refuse', {
+        'main.lu': ENTRY + 'use alpha\n\nfn main() {\n    print("{alpha.ping(3)}")\n}\n',
+        'alpha/a.lu': 'use beta\n\npub fn ping(n: int) -> int {\n    if n == 0 { 0 } else { beta.pong(n - 1) }\n}\n',
+        'beta/b.lu': 'use alpha\n\npub fn pong(n: int) -> int {\n    if n == 0 { 1 } else { alpha.ping(n - 1) }\n}\n',
+    }, None),
+]
+
+# The answer both references give for each `refuse` row, [file, code, line, column], as measured.
+REFUSALS = {
+    'private-item': ['main.lu', 'E0304', 6, 19],
+    'unused-import': ['main.lu', 'E0305', 3, 5],
+    'cycle': ['beta/b.lu', 'E0303', 1, 1],
+}
+
+def run(argv, cwd, timeout=300):
+    return subprocess.run([str(a) for a in argv], cwd=cwd, capture_output=True, timeout=timeout)
+
+
+def tree(out, name, files):
+    work = out / name
+    if work.exists():
+        for old in sorted(work.rglob('*'), reverse=True):
+            old.unlink() if old.is_file() else old.rmdir()
+    work.mkdir(parents=True, exist_ok=True)
+    for path, text in files.items():
+        (work / path).parent.mkdir(parents=True, exist_ok=True)
+        (work / path).write_text(text)
+    return work
+
+
+def wolf_site(stderr):
+    """wolf's first error, warnings skipped: [file, code, line, column] from its `-->` line."""
+    text = stderr.decode(errors='replace')
+    m = re.search(r'^error\[([EF]\d{4})\][^\n]*\n\s*-->\s*(?:\./)?([\w./]+\.lu):(\d+):(\d+)', text, re.M)
+    return [m.group(2), m.group(1), int(m.group(3)), int(m.group(4))] if m else None
+
+
+def lupin_site(seen, work):
+    """lupin's first error: [file, code, line, column], its span placed in the file its record names."""
+    errors = [d for d in seen.get('diagnostics') or [] if d.get('severity') == 'error']
+    if not errors:
+        return None
+    first = min(errors, key=lambda d: (d.get('file', 0), d['span'][0]))
+    name = (seen.get('files') or ['main.lu'])[first.get('file', 0)]
+    prefix = (work / name).read_bytes()[:first['span'][0]].decode(errors='replace')
+    return [name, first['code'], prefix.count('\n') + 1, len(prefix) - (prefix.rfind('\n') + 1) + 1]
+
+
+def fenrir_site(stderr):
+    """fenrir's first diagnostic, `FILE:LINE:COLUMN: error[CODE]`, as [file, code, line, column]."""
+    m = re.search(rb'^(?:\./)?([\w./]+\.lu):(\d+):(\d+): error\[([EF]\d{4})\]', stderr, re.M)
+    return [m.group(1).decode(), m.group(4).decode(), int(m.group(2)), int(m.group(3))] if m else None
+
+
+def reference(out):
+    failures = 0
+    for name, kind, files, answer in CASES:
+        work = tree(out / 'reference', name, files)
+        native = run([ROOT / '.wolf-bin/wolf', 'run', '--no-cache', 'main.lu'], work)
+        interp = run([ROOT / '.wolf-bin/lupin', 'conform-run', '--json', 'main.lu'], work)
+        try:
+            seen = json.loads(interp.stdout)
+        except (ValueError, TypeError):
+            seen = {}
+        if kind == 'run':
+            ok = native.returncode == 0 and native.stdout.decode(errors='replace') == answer \
+                and seen.get('verdict') == 'exit(0)' and (seen.get('stdout_inline') or '') == answer
+            detail = f'wolf {native.returncode} {native.stdout[:80]!r} {native.stderr[:200]!r}; lupin {seen!r:.300}'
+        else:
+            want = REFUSALS.get(name)
+            got, theirs = wolf_site(native.stderr), lupin_site(seen, work)
+            ok = native.returncode != 0 and got == want and theirs == want and seen.get('verdict') == f'fail({want[1]})'
+            detail = f'wolf {got}, lupin {theirs} {seen.get("verdict")} (recorded {want})'
+        print(('PASS' if ok else 'FAIL') + f' imports-reference-{name}' + ('' if ok else ': ' + detail), flush=True)
+        failures += not ok
+    return failures
+
+
+def check(compiler, engine, out):
+    failures = 0
+    for name, kind, files, answer in CASES:
+        work = tree(out, name, files)
+        fir = run([compiler, '--emit=fir', 'main.lu'], work)
+        if kind == 'refuse':
+            want = REFUSALS.get(name)
+            got = fenrir_site(fir.stderr)
+            ok = fir.returncode != 0 and got == want
+            print(('PASS' if ok else 'FAIL') + f' imports-{name}-{engine} {want}'
+                  + ('' if ok else f': exit {fir.returncode} {got} {fir.stderr[:200]!r}'), flush=True)
+            failures += not ok
+            continue
+        if fir.returncode != 0:
+            print(f'FAIL imports-{name}-{engine} fenrir exit {fir.returncode}: {fir.stderr[:240]!r}', flush=True)
+            failures += 1
+            continue
+        blobs = [bytes.fromhex(line[5:]).decode(errors='replace')
+                 for line in fir.stdout.decode(errors='replace').splitlines() if line.startswith('blob ')]
+        if blobs[:1] != ['main.lu']:
+            print(f'FAIL imports-{name}-{engine} FIR blob 0 is {blobs[:1]}, not the entry main.lu', flush=True)
+            failures += 1
+            continue
+        if engine == 'interpreter':
+            (work / 'main.fir').write_bytes(fir.stdout)
+            r = run([compiler, 'interpret', 'main.fir', '--steps', '1000000', '--bytes', str(16 << 20),
+                     '--report', 'outcome.txt'], work)
+            outcome = (work / 'outcome.txt').read_text() if (work / 'outcome.txt').is_file() else None
+        else:
+            built = run([compiler, 'build', 'main.lu', '-o', 'program'], work)
+            if built.returncode != 0:
+                print(f'FAIL imports-{name}-{engine} build exit {built.returncode}: {built.stderr[:240]!r}', flush=True)
+                failures += 1
+                continue
+            r = run([work / 'program'], work)
+            outcome = f'exit {r.returncode}\n'
+        ok = r.returncode == 0 and outcome == 'exit 0\n' and r.stdout.decode(errors='replace') == answer
+        print(('PASS' if ok else 'FAIL') + f' imports-{name}-{engine}'
+              + ('' if ok else f': exit {r.returncode} {outcome!r} {r.stdout[:120]!r}, wanted {answer!r}'), flush=True)
+        failures += not ok
+    print(f'imports: {len(CASES)} rows on the {engine}, {failures} failed', flush=True)
+    return failures
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('mode', choices=('check',))
+    p.add_argument('--compiler', type=Path, required=True)
+    p.add_argument('--engine', choices=('interpreter', 'native'), required=True)
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--reference', action='store_true')
+    a = p.parse_args()
+    out = a.out.resolve()
+    failures = reference(out) if a.reference else 0
+    failures += check(a.compiler.resolve(), a.engine, out)
+    return 1 if failures else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
