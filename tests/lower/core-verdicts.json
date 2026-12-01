@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 505
+    "same": 507
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 499,
-    "same": 499
+    "run_rows": 501,
+    "same": 501
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -1711,8 +1711,18 @@
       "verdict": "same"
     },
     {
+      "expected": "run(exit=0, stdout=\"42\")",
+      "file": "corpus/resolve/bare_sibling/pair.lu",
+      "verdict": "same"
+    },
+    {
       "expected": "run(exit=2)",
       "file": "corpus/resolve/enum_variant_case_distinct.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0)",
+      "file": "corpus/resolve/forward/main.lu",
       "verdict": "same"
     },
     {
