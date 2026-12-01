@@ -83,26 +83,35 @@ fn sorts_before(a: str, b: str) -> bool {
     x.len < y.len
 }
 
-/// The files of `path`'s module, in name order: `path` itself and every sibling `.lu` file that is not a standalone
-/// entry ([conf.directive.standalone]; fenrir#44). A one-file program answers `path` alone. The named file is its
-/// own root module whatever its markers.
-fn module_files(path: str) -> List[str] ! {unreadable} {
+/// The directory part of `path`: "" for a bare file name, "/" for a file at the root.
+fn directory_of(path: str) -> str {
     let pb = path.bytes()
     var cut: int = -1
     var i: int = 0
     while i < pb.len { if pb[i] as int == 47 { cut = i }; i += 1 }
-    let dir = if cut < 0 then "." else if cut == 0 then "/" else path[0..cut]
-    let own = path[cut + 1..path.len]
-    let names = fs_read_dir(dir) else |_| { return unreadable }
-    var files = [path]
+    if cut < 0 then "" else if cut == 0 then "/" else path[0..cut]
+}
+
+/// `name` in directory `dir`, spelled as module formation spells every path: a bare name when `dir` is "".
+fn joined(dir: str, name: str) -> str {
+    if dir == "" then name else if dir == "/" then "/" + name else dir + "/" + name
+}
+
+/// The files of the module in directory `dir`, in name order: every `.lu` file that is not a standalone entry
+/// ([conf.directive.standalone]; fenrir#44), and `entry` (a file of `dir`, or "") whatever its markers, since the
+/// named file is its own root module.
+fn directory_files(dir: str, entry: str) -> List[str] ! {unreadable} {
+    let names = fs_read_dir(if dir == "" then "." else dir) else |_| { return unreadable }
+    var files = List[str]()
+    if entry != "" { (mut files).push(entry) }
     for name in names {
         let nb = name.bytes()
-        if name == own || !bytes_at(nb, nb.len - 3, ".lu") { continue }
-        let sibling = if cut < 0 then name else if dir == "/" then "/" + name else dir + "/" + name
-        let body = fs_read_text(sibling) else |_| { return unreadable }
+        let file = joined(dir, name)
+        if file == entry || !bytes_at(nb, nb.len - 3, ".lu") { continue }
+        let body = fs_read_text(file) else |_| { return unreadable }
         if standalone(name, body) { continue }
         // Kept in name order: the paths share their directory, so the whole path orders as the name does.
-        (mut files).push(sibling)
+        (mut files).push(file)
         var at = files.len - 1
         while at > 0 && sorts_before(files[at], files[at - 1]) {
             let held = files[at - 1]
@@ -111,5 +120,12 @@ fn module_files(path: str) -> List[str] ! {unreadable} {
             at -= 1
         }
     }
+    files
+}
+
+/// The files of `path`'s module, in name order: `path` itself and every sibling `.lu` file that is not a standalone
+/// entry. A one-file program answers `path` alone.
+fn module_files(path: str) -> List[str] ! {unreadable} {
+    let files = directory_files(directory_of(path), path) else |_| { return unreadable }
     files
 }
