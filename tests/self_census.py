@@ -84,7 +84,7 @@ def stubbed_copy(dest, args=None, program=None):
                 body = literal(program)
             head = f'fn {n}(' + ', '.join(f'a{i}: {p}' for i, p in enumerate(params)) + f') -> {result} {{'
             lines += [head] + ([f'    {body}'] if body else []) + ['}']
-        (d / STUB).write_text('\n'.join(lines) + '\n')
+        (d / 'zz_host_stub.lu').write_text('\n'.join(lines) + '\n')
         added[d.relative_to(dest).as_posix() if d != dest else '(root)'] = names
     return added
 
