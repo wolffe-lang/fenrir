@@ -1,5 +1,11 @@
 ## Unreleased
 
+- An error row may name an imported module's `error` alias, `T ! name.Alias`,
+  also inside a braced row (fenrir#44). A private alias is E0304 at the start of
+  the path, as both released tools report it, so `rows/negative/error_alias_private`
+  now refuses as the oracle does. fenrir now stops on its own source at
+  resolution, at the prelude's `env_args`.
+
 - A type of an imported module is a type argument too (fenrir#44):
   `List[name.Type]()`, `Map[str, name.Type]()`, nested, in a tuple, through an
   alias, and as a field's type. One corpus row joins the core through a record
