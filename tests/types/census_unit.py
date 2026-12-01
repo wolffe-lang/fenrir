@@ -44,6 +44,69 @@ class Gate(unittest.TestCase):
         self.assertEqual(censuslib.Classify(tree, set()).run(), ('`enum`', [1, 1]))
 
 
+class ModuleLoading(unittest.TestCase):
+    """fenrir#44: the census loads an entry's modules as fenrir does, to classify them as one tree."""
+    @staticmethod
+    def tree(*items):
+        """A Tree of top-level items from (kind, text, children) specs; ('@', text) is a bare token, no node."""
+        out = censuslib.Tree.__new__(censuslib.Tree)
+        out.tokens, out.nodes = [], []
+        def add(spec):
+            kind, text, children = spec
+            if kind == '@':
+                out.tokens.append((text, text))
+                return None
+            tok = len(out.tokens)
+            out.tokens.append((text if text in ('use', 'pub', 'fn', 'struct') else 'ident', text))
+            ident = len(out.nodes)
+            out.nodes.append([kind, tok, -1, -1, 1, 1])
+            ids = [c for c in (add(c) for c in children) if c is not None]
+            if ids:
+                out.nodes[ident][2] = ids[0]
+            for a, b in zip(ids, ids[1:]):
+                out.nodes[a][3] = b
+            return ident
+        out.root = add(('Unit', '', [('Item', '', [item]) if item[0] != 'Item' else item for item in items]))
+        out.nodes = [tuple(n) for n in out.nodes]
+        return out
+
+    @staticmethod
+    def use(*path, after=()):
+        return ('Use', 'use', [('Path', '', [('Name', p, []) for p in path])] + list(after))
+
+    @staticmethod
+    def fn(name, public=0):
+        vis = [] if not public else [('Visibility', 'pub', [('Name', 'pkg', [])] if public == 2 else [])]
+        return ('Item', '', vis + [('Function', 'fn', [('Name', name, []), ('Parameters', '', []), ('Block', '', [])])])
+
+    def test_an_entry_loads_its_imports_depth_first_and_labels_the_uses_fenrir_refuses(self):
+        main = self.tree(self.use('geometry'), self.use('std', 'fs'), self.use('geometry', 'area'),
+                         self.use('g2', after=[('@', '.', []), ('@', '{', []), ('Name', 'x', [])]),
+                         self.use('geometry', after=[('@', 'as', []), ('Name', 'g', [])]), self.fn('main'))
+        shapes = self.tree(self.fn('area', 1), self.fn('hidden'), self.fn('p', 2),
+                           ('Item', '', [('Visibility', 'pub', []), ('Struct', 'struct', [('Name', 'P', [])])]))
+        asts = {'main.lu': main, 'geometry/s.lu': shapes, 'g2/x.lu': self.tree(self.fn('x', 1))}
+        dirs = {'': ['main.lu'], 'geometry': ['geometry/s.lu'], 'g2': ['g2/x.lu']}
+        tree, files = censuslib.module_tree(['main.lu'], lambda f: asts.get(f), lambda d: dirs.get(d, []))
+        self.assertEqual(files, ['main.lu', 'geometry/s.lu'])
+        items = {'area': ('function', 1), 'hidden': ('function', 0), 'p': ('function', 2), 'P': ('struct', 1)}
+        self.assertEqual(tree.imports, {'geometry': items, 'g': items})
+        labels = sorted(tree.use_labels.values())
+        self.assertEqual(labels, ['other:`use std`', 'other:`use` of an item', 'other:`use` of items'])
+        uses = [i for i, n in enumerate(tree.nodes) if n[0] == 'Use']
+        self.assertEqual(sorted(tree.use_labels), [uses[1], uses[2], uses[3]])
+
+    def test_a_cycle_is_loaded_once_and_a_missing_module_binds_nothing(self):
+        asts = {'main.lu': self.tree(self.use('alpha'), self.use('nowhere'), self.fn('main')),
+                'alpha/a.lu': self.tree(self.use('beta'), self.fn('ping', 1)),
+                'beta/b.lu': self.tree(self.use('alpha'), self.fn('pong', 1))}
+        dirs = {'': ['main.lu'], 'alpha': ['alpha/a.lu'], 'beta': ['beta/b.lu']}
+        tree, files = censuslib.module_tree(['main.lu'], lambda f: asts.get(f), lambda d: dirs.get(d, []))
+        self.assertEqual(files, ['main.lu', 'alpha/a.lu', 'beta/b.lu'])
+        self.assertEqual(sorted(tree.imports), ['alpha', 'beta'])
+        self.assertEqual(tree.use_labels, {})
+
+
 class LaterUnits(unittest.TestCase):
     """tests/types/pin_delta.py: the language deltas over one ledger, by issue."""
     def test_two_deltas_of_one_issue_are_joined(self):
