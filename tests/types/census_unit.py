@@ -44,6 +44,27 @@ class Gate(unittest.TestCase):
         self.assertEqual(censuslib.Classify(tree, set()).run(), ('`enum`', [1, 1]))
 
 
+class Modules(unittest.TestCase):
+    """fenrir#44: a module's files are classified as one tree, as fenrir parses them."""
+    @staticmethod
+    def unit(name, spelling):
+        return censuslib.Tree(f'ast/1 "{name}" root=0\n'
+                              f'token 0 ident 3 4 1 4 1 5 "{spelling}"\n'
+                              'node 0 Unit 0 1 1 -1 0 9 1 1 1 9\n'
+                              'node 1 Item 0 -1 -1 -1 0 9 1 1 1 9\n')
+
+    def test_merged_puts_every_file_item_under_one_root_in_order(self):
+        tree = censuslib.merged([self.unit('a.lu', 'first'), self.unit('b.lu', 'second')])
+        items = tree.children(tree.root)
+        self.assertEqual([tree.kind(c) for c in items], ['Item', 'Item'])
+        self.assertEqual([tree.spell(c) for c in items], ['first', 'second'])
+        self.assertEqual(tree.children(items[1]), [])
+
+    def test_one_file_merges_to_itself(self):
+        tree = censuslib.merged([self.unit('a.lu', 'only')])
+        self.assertEqual([tree.spell(c) for c in tree.children(tree.root)], ['only'])
+
+
 class NamedDifferences(unittest.TestCase):
     """tests/types/core-differences.json: a row fenrir types that differs on an engine until a named step lands."""
     def listed(self, *files, count=None):
