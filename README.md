@@ -40,20 +40,19 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 507 core rows, 501 of them run rows; all
-507 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 518 core rows, 512 of them run rows; all
+518 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **58.05% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
+That is **59.33% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
 46 of those rows are `corpus/grammar/` entries fenrir once read as one module, because a
 byte order mark and a `#!` line hid two siblings' headers; they enter through a
 [frozen correction](tests/types/standalone-correction.json), named before the fix.
 Two more are modules of two files in one directory, which fenrir reads and parses as one unit
 ([fenrir#44](https://github.com/wolffe-lang/fenrir/issues/44)); they enter through a
-[frozen record](tests/types/fn44-language-delta.json), named before the source change. fenrir
-also compiles `use` of another directory module ([its rows](tests/types/imports.py)). No corpus
-row enters the core through imports yet: twelve that fenrir now compiles are
-[held by name](tests/types/held-rows.json) for a later stage. fenrir does not yet compile its
-own source.
+[frozen record](tests/types/fn44-language-delta.json), named before the source change. Eleven
+more `use` a directory module ([its rows](tests/types/imports.py)); they enter through a
+[second record](tests/types/fn44-imports-language-delta.json), named before the census learned
+imports. fenrir does not yet compile its own source.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
 that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
