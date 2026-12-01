@@ -429,6 +429,15 @@ fn resolve_type_argument(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int) {
         while a >= 0 && r.code == "" { resolve_type_argument(s, mut r, sc, a); a = next_of(s, a) }
         return
     }
+    if k == "Member" {
+        // `module.Type`: a type of an imported module, through the file's import (fenrir#44).
+        let base = first_of(s, n)
+        if !qualified(s, mut r, sc, n) { fail(mut r, "E0301", "nothing named `{spell_of(s, base)}` is in scope", base); return }
+        if r.code == "" && !type_decl(r.decls[r.node_decl[n]].kind) {
+            fail(mut r, "E0301", "`{spell_of(s, last_of(s, n))}` is a function, not a type", last_of(s, n))
+        }
+        return
+    }
     if k != "Name" { resolve_type(s, mut r, sc, n); return }
     let id = r.node_name[n]
     let text = spell_of(s, n)
