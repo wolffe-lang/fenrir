@@ -10,7 +10,7 @@
   ],
   [
    "`use`",
-   46
+   47
   ],
   [
    "`trait`",
@@ -86,10 +86,6 @@
   ],
   [
    "`unsafe`",
-   6
-  ],
-  [
-   "a module of several files",
    6
   ],
   [
@@ -474,18 +470,18 @@
   ]
  ],
  "counts": {
-  "core": 505,
+  "core": 507,
   "files": 1409,
   "named-difference": 0,
   "named-refusal": 2,
-  "oracle-refused": 248,
+  "oracle-refused": 251,
   "oracle-refused-fenrir-accepts": 132,
-  "oracle-refused-same-code": 116,
-  "out-of-core": 614,
-  "out-of-core-classified-by-node": 540,
-  "out-of-core-f0001": 580,
+  "oracle-refused-same-code": 119,
+  "out-of-core": 609,
+  "out-of-core-classified-by-node": 541,
+  "out-of-core-f0001": 575,
   "out-of-core-refused-like-oracle": 7,
-  "out-of-core-same-construct-and-site": 504,
+  "out-of-core-same-construct-and-site": 505,
   "syntax-refused": 40
  },
  "format": 1,
@@ -31951,55 +31947,39 @@
   {
    "ast": 0,
    "at": null,
-   "blockers": [
-    [
-     "other:a module of several files",
-     null,
-     null
-    ]
-   ],
-   "cls": "out-of-core",
-   "code": [
-    "F0001",
-    1,
-    1,
-    "a module of several files"
-   ],
-   "construct": "a module of several files",
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
    "file": "corpus/resolve/bare_sibling/pair.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "75b46f7869a620da3115378ee145fd74d30f4f7cc738207cb3b6c86d5e2e408a",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
    "at": null,
-   "blockers": [
-    [
-     "other:a module of several files",
-     null,
-     null
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
-    "F0001",
-    1,
-    1,
-    "a module of several files"
+    "E0202",
+    4,
+    11
    ],
-   "construct": "a module of several files",
+   "code_file": "mangled.lu",
+   "construct": null,
    "file": "corpus/resolve/broken_sibling/entry.lu",
    "oracle": "refused",
    "oracle_at": [
-    5,
-    52
+    4,
+    11
    ],
    "oracle_code": "E0202",
+   "oracle_file": "mangled.lu",
    "sha256": "465e1d4622badc694534347d960fbd562530fc29c08427c9206543460e066162",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 2,
@@ -32098,40 +32078,36 @@
    "file": "corpus/resolve/cycle/main.lu",
    "oracle": "refused",
    "oracle_at": [
-    1,
-    19
+    3,
+    1
    ],
    "oracle_code": "E0303",
+   "oracle_file": "beta/b.lu",
    "sha256": "6968a6369c7cb626e6932f84507dd810ae8f8939ed8da35e0a51a2671c63e54d",
    "typed": 4
   },
   {
    "ast": 0,
    "at": null,
-   "blockers": [
-    [
-     "other:a module of several files",
-     null,
-     null
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
-    "F0001",
-    1,
-    1,
-    "a module of several files"
+    "E0302",
+    4,
+    4
    ],
-   "construct": "a module of several files",
+   "code_file": "other.lu",
+   "construct": null,
    "file": "corpus/resolve/dup_bare/clash.lu",
    "oracle": "refused",
    "oracle_at": [
-    5,
-    18
+    4,
+    4
    ],
    "oracle_code": "E0302",
+   "oracle_file": "other.lu",
    "sha256": "647f62ad1b997f00707626b860c020ea1c950cd8d4dd28b30ab87a00dfcf4bf6",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32156,30 +32132,25 @@
   {
    "ast": 0,
    "at": null,
-   "blockers": [
-    [
-     "other:a module of several files",
-     null,
-     null
-    ]
-   ],
-   "cls": "out-of-core",
+   "blockers": [],
+   "cls": "oracle-refused",
    "code": [
-    "F0001",
-    1,
-    1,
-    "a module of several files"
+    "E0302",
+    3,
+    4
    ],
-   "construct": "a module of several files",
+   "code_file": "twice.lu",
+   "construct": null,
    "file": "corpus/resolve/dupdef/main.lu",
    "oracle": "refused",
    "oracle_at": [
-    1,
-    22
+    3,
+    4
    ],
    "oracle_code": "E0302",
+   "oracle_file": "twice.lu",
    "sha256": "c7068dc7e91fdaa6daa13203e7988fe404aa7439ef79c8eeb2d19d2e2aa53a13",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32266,27 +32237,16 @@
   {
    "ast": 0,
    "at": null,
-   "blockers": [
-    [
-     "other:a module of several files",
-     null,
-     null
-    ]
-   ],
-   "cls": "out-of-core",
-   "code": [
-    "F0001",
-    1,
-    1,
-    "a module of several files"
-   ],
-   "construct": "a module of several files",
+   "blockers": [],
+   "cls": "core",
+   "code": null,
+   "construct": null,
    "file": "corpus/resolve/forward/main.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "00841346d0d308373c084bc53bcbfe253b3c7193ffdf2c3b11307f2f49ded244",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -32758,10 +32718,11 @@
    "file": "corpus/resolve/sibling_diag/main.lu",
    "oracle": "refused",
    "oracle_at": [
-    7,
-    23
+    14,
+    8
    ],
    "oracle_code": "E0302",
+   "oracle_file": "geometry/shapes.lu",
    "sha256": "1b0ff733fc21d719c9325fc41c0fc3b7c2263d6f19202b72e83ad2070fdfe01e",
    "typed": 4
   },
@@ -34937,10 +34898,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
+    8,
     1,
-    1,
-    "a module of several files"
+    "`use`"
    ],
+   "code_file": "pair.lu",
    "construct": "module member",
    "file": "corpus/rows/propagate/parse/digit.lu",
    "oracle": "member",
@@ -34962,9 +34924,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
+    8,
     1,
-    1,
-    "a module of several files"
+    "`use`"
    ],
    "construct": "module member",
    "file": "corpus/rows/propagate/parse/pair.lu",
@@ -39109,10 +39071,11 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    1,
-    1,
-    "a module of several files"
+    7,
+    15,
+    "fn type"
    ],
+   "code_file": "input.lu",
    "construct": "module member",
    "file": "corpus/typecheck/fn_value_two_file_module/tty/env.lu",
    "oracle": "member",
@@ -39134,9 +39097,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    1,
-    1,
-    "a module of several files"
+    7,
+    15,
+    "fn type"
    ],
    "construct": "module member",
    "file": "corpus/typecheck/fn_value_two_file_module/tty/input.lu",
@@ -40241,27 +40204,36 @@
   },
   {
    "ast": 0,
-   "at": null,
+   "at": [
+    7,
+    1
+   ],
    "blockers": [
     [
-     "other:a module of several files",
-     null,
-     null
+     "other:`use`",
+     7,
+     1
     ],
     [
      "unknown:method `show`",
      12,
      11
+    ],
+    [
+     "other:`impl`",
+     14,
+     1
     ]
    ],
    "cls": "out-of-core",
    "code": [
     "F0001",
+    7,
     1,
-    1,
-    "a module of several files"
+    "`use`"
    ],
-   "construct": "a module of several files",
+   "code_file": "p.lu",
+   "construct": "`use`",
    "file": "corpus/typecheck/method_scope/main.lu",
    "oracle": "refused",
    "oracle_at": [
