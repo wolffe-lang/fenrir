@@ -324,7 +324,12 @@ fn core_type(s: front.Syntax, mut c: Core, n: int) {
     if never_type_name(s, n) { out(mut c, "type `never`", n); return }
     if k == "NamedType" {
         let path = first_of(s, n)
-        if next_of(s, first_of(s, path)) >= 0 { out(mut c, "qualified type", n); return }
+        let second = next_of(s, first_of(s, path))
+        if second >= 0 {
+            // `module.Type`, a type of an imported module (fenrir#44); a longer path or arguments stay out.
+            if next_of(s, second) >= 0 || next_of(s, path) >= 0 { out(mut c, "qualified type", n) }
+            return
+        }
         let arguments = next_of(s, path)
         if arguments >= 0 {
             let head = spell_of(s, first_of(s, path))
