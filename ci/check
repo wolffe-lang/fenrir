@@ -44,6 +44,7 @@ step toolchain-tools tools/build-tools
 step driver python3 -I tests/driver.py
 step interpreter-smoke python3 -I tests/backend/interpreter.py "$root/target/fenrir" --out "$root/target/evidence/interpreter-smoke" --mode smoke
 step interpreter-api python3 -I tests/backend/interpreter_api.py
+step interpreter-costs python3 -I tests/backend/interpreter_costs.py --compiler "$root/target/fenrir" --out "$root/target/evidence/interpreter-costs"
 step numeric-semantics python3 -I tests/numeric/semantics.py --out "$root/target/evidence/numeric-semantics"
 step numeric-fir python3 -I tests/numeric/fir.py --compiler "$root/target/fenrir" --out "$root/target/evidence/numeric-fir"
 step float-fir python3 -I tests/numeric/float_fir.py --compiler "$root/target/fenrir" --out "$root/target/evidence/float-fir"
