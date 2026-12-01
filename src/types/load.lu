@@ -104,9 +104,9 @@ fn visit(root: str, mut mods: List[Loaded], mut stack: List[str], m: int) -> Fau
             }
             var texts = List[str]()
             for file in files {
-                let read = read_source(file)
-                if read.status != 0 { return Fault { code: "E0200", message: "", at: copy u.path } }
-                (mut texts).push(read.text)
+                let member = read_source(file)
+                if member.status != 0 { return Fault { code: "E0200", message: "", at: copy u.path } }
+                (mut texts).push(member.text)
             }
             (mut mods).push(Loaded { dir: u.dir, key: u.key, files: files, texts: texts })
             (mut stack).push(u.dir)
