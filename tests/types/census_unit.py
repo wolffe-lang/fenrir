@@ -97,6 +97,50 @@ class Modules(unittest.TestCase):
             print('PASS gate-rejects-module-file ' + problems[0])
 
 
+class HeldRows(unittest.TestCase):
+    """tests/types/held-rows.json: an out-of-core row fenrir now compiles, held out of the core by name until a stage
+    admits it through a record written before its change."""
+    def listed(self, *files, count=None, answer='accepted'):
+        return dict(format=1, count=len(files) if count is None else count,
+                    held=[dict(file=f, answer=answer, issue='fenrir#44', why='x') for f in files])
+
+    def accepted(self, **extra):
+        return row('out-of-core', 0, construct='`use`', file='corpus/a.lu', **extra)
+
+    def test_a_held_row_fenrir_compiles_passes_the_gate_and_stays_out_of_the_core(self):
+        rows = [self.accepted()]
+        self.assertEqual(len(censuslib.gate(rows)), 1)
+        rows = [self.accepted()]
+        self.assertEqual(censuslib.held_rows(rows, self.listed('corpus/a.lu')), [])
+        self.assertEqual(censuslib.gate(rows), [])
+        self.assertEqual(rows[0]['cls'], 'out-of-core')
+        self.assertEqual(censuslib.counts(rows)['core'], 0)
+
+    def test_a_held_row_answers_as_its_entry_says(self):
+        rows = [self.accepted(oracle='refused', oracle_code='E1010')]
+        self.assertEqual(censuslib.held_rows(rows, self.listed('corpus/a.lu', answer='E1010')), [])
+        problems = censuslib.held_rows([self.accepted()], self.listed('corpus/a.lu', answer='E1010'))
+        self.assertEqual(len(problems), 1)
+        print('PASS held-row-rejects ' + problems[0])
+
+    def test_a_held_row_fenrir_refuses_or_the_census_puts_in_the_core_fails(self):
+        for case in (row('out-of-core', 2, ['E0301', 1, 1], construct='`use`', file='corpus/a.lu'),
+                     row('core', 0, file='corpus/a.lu')):
+            problems = censuslib.held_rows([case], self.listed('corpus/a.lu'))
+            self.assertEqual(len(problems), 1, case)
+            print('PASS held-row-rejects ' + problems[0])
+
+    def test_the_count_is_held_and_every_entry_names_a_row_an_issue_and_a_reason(self):
+        rows = [self.accepted()]
+        bare = self.listed('corpus/a.lu')
+        bare['held'][0].update(issue='', why='')
+        for listed in (self.listed('corpus/a.lu', count=2), self.listed('corpus/a.lu', 'corpus/gone.lu'),
+                       self.listed('corpus/a.lu', 'corpus/a.lu'), bare):
+            problems = censuslib.held_rows([dict(r) for r in rows], listed)
+            self.assertTrue(problems, listed)
+            print('PASS held-row-rejects ' + problems[0])
+
+
 class NamedDifferences(unittest.TestCase):
     """tests/types/core-differences.json: a row fenrir types that differs on an engine until a named step lands."""
     def listed(self, *files, count=None):
