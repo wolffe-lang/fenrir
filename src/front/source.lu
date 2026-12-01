@@ -8,6 +8,7 @@ pub struct Span {
     pub col: int
     pub end_line: int
     pub end_col: int
+    pub base: int   // where this span's file starts in its syntax's text: 0 unless the file is a module member
 }
 
 /// Lexical kind and exact source span; spelling is a source slice.
@@ -35,12 +36,12 @@ struct Lexer {
 
 fn site(l: Lexer) -> Span {
     Span { file: l.file, start: l.pos, end: l.pos, line: l.line,
-        col: l.col, end_line: l.line, end_col: l.col }
+        col: l.col, end_line: l.line, end_col: l.col, base: 0 }
 }
 
 fn finish(l: Lexer, start: Span) -> Span {
     Span { file: l.file, start: start.start, end: l.pos, line: start.line,
-        col: start.col, end_line: l.line, end_col: l.col }
+        col: start.col, end_line: l.line, end_col: l.col, base: 0 }
 }
 
 fn byte_at(l: Lexer, offset: int) -> int {
@@ -457,7 +458,7 @@ fn terminate(mut l: Lexer) {
 fn lex(file: str, text: str) -> Lexer {
     var l = Lexer { file: file, text: text, bytes: text.bytes(), starts: unicode_starts(), continues: unicode_continues(), pos: 0, line: 1,
         col: 1, tokens: List[Token](), code: "", message: "",
-        error: Span { file: file, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1 }, string_depth: 0, mode_depth: 0 }
+        error: Span { file: file, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }, string_depth: 0, mode_depth: 0 }
     // Validate once so every subsequent scalar scan is over well-formed UTF-8.
     while l.pos < l.bytes.len {
         if scalar(l, l.pos) < 0 { lex_error(mut l, "E0107", "source is not valid UTF-8", site(l)); return l }
