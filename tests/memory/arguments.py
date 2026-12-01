@@ -12,6 +12,14 @@ given engine; on the interpreter each `charge` row's `--costs` bytes must also b
 - `open`: a place passed `read` and written by a later argument of the same call. When its lend begins is
   wolf-lang#1275; until it is answered fenrir keeps the copy there and its answer, `2`. wolf prints `3` and lupin
   traps `exclusivity`; `--reference` records both, as the open question.
+- `place`: which places keep that copy, by the path rule of one call's claims (src/types/claims.lu): a read of
+  `xs[0]` beside a later `take` of `xs[1]` drops it (distinct elements); beside a later `take` of the same element,
+  of a prefix (`xs`) or of an extension (`xs[1]` read as part of `xs`) it keeps it. Each row's twin is the same call
+  with an empty list of the read argument's type in its place, whose copy costs almost nothing however arguments are
+  lowered: on the interpreter a row that drops the copy charges within a tenth of a copy (13,000 bytes; one is about
+  131,000) of its twin, and a row that keeps it more than half a copy (65,000 bytes) above it. `--reference`: both tools answer the
+  distinct-element call; the three that keep it are moves of a lent place, which wolf refuses (E1001) and lupin traps
+  (`exclusivity`), a named difference until moves are checked.
 
   arguments.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
 """
@@ -25,7 +33,50 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / '.wolf-bin/reference'
 
-# (name, kind, source or corpus path, answer, bound on the interpreter's charged bytes)
+# One program for the `place` rows: ten thousand ints in `xs[0]` (and in `ys`, so every variant allocates alike),
+# differing only in the call.
+PLACE = '''//! check: run(exit=0)
+//! phase: run
+fn keep(a: List[int], take b: List[int]) -> int {
+    a.len + b.len
+}
+
+fn keep2(a: List[int], take b: List[List[int]]) -> int {
+    a.len + b.len
+}
+
+fn keep3(a: List[List[int]], take b: List[int]) -> int {
+    a.len + b.len
+}
+
+fn main() {
+    var xs = List[List[int]]()
+    (mut xs).push(List[int]())
+    (mut xs).push([2, 3])
+    var ys = List[int]()
+    var i = 0
+    while i < 10000 {
+        (mut xs[0]).push(i % 7)
+        (mut ys).push(i % 7)
+        i += 1
+    }
+    var zs = [2, 3]
+    var zz = [List[int](), [2, 3]]
+    var ww = [[1]]
+    let n = CALL
+    print("{n}")
+}
+'''
+
+
+def place(name, call, empty, answer, keeps):
+    """A `place` row: the call, and its twin with `empty` (an empty list of its type) in place of the read argument."""
+    head, rest = call.split('(', 1)
+    twin = head + '(' + empty + ', ' + rest.split(', ', 1)[1]
+    return (name, 'place', PLACE.replace('CALL', call), answer, dict(twin=PLACE.replace('CALL', twin), keeps=keeps))
+
+
+# (name, kind, source or corpus path, answer, bound on the interpreter's charged bytes, or a `place` row's twin)
 CASES = [
     ('passed-on-three-calls', 'charge',
      '//! check: run(exit=0)\n//! phase: run\nfn c3(xs: List[int], i: int) -> int {\n    xs[i]\n}\n\n'
@@ -66,6 +117,10 @@ CASES = [
      '//! check: run(exit=0)\n//! phase: run\nfn f(a: List[int], k: int) -> int {\n    a.len + k\n}\n\n'
      'fn main() {\n    var g = [[1, 2], [3]]\n    print("{f(g[0], { (mut g[0]).push(5); 0 })}")\n}\n',
      '2\n', None),
+    place('distinct-element-take', 'keep(xs[0], take xs[1])', 'List[int]()', '10002\n', keeps=False),
+    place('same-element-take', 'keep(xs[0], take xs[0])', 'List[int]()', '20000\n', keeps=True),
+    place('prefix-take', 'keep2(xs[0], take xs)', 'List[int]()', '10002\n', keeps=True),
+    place('extension-take', 'keep3(xs, take xs[1])', 'List[List[int]]()', '4\n', keeps=True),
 ]
 
 
@@ -86,7 +141,7 @@ def tree(out, name, text):
 
 def reference(out):
     failures = 0
-    for name, kind, text, answer, _ in CASES:
+    for name, kind, text, answer, extra in CASES:
         work = tree(out / 'reference', name, source(kind, text))
         wolf = run([ROOT / '.wolf-bin/wolf', 'run', '--no-cache', 'main.lu'], work)
         lupin = run([ROOT / '.wolf-bin/lupin', 'conform-run', '--json', 'main.lu'], work)
@@ -100,6 +155,11 @@ def reference(out):
                 and seen.get('verdict') == 'exit(0)' and said == answer
         elif kind == 'escape':
             ok = wolf.returncode != 0 and b'error[E1002]' in wolf.stderr and seen.get('verdict') == 'exit(0)' and said == answer
+        elif kind == 'place' and extra['keeps']:
+            ok = wolf.returncode != 0 and b'error[E1001]' in wolf.stderr and seen.get('verdict') == 'trap(exclusivity)'
+        elif kind == 'place':
+            ok = wolf.returncode == 0 and wolf.stdout.decode(errors='replace') == answer \
+                and seen.get('verdict') == 'exit(0)' and said == answer
         else:
             ok = wolf.returncode == 0 and wolf.stdout == b'3\n' and seen.get('verdict') == 'trap(exclusivity)'
         print(('PASS' if ok else 'FAIL') + f' arguments-reference-{name}'
@@ -109,23 +169,35 @@ def reference(out):
     return failures
 
 
+def interpret(compiler, work):
+    """Lower and interpret one tree: (the run, its outcome, its charged bytes); None when fenrir refuses it."""
+    fir = run([compiler, '--emit=fir', 'main.lu'], work)
+    if fir.returncode != 0:
+        return None, fir, -1
+    (work / 'main.fir').write_bytes(fir.stdout)
+    r = run([compiler, 'interpret', 'main.fir', '--steps', '100000000', '--bytes', str(1 << 30),
+             '--report', 'outcome.txt', '--costs', 'costs.txt'], work)
+    outcome = (work / 'outcome.txt').read_text() if (work / 'outcome.txt').is_file() else None
+    costs = (work / 'costs.txt').read_text() if (work / 'costs.txt').is_file() else ''
+    m = re.search(r'^bytes (\d+)$', costs, re.M)
+    return r, outcome, int(m.group(1)) if m else -1
+
+
 def check(compiler, engine, out):
     failures = 0
     for name, kind, text, answer, bound in CASES:
         work = tree(out, name, source(kind, text))
+        twin_charged = None
         if engine == 'interpreter':
-            fir = run([compiler, '--emit=fir', 'main.lu'], work)
-            if fir.returncode != 0:
-                print(f'FAIL arguments-{name}-{engine} fenrir exit {fir.returncode}: {fir.stderr[:240]!r}', flush=True)
+            r, outcome, charged = interpret(compiler, work)
+            if r is None:
+                print(f'FAIL arguments-{name}-{engine} fenrir exit {outcome.returncode}: {outcome.stderr[:240]!r}', flush=True)
                 failures += 1
                 continue
-            (work / 'main.fir').write_bytes(fir.stdout)
-            r = run([compiler, 'interpret', 'main.fir', '--steps', '100000000', '--bytes', str(1 << 30),
-                     '--report', 'outcome.txt', '--costs', 'costs.txt'], work)
-            outcome = (work / 'outcome.txt').read_text() if (work / 'outcome.txt').is_file() else None
-            costs = (work / 'costs.txt').read_text() if (work / 'costs.txt').is_file() else ''
-            m = re.search(r'^bytes (\d+)$', costs, re.M)
-            charged = int(m.group(1)) if m else -1
+            if kind == 'place':
+                tr, _, twin_charged = interpret(compiler, tree(out, name + '-twin', bound['twin']))
+                if tr is None or tr.returncode != 0:
+                    twin_charged = -1
         else:
             built = run([compiler, 'build', 'main.lu', '-o', 'program'], work)
             if built.returncode != 0:
@@ -137,8 +209,18 @@ def check(compiler, engine, out):
             charged = None
         said = r.stdout.decode(errors='replace')
         ok = r.returncode == 0 and outcome == 'exit 0\n' and said == answer
-        within = bound is None or charged is None or 0 <= charged < bound
-        figure = '' if charged is None else f' charged {charged} bytes' + ('' if bound is None else f' (bound {bound})')
+        if kind == 'place':
+            if twin_charged is None:
+                within = True
+            elif bound['keeps']:
+                within = twin_charged >= 0 and 0 <= charged and charged - twin_charged > 65000
+            else:
+                within = twin_charged >= 0 and 0 <= charged and abs(charged - twin_charged) < 13000
+            figure = '' if twin_charged is None else (f' charged {charged} bytes, its twin {twin_charged}: the copy '
+                                                      + ('kept' if bound['keeps'] else 'dropped') + ' wanted')
+        else:
+            within = bound is None or charged is None or 0 <= charged < bound
+            figure = '' if charged is None else f' charged {charged} bytes' + ('' if bound is None else f' (bound {bound})')
         print(('PASS' if ok and within else 'FAIL') + f' arguments-{name}-{engine}{figure}'
               + ('' if ok else f': exit {r.returncode} {outcome!r} {said[:80]!r}, wanted {answer!r}'), flush=True)
         failures += not (ok and within)
