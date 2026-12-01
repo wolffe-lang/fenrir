@@ -1,0 +1,10 @@
+{
+ "format": 1,
+ "issue": "fenrir#44",
+ "scope": "the rows the first stage of several-file modules (fenrir#44, S1: one directory, one module) admits into the core: entries whose directory holds a plain member file, which fenrir refused as \"a module of several files\" and which no frozen model places. Frozen before the source change. tests/numeric/membership.py admits them through it; tests/types/pin_delta.py leaves them out of the 0.2.42 move.",
+ "ledger": "tests/types/fn-0.2.42-pin-delta.json",
+ "rows": [
+  "corpus/resolve/bare_sibling/pair.lu",
+  "corpus/resolve/forward/main.lu"
+ ]
+}
