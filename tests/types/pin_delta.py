@@ -15,7 +15,9 @@ re-derives the ledger's core and `same` movement from the committed census and v
 sets the ledger keeps (`old_core`, `old_same`, written by the derivation since the wolf 0.2.42 move), and
 fails, naming the field, when a recorded field differs or when the move lost a core row or a `same` row. Rows a
 later language unit admitted (a frozen tests/types/fn*-language-delta.json naming this ledger) joined the core after
-the move, so the movement leaves them out; each must be one this ledger placed under that unit's issue.
+the move, so the movement leaves them out; each must be one this ledger placed under that unit's issue. So do the rows
+a census correction (tests/types/*-correction.json naming this ledger) admits; each must be one this ledger neither
+placed nor kept in the core.
 """
 import argparse
 import json
@@ -39,6 +41,13 @@ def later_units(path, deltas=None):
     return {d['issue']: set(d['rows']) for d in deltas if d.get('issue') and d.get('ledger') == path}
 
 
+def later_corrections(path, corrections=None):
+    """Each census correction over the ledger at `path`, by what it corrects: {correction: rows}."""
+    if corrections is None:
+        corrections = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('*-correction.json'))]
+    return {c['correction']: set(c['rows']) for c in corrections if c.get('ledger') == path}
+
+
 def movement(ledger, census, verdicts, later=frozenset()):
     """The core and `same` movement from the ledger's old sets to the committed tables, less the `later` rows."""
     old_core, old_same = set(ledger['old_core']), set(ledger['old_same'])
@@ -48,7 +57,7 @@ def movement(ledger, census, verdicts, later=frozenset()):
                 same_added=sorted(new_same - old_same), same_lost=sorted(old_same - new_same))
 
 
-def check(ledger, census, verdicts, units=None):
+def check(ledger, census, verdicts, units=None, corrections=None):
     """Every failed condition, as a line naming its field; an empty list is a pass."""
     problems = []
     if verdicts['identity'] != ledger['new_reference']:
@@ -60,6 +69,12 @@ def check(ledger, census, verdicts, units=None):
             problems.append(f'{issue}: its language delta names {sorted(rows - placed)[:5]} this ledger does not place '
                             f'there and misses {sorted(placed - rows)[:5]}')
         later |= rows & placed
+    placed_any = {r['file'] for r in ledger.get('new_rows', [])} | set(ledger['old_core'])
+    for what, rows in sorted((corrections or {}).items()):
+        if rows & placed_any:
+            problems.append(f'{what}: its correction names {sorted(rows & placed_any)[:5]}, which this ledger placed or '
+                            f'kept in the core')
+        later |= rows - placed_any
     moved = movement(ledger, census, verdicts, later)
     for field, rows in moved.items():
         if rows != ledger[field]:
@@ -75,16 +90,18 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == '--check':
         load = lambda p: json.loads(Path(p).read_text())
         ledger = load(sys.argv[2])
-        units = later_units(Path(sys.argv[2]).resolve().relative_to(ROOT).as_posix())
+        path = Path(sys.argv[2]).resolve().relative_to(ROOT).as_posix()
+        units, corrections = later_units(path), later_corrections(path)
         problems = check(ledger, load(ROOT / 'tests/types/census.json'), load(ROOT / 'tests/lower/core-verdicts.json'),
-                         units)
+                         units, corrections)
         for problem in problems:
             print('FAIL pin-ledger ' + problem, flush=True)
         if not problems:
             print('PASS pin-ledger ' + json.dumps({k: len(ledger[k]) for k in
                                                    ('core_added', 'core_removed', 'same_added', 'same_lost')},
                                                   sort_keys=True)
-                  + ''.join(f'; {len(rows)} admitted later by {issue}' for issue, rows in sorted(units.items())),
+                  + ''.join(f'; {len(rows)} admitted later by {issue}' for issue, rows in sorted(units.items()))
+                  + ''.join(f'; {len(rows)} by the correction of {what}' for what, rows in sorted(corrections.items())),
                   flush=True)
         return int(bool(problems))
     ap = argparse.ArgumentParser(description=__doc__)
