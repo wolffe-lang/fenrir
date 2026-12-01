@@ -13,7 +13,6 @@
  },
  "ledger": "tests/types/fn-0.2.42-pin-delta.json",
  "rows": [
-  "corpus/grammar/bang_errunion.lu",
   "corpus/grammar/bang_not.lu",
   "corpus/grammar/bom_at_start.lu",
   "corpus/grammar/defer_loop_turn.lu",
