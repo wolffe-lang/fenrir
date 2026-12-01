@@ -195,7 +195,7 @@ class Needs:
                     kind, seen = ('', 0)
                     if len(names) == 2 and self.binding(names[0]) is not None:
                         kind, seen = self.imports[t.spell(names[0])].get(t.spell(names[1]), ('', 0))
-                    if kind != 'error':
+                    if kind != 'errors':
                         self.need('other:qualified row alias', r)
                     elif seen == 2:
                         self.need('other:`pub(pkg)`', r)
