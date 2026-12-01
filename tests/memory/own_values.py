@@ -30,7 +30,9 @@ A later stage that moves a sealed read row on purpose never edits that seal. It 
 its source change, captured with the compiler at its base: the row's FIR digest there, its opcode counts there, and
 the change it predicts in them. The row then passes only if the record starts from this seal (the base digest equals
 the sealed one), the FIR differs from the base, and the opcode counts are exactly the base counts with the predicted
-change, so the change undone or another instruction added in its place is red.
+change, so the change undone or another instruction added in its place is red. Stage 9 (plain arguments passed as
+they are) is `own-values-stage9-seal.json`: `read-argument` loses the caller copy of `total(row)`, one `call`, and
+nothing else.
 
   own_values.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
   own_values.py seal --compiler FENRIR --out own-values-seal.json   (the compiler before the change)
@@ -48,7 +50,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 SEAL = ROOT / 'tests/memory/own-values-seal.json'
-LATER = []  # later stages' records, oldest first
+LATER = [ROOT / 'tests/memory/own-values-stage9-seal.json']  # later stages' records, oldest first
 
 ROWS2 = '    let rows = [[1, 2], [3, 4]]\n'
 SHOW2 = '    print("{rows[0][0]} {rows[1][0]}")\n    0\n}\n'
