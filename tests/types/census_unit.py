@@ -568,6 +568,14 @@ class Needs(unittest.TestCase):
         tree = self.imports_tree(self.use('geometry'), point, main, imports={'geometry': {'Point': ('struct', 1)}})
         self.assertEqual(sorted(needslib.LiveNeeds(tree, self.NAMES).run()), [])
 
+    def test_a_qualified_row_alias_is_its_own_construct(self):
+        # fenrir's core extent refuses `T ! module.Alias` by name (F0001 "qualified row alias").
+        import needslib
+        row = ('ErrorType', '', [self.named_type('int'), ('Path', '', [self.name('m'), self.name('E')])])
+        main = self.function('main', [('Tail', '', [('Literal', '0', [])])], row)
+        tree = self.imports_tree(self.use('m'), main, imports={'m': {}})
+        self.assertIn('other:qualified row alias', needslib.LiveNeeds(tree, self.NAMES).run())
+
     def test_an_imported_function_named_as_a_value_is_out(self):
         import needslib
         main = self.function('main', [self.let('f', self.qualified('geometry', 'area')), ('Tail', '', [('Literal', '0', [])])])
