@@ -26,8 +26,16 @@ loop that stores through its binding they cost 32 copies of one row more, a copy
 `check` runs one engine: `interpreter` (FIR through the bounded interpreter) or `native` (a linked program). Both
 engines must give every row's answer; a row where they differ is a stop, never an expectation.
 
+A later stage that moves a sealed read row on purpose never edits that seal. It commits its own dated record before
+its source change, captured with the compiler at its base: the row's FIR digest there, its opcode counts there, and
+the change it predicts in them. The row then passes only if the record starts from this seal (the base digest equals
+the sealed one), the FIR differs from the base, and the opcode counts are exactly the base counts with the predicted
+change, so the change undone or another instruction added in its place is red.
+
   own_values.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
   own_values.py seal --compiler FENRIR --out own-values-seal.json   (the compiler before the change)
+  own_values.py seal-later --compiler BASE --out RECORD.json --row NAME --change OP=DELTA... --scope TEXT
+  own_values.py selftest
 """
 import argparse
 import hashlib
@@ -40,6 +48,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 SEAL = ROOT / 'tests/memory/own-values-seal.json'
+LATER = []  # later stages' records, oldest first
 
 ROWS2 = '    let rows = [[1, 2], [3, 4]]\n'
 SHOW2 = '    print("{rows[0][0]} {rows[1][0]}")\n    0\n}\n'
@@ -320,8 +329,81 @@ def seal(compiler, out_path):
                                         rows=sealed), indent=1, sort_keys=True) + '\n')
 
 
+def opcodes(fir):
+    """How many instructions of each op the FIR text holds: the lines each `block` record counts."""
+    counts, lines, i = {}, fir.decode().splitlines(), 0
+    while i < len(lines):
+        head = lines[i].split()
+        i += 1
+        if head and head[0] == 'block':
+            for line in lines[i:i + int(head[-1])]:
+                op = line.split()[0]
+                counts[op] = counts.get(op, 0) + 1
+            i += int(head[-1])
+    return counts
+
+
+def later_problems(record, sealed_digest, fir):
+    """A read row a later stage moves on purpose: it starts from the seal, moved, and moved by exactly its change."""
+    problems = []
+    if record['fir_sha256'] != sealed_digest:
+        problems.append('the later record does not start from the seal (its base digest differs)')
+    if digest(fir) == record['fir_sha256']:
+        problems.append('emits what it emitted at the later stage\'s base: the change is undone')
+    want = dict(record['opcodes'])
+    for op, delta in record['change'].items():
+        want[op] = want.get(op, 0) + delta
+    want = {op: n for op, n in want.items() if n}
+    got = opcodes(fir)
+    if got != want:
+        moved = {op: got.get(op, 0) - want.get(op, 0) for op in sorted(set(got) | set(want)) if got.get(op, 0) != want.get(op, 0)}
+        problems.append(f'opcode counts differ from the base with its change {record["change"]} by {moved}')
+    return problems
+
+
+def load_later():
+    rows = {}
+    for path in LATER:
+        for name, record in json.loads(path.read_text())['rows'].items():
+            assert name not in rows, f'{name}: in two later records'
+            rows[name] = record
+    return rows
+
+
+def seal_later(compiler, out_path, name, change, scope):
+    case = next(c for c in CASES if c[0] == name)
+    work = Path(os.environ.get('TMPDIR', '/tmp')) / 'own-values-seal-later' / name
+    work.mkdir(parents=True, exist_ok=True)
+    (work / 'main.lu').write_text(case[2])
+    fir = run([compiler, '--emit=fir', 'main.lu'], work)  # relative: the FIR names its source file
+    assert fir.returncode == 0, f'{name}: the base compiler refuses it ({fir.returncode})'
+    assert not out_path.exists(), 'never overwrite a sealed record'
+    out_path.write_text(json.dumps(dict(format=1, scope=scope, compiler_sha256=digest(Path(compiler).read_bytes()),
+                                        rows={name: dict(fir_sha256=digest(fir.stdout), opcodes=opcodes(fir.stdout),
+                                                         change=change)}), indent=1, sort_keys=True) + '\n')
+    print(f'PASS own-values-seal-later {name} {change}', flush=True)
+
+
+def selftest():
+    base = b'fir 1\nfunctions 1\nfunction 0 0 0 1\nblock 0 3\nconst 1 0 1 7 0\ncall 4 0 1 1 1 0\nreturn 0 0 0 0\nend\n'
+    gone = b'fir 1\nfunctions 1\nfunction 0 0 0 1\nblock 0 2\nconst 1 0 1 7 0\nreturn 0 0 0 0\nend\n'
+    moved = b'fir 1\nfunctions 1\nfunction 0 0 0 1\nblock 0 3\ncall 4 0 1 1 0\nconst 1 0 1 7 0\nreturn 0 0 0 0\nend\n'
+    record = dict(fir_sha256=digest(base), opcodes=opcodes(base), change={'call': -1})
+    assert opcodes(base) == {'const': 1, 'call': 1, 'return': 1}
+    cases = {
+        'change-made-passes': (digest(base), gone, False),
+        'change-undone-fails': (digest(base), base, True),
+        'copy-gone-but-a-call-added-elsewhere-fails': (digest(base), moved, True),
+        'record-off-the-seal-fails': (digest(b'other'), gone, True),
+    }
+    for label, (sealed_digest, fir, red) in cases.items():
+        assert bool(later_problems(record, sealed_digest, fir)) == red, label
+        print('PASS own-values-selftest-' + label, flush=True)
+
+
 def check(compiler, engine, out):
     sealed = json.loads(SEAL.read_text())['rows']
+    later = load_later()
     failures = 0
     for case in CASES:
         name, kind, source, answer = case[:4]
@@ -341,7 +423,9 @@ def check(compiler, engine, out):
             failures += 1
             continue
         problems = []
-        if kind in ('read', 'unknown'):
+        if name in later:
+            problems += later_problems(later[name], sealed[name], fir.stdout)
+        elif kind in ('read', 'unknown'):
             same = digest(fir.stdout) == sealed[name]
             if kind == 'read' and not same:
                 problems.append('a read position emitted something new (FIR differs from the seal)')
@@ -374,12 +458,24 @@ def check(compiler, engine, out):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('mode', choices=('check', 'seal'))
-    p.add_argument('--compiler', type=Path, required=True)
+    p.add_argument('mode', choices=('check', 'seal', 'seal-later', 'selftest'))
+    p.add_argument('--compiler', type=Path)
     p.add_argument('--engine', choices=('interpreter', 'native'))
-    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--out', type=Path)
     p.add_argument('--reference', action='store_true')
+    p.add_argument('--row')
+    p.add_argument('--change', action='append', default=[])
+    p.add_argument('--scope')
     a = p.parse_args()
+    selftest()
+    if a.mode == 'selftest':
+        return 0
+    if a.compiler is None or a.out is None:
+        p.error('--compiler and --out are required')
+    if a.mode == 'seal-later':
+        change = {op: int(n) for op, n in (c.split('=') for c in a.change)}
+        seal_later(a.compiler.resolve(), a.out.resolve(), a.row, change, a.scope)
+        return 0
     if a.mode == 'seal':
         seal(a.compiler.resolve(), a.out.resolve())
         return 0
