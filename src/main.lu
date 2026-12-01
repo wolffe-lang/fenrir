@@ -31,6 +31,6 @@ fn main() -> int {
         if args[0] == "asm" { return x86.assemble(args[1], args[3]) }
         if args[0] == "fir" { return x86.canonical(args[1], args[3]) }
     }
-    eprint("fenrir: usage: fenrir build FILE.lu -o OUTPUT | run FILE.lu | --emit=tokens|ast|typed|analysis|fir|asm FILE | interpret FILE.fir --steps N --bytes N --report OUTPUT | --version")
+    eprint("fenrir: usage: fenrir build FILE.lu -o OUTPUT | run FILE.lu | --emit=tokens|ast|typed|analysis|fir|asm FILE | interpret FILE.fir --steps N --bytes N --report OUTPUT [--costs OUTPUT] | --version")
     2
 }
