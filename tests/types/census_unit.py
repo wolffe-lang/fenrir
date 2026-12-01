@@ -96,6 +96,15 @@ class ModuleLoading(unittest.TestCase):
         uses = [i for i, n in enumerate(tree.nodes) if n[0] == 'Use']
         self.assertEqual(sorted(tree.use_labels), [uses[1], uses[2], uses[3]])
 
+    def test_a_module_s_statics_are_its_items(self):
+        const = ('Item', '', [('Visibility', 'pub', []), ('Constant', 'const', [('Name', 'K', []), ('Literal', '1', [])])])
+        binding = ('Item', '', [('Visibility', 'pub', []), ('Bindings', '', [('BindingKind', 'let', []), ('Binder', '', [
+            ('NamePattern', '', [('Path', '', [('Name', 'V', [])])]), ('Literal', '2', [])])])])
+        asts = {'main.lu': self.tree(self.use('limits'), self.fn('main')), 'limits/l.lu': self.tree(const, binding)}
+        dirs = {'': ['main.lu'], 'limits': ['limits/l.lu']}
+        tree, _ = censuslib.module_tree(['main.lu'], lambda f: asts.get(f), lambda d: dirs.get(d, []))
+        self.assertEqual(tree.imports, {'limits': {'K': ('static', 1), 'V': ('static', 1)}})
+
     def test_a_cycle_is_loaded_once_and_a_missing_module_binds_nothing(self):
         asts = {'main.lu': self.tree(self.use('alpha'), self.use('nowhere'), self.fn('main')),
                 'alpha/a.lu': self.tree(self.use('beta'), self.fn('ping', 1)),
@@ -575,6 +584,13 @@ class Needs(unittest.TestCase):
         main = self.function('main', [('Tail', '', [('Literal', '0', [])])], row)
         tree = self.imports_tree(self.use('m'), main, imports={'m': {}})
         self.assertIn('other:qualified row alias', needslib.LiveNeeds(tree, self.NAMES).run())
+
+    def test_a_static_read_through_its_module_is_qualified_static(self):
+        # `[mem.static.4]`: `limits.K` reads a module's `const` or module binding; not yet in fenrir.
+        import needslib
+        main = self.function('main', [('Tail', '', [self.qualified('limits', 'K')])], self.named_type('int'))
+        tree = self.imports_tree(self.use('limits'), main, imports={'limits': {'K': ('static', 1)}})
+        self.assertIn('other:qualified static', needslib.LiveNeeds(tree, self.NAMES).run())
 
     def test_an_imported_function_named_as_a_value_is_out(self):
         import needslib
