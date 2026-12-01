@@ -463,7 +463,7 @@ class Classify:
         raise Out('expression `%s`' % k, n)
 
 
-def run(binary, mode, path, timeout=30):
+def run(binary, mode, path, timeout=30, where=None):
     r = subprocess.run([str(binary), '--emit=' + mode, str(path)], capture_output=True, timeout=timeout)
     text = r.stderr.decode(errors='replace')
     code = re.search(r':(\d+):(\d+): error\[([A-Z0-9]+)\]', text)
@@ -471,6 +471,11 @@ def run(binary, mode, path, timeout=30):
     found = [code.group(3), int(code.group(1)), int(code.group(2))] if code else None
     if found and named:
         found.append(named.group(1))
+    if where is not None:
+        # The file fenrir's first error names, when it is not the one it was given: a module member (fenrir#44).
+        site = re.search(r'^(\S+):\d+:\d+: error\[', text, re.M)
+        if site and Path(site.group(1)).name != Path(path).name:
+            where.append(Path(site.group(1)).name)
     return r.returncode, r.stdout, found
 
 
@@ -479,13 +484,22 @@ def position(data, offset):
     return [prefix.count('\n') + 1, len(prefix) - (prefix.rfind('\n') + 1) + 1]
 
 
-def oracle_site(row, data):
-    """The line:column of the recorded native rejection's first error, or None."""
+def oracle_site(row, source, where=None):
+    """The line:column of the recorded native rejection's first error, or None.
+
+    A module's diagnostics name a file by its index in the record's `files` (the entry first, fenrir#44): the error
+    is placed in that file, which is appended to `where` when it is not the entry."""
     record = ((row.get('native_run') or {}).get('classification_observation') or {}).get('record') or {}
     errors = [d for d in record.get('diagnostics', []) if d.get('severity') == 'error']
     if not errors:
         return None
-    return position(data, min(errors, key=lambda d: d['span'][0])['span'][0])
+    first = min(errors, key=lambda d: (d.get('file', 0), d['span'][0]))
+    index, files = first.get('file', 0), record.get('files') or []
+    if index and index < len(files):
+        if where is not None:
+            where.append(files[index])
+        return position((Path(source).parent / files[index]).read_bytes(), first['span'][0])
+    return position(Path(source).read_bytes(), first['span'][0])
 
 
 def oracle_verdict(row):
@@ -549,7 +563,8 @@ def census(binary, corpus, oracle, prelude):
         o = recorded[entry['file']]
         assert o['sha256'] == hashlib.sha256(source.read_bytes()).hexdigest(), 'oracle table is stale'
         ast_status, ast_out, ast_code = run(binary, 'ast', source)
-        typed_status, _, typed_code = run(binary, 'typed', source)
+        code_file = []
+        typed_status, _, typed_code = run(binary, 'typed', source, where=code_file)
         construct, where, extended, beyond = None, None, None, None
         every = []
         if ast_status == 0:
@@ -569,7 +584,8 @@ def census(binary, corpus, oracle, prelude):
                 extended, beyond = scope_blocker(tree, names)
                 every = blockers(tree, names)
         verdict, code = ('member', None) if entry['member'] else oracle_verdict(o)
-        oracle_at = oracle_site(o, source.read_bytes()) if verdict == 'refused' else None
+        oracle_file = []
+        oracle_at = oracle_site(o, source, oracle_file) if verdict == 'refused' else None
         if ast_status != 0:
             cls = 'syntax-refused'
         elif entry['member']:
@@ -584,9 +600,15 @@ def census(binary, corpus, oracle, prelude):
             cls, construct, where = 'core', None, None
         if cls != 'out-of-core':
             every = []
-        rows.append(dict(file=entry['file'], sha256=o['sha256'], cls=cls, construct=construct, at=where,
-                         oracle=verdict, oracle_code=code, oracle_at=oracle_at, ast=ast_status, typed=typed_status,
-                         code=typed_code, blockers=every))
+        row = dict(file=entry['file'], sha256=o['sha256'], cls=cls, construct=construct, at=where,
+                   oracle=verdict, oracle_code=code, oracle_at=oracle_at, ast=ast_status, typed=typed_status,
+                   code=typed_code, blockers=every)
+        # Only a module's rows carry the member file a diagnostic names, so a one-file row reads as before.
+        if code_file:
+            row['code_file'] = code_file[0]
+        if oracle_file:
+            row['oracle_file'] = oracle_file[0]
+        rows.append(row)
     return rows
 
 
@@ -686,8 +708,11 @@ def gate(rows):
         elif r['cls'] == 'named-refusal' and status != 2:
             problems.append(f'{r["file"]}: a named refusal is no longer refused: typed status {status}')
         elif r['cls'] == 'oracle-refused' and status != 0 and r['oracle_code'] is not None:
-            if code != r['oracle_code'] or r['code'][1:] != r['oracle_at']:
-                problems.append(f'{r["file"]}: refused with {r["code"]}, the oracle with {r["oracle_code"]} at {r["oracle_at"]}')
+            if code != r['oracle_code'] or r['code'][1:] != r['oracle_at'] or r.get('code_file') != r.get('oracle_file'):
+                mine = f' in {r["code_file"]}' if r.get('code_file') else ''
+                theirs = f' in {r["oracle_file"]}' if r.get('oracle_file') else ''
+                problems.append(f'{r["file"]}: refused with {r["code"]}{mine}, the oracle with {r["oracle_code"]} at '
+                                f'{r["oracle_at"]}{theirs}')
     return problems
 
 
