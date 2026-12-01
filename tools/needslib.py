@@ -1018,6 +1018,10 @@ class CurrentNeeds(Needs):
                 values = t.children(part)
                 if len(values) > 1:
                     self.need('str:format spec', values[1])
+                # fenrir#42: a width or precision that is itself interpolated, which fenrir refuses (F0001).
+                computed = [v for v in values[1:] if t.kind(v) == 'FormatArgument']
+                if computed:
+                    self.need('other:computed format spec', computed[0])
                 self.rendering(self.expr(values[0]), part)
             result = ('str',)
         elif kind == 'Literal' and t.tok(node) == 'char':
