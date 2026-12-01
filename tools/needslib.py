@@ -524,7 +524,10 @@ class Needs:
             if self.binding(recv) is not None:
                 # `module.item` named, not called (fenrir#44).
                 kind = self.imports[t.spell(recv)].get(t.spell(member), ('', 0))[0]
-                if kind:
+                if kind == 'static':
+                    # `[mem.static.4]`: a module's static read through its module's name; not yet in fenrir.
+                    self.need('other:qualified static', n)
+                elif kind:
                     self.need('other:a function used as a value' if kind == 'function' else 'other:a type used as a value', n)
                 return ('?',)
             if t.kind(recv) == 'Name' and t.spell(recv) in self.enums and not self.lookup(t.spell(recv)):
@@ -704,6 +707,8 @@ class Needs:
             kind, seen = self.imports[t.spell(base)].get(t.spell(member), ('', 0))
             if seen == 2:
                 self.need('other:`pub(pkg)`', member)
+            elif kind == 'static':
+                self.need('other:qualified static', recv)
             elif kind and kind != 'function':
                 self.need('other:a type used as a value', recv)
             for a in t.children(args):

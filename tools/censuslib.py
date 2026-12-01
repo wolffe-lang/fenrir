@@ -105,12 +105,22 @@ def module_tree(root_files, ast_of, module_files):
                     k = tr.kind(c)
                     if k == 'Visibility':
                         seen = 2 if tr.children(c) else 1
-                    elif k in ('Function', 'Struct', 'Enum', 'TypeAlias'):
+                    elif k in ('Function', 'Struct', 'Enum', 'TypeAlias', 'Constant'):
                         name = next((n for n in tr.children(c) if tr.kind(n) == 'Name'), None)
                         variants = any(tr.kind(n) == 'Variants' for n in tr.children(c))
-                        kind = {'Function': 'function', 'Struct': 'struct'}.get(k, 'enum' if variants else '')
+                        kind = {'Function': 'function', 'Struct': 'struct', 'Constant': 'static'}.get(
+                            k, 'enum' if variants else '')
                         if name is not None and kind:
                             found[tr.spell(name)] = (kind, seen)
+                    elif k == 'Bindings':
+                        # A module binding (`let`, `var`) is a static too ([mem.static]).
+                        for binder in tr.children(c):
+                            if tr.kind(binder) != 'Binder':
+                                continue
+                            pattern = tr.children(binder)[0]
+                            if tr.kind(pattern) == 'NamePattern':
+                                for name in tr.children(tr.children(pattern)[0]):
+                                    found[tr.spell(name)] = ('static', seen)
         return found
 
     def uses(tr):
