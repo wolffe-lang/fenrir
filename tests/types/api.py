@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile an external consumer of `types.load`, the typed entry every driver
-command shares, from tracked module bytes, and run it on fixtures: a module
-member must be refused (F0001, status 4), not typed as one file."""
+command shares, from tracked module bytes, and run it on fixtures: an entry's
+member file is read and checked with it (fenrir#44), not refused."""
 from pathlib import Path
 import os
 import shutil

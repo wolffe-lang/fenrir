@@ -1,12 +1,13 @@
 use types
 
 // A separately compiled consumer of the typed entry every driver command
-// shares: read, parse, module shape, check. Paths come from the harness.
+// shares: read the module's files, parse, check. Paths come from the harness.
 fn main() -> int {
     let args = env_args()
     if args.len != 3 { return 9 }
+    // The entry's member file is read with it (fenrir#44): `helper` resolves and `main` is found.
     let member = types.load(args[0])
-    if member.status != 4 || member.typed.code != "F0001" { return 10 }
+    if member.status != 0 || member.typed.code != "" || member.typed.main < 0 { return 10 }
     let one = types.load(args[1])
     if one.status != 0 || one.typed.code != "" { return 11 }
     if one.typed.node_type.len != one.syntax.nodes.len || one.typed.decls.len < 11 { return 12 }
