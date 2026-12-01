@@ -1,5 +1,15 @@
 ## Unreleased
 
+- A plain argument is passed as it is, without the deep copy every call made of
+  it: the callee copies a `read` parameter once, at entry, only where its body
+  moves it out or stores it (`[mem.tier0.mode.read]`). On the interpreter,
+  fenrir's own front end over a 2,850-byte input is charged 13 MB, where it was
+  4.55 GB: a fixed base of about 8.2 MB and about 1,710 bytes an input byte.
+  `interpret --costs OUTPUT` writes the run's consumed steps and charged bytes.
+  A place passed `read` and written by a later argument of the same call keeps
+  its copy until wolf-lang#1275 is answered. 61 core rows change their emitted
+  text, listed with a classification in records of their own.
+
 - The outer-write plan (which locals are made where they are declared, and
   which functions are fresh) is computed once a unit and handed to lowering,
   which computed it a second time before. `FENRIR_PLAN_WALKS=1` writes each
