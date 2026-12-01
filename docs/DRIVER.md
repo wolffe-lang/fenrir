@@ -19,7 +19,7 @@ than silently selecting another compiler.
 | `fenrir asm FILE.fir -o OUT.s` | `x86.assemble(path: str, output: str) -> int` |
 | `fenrir fir FILE.fir -o OUT.fir` | `x86.canonical(path: str, output: str) -> int` |
 | `fenrir link ARGS...` | `x86.link(args: List[str]) -> int` |
-| `fenrir interpret FILE.fir --steps N --bytes N --report OUT` | `interp.command(args: List[str]) -> int`; verified, bounded FIR execution |
+| `fenrir interpret FILE.fir --steps N --bytes N --report OUT [--costs COSTS]` | `interp.command(args: List[str]) -> int`; verified, bounded FIR execution |
 | `fenrir build FILE.lu -o OUT` | `lower.build(path: str, output: str) -> int` |
 | `fenrir run FILE.lu` | `lower.run(path: str) -> int` |
 | `fenrir --emit=fir FILE.lu` | `lower.emit(path: str, mode: str) -> int`, mode `fir` |
