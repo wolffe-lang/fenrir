@@ -101,6 +101,10 @@
       "how": "names the source relative to the child's own folder, the compiler absolutely",
       "evidence": "'main.lu'], cwd=work"
     },
+    "tests/types/modules.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/types/patterns.py": {
       "how": "resolves its work root",
       "evidence": "args.work = args.work.resolve()"
