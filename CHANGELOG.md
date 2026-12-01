@@ -1,5 +1,10 @@
 ## Unreleased
 
+- A plain value assigned to a row-typed variable or `mut` parameter
+  (`r = 7` where `r` is `int ! {none}`) converts to the result's ok half, as
+  the same value does as a declaration's initialiser (fenrir#38); it was
+  refused with E0401.
+
 - A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold
   their own value (fenrir#31): an element store through such a binding is
   accepted and writes only that value, a binding that only reads costs no copy,
