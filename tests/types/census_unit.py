@@ -615,6 +615,9 @@ class Needs(unittest.TestCase):
         self.assertNotIn('other:qualified row alias', live(['m', 'E'], {'E': ('error', 1)}))
         self.assertNotIn('other:qualified row alias', live(['m', 'E'], {'E': ('error', 0)}))
         self.assertIn('other:`pub(pkg)`', live(['m', 'E'], {'E': ('error', 2)}))
+        # Both released tools run a missing item or an unimported module there; fenrir keeps them out by name.
+        self.assertIn('other:qualified row alias', live(['m', 'E'], {}))
+        self.assertIn('other:qualified row alias', live(['io', 'E'], {'E': ('error', 1)}))
 
     def test_a_static_read_through_its_module_is_qualified_static(self):
         # `[mem.static.4]`: `limits.K` reads a module's `const` or module binding; not yet in fenrir.
