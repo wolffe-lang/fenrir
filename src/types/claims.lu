@@ -154,7 +154,10 @@ fn nested_claims(s: front.Syntax, r: resolve.Resolved, n: int, argument: int, mu
     let k = kind_of(s, n)
     if k == "Closure" || k == "Function" { return }
     if (k == "Argument" || k == "Receiver") && kind_of(s, first_of(s, n)) == "Mode" && spell_of(s, first_of(s, n)) == "mut" {
-        (mut out).push(Claim { place: place_of(s, r, last_of(s, n)), claims: true, argument: argument })
+        // A nested receiver's claim is reported at the receiver, `(mut xs)`; an argument's at its place.
+        var p = place_of(s, r, last_of(s, n))
+        if k == "Receiver" { p.at = n }
+        (mut out).push(Claim { place: p, claims: true, argument: argument })
     }
     var c = first_of(s, n)
     while c >= 0 {
