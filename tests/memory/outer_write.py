@@ -319,9 +319,9 @@ fn main() {
     print("{n}")
 }
 ''', '1 2\n0\n'),
-    # [mem.region.escape]: a non-`Copy` call result is an allocation site in the ambient region of the call
-    # ([mem.region.create.3]), so a value made by a declared function's call is made where it is declared.
-    # born-by-call was a named over-refusal until fenrir counted it so.
+    # A fresh function's result is made in its caller's current region at the call ([mem.region.create.3]), so a
+    # value made by its call is made where it is declared (docs/LOWERING.md). born-by-call was a named over-refusal
+    # until fenrir proved its callee fresh.
     ('born-by-call', '''fn fresh() -> List[str] {
     List[str]()
 }
