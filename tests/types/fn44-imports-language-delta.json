@@ -12,7 +12,6 @@
   "corpus/resolve/leaf_twins/main.lu",
   "corpus/resolve/plain_subdir/main.lu",
   "corpus/resolve/same_name/main.lu",
-  "corpus/resolve/two_mod/main.lu",
   "corpus/rows/cross_module_arms/main.lu",
   "corpus/rows/propagate/main.lu"
  ]
