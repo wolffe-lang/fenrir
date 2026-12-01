@@ -175,9 +175,9 @@ scope of the construct their text illustrates.
 | `mem.tier0.mode.read` | F3b | a plain parameter is read-only for the call; a move out of it is a lend | shared refusal (E1014) |
 | `mem.tier0.mode.mut` | F3b | value-result: the callee returns each `mut` parameter's final value on every return; the caller writes it back | shared refusal (E1009) |
 | `mem.tier0.mode.take` | F3b | the argument moves into the callee | shared refusal (E1007) |
-| `mem.tier0.excl` | F3b | exclusivity is static; accepted programs need no run-time check | named difference (E1002, F6) |
-| `mem.tier0.excl.1` | F3b | no other live path to a `mut` place during its claim | named difference (E1002, F6) |
-| `mem.tier0.excl.2` | F3b | disjoint `mut` arguments are independent temporaries | named difference (E1002, F6) |
+| `mem.tier0.excl` | F3b | exclusivity is static; accepted programs need no run-time check | shared refusal (E1002) |
+| `mem.tier0.excl.1` | F3b | no other live path to a `mut` place during its claim | shared refusal (E1002) |
+| `mem.tier0.excl.2` | F3b | disjoint `mut` arguments are independent temporaries | shared refusal (E1002) |
 | `mem.tier0.excl.3` | F6 | a view set passes only the named fields; no F3 row uses a view set | F6 |
 | `mem.tier0.excl.4` | F3b | arguments are evaluated left to right; a `mut` claim starts at call entry, so earlier reads see the old value | named difference (E1001, F6) |
 | `mem.tier0.borrow` | F6 | local borrows `&p`, `&mut p` are the place itself within the body; no F3 row uses a borrow | F6 |
@@ -313,6 +313,16 @@ and site, and the milestone that closes it; the list's count is committed and
 checked in both directions against the rows, so it cannot grow or shrink
 quietly. A row whose difference closes (fenrir starts refusing) fails by name
 until it is removed from the list.
+
+One call's claims are checked before F6 (fenrir#44, stage 8; `src/types/claims.lu`): two claims of one call (a
+`mut` argument, a `mut` receiver, a `mut` inside a later argument) whose places conflict, or a claim beside a
+conflicting non-`Copy` place lent `read`, are E1002 at the reference's site, with the element rules of
+`[mem.model.place.elem]` (literals, and R1 and R2 for one call's claims). `tests/types/exclusivity.py` holds 13
+refusals and 11 placed programs to both references on both engines; the three `mut`/`mut` rows above left the
+list, and 21 corpus rows the reference refuses with E1002 are now refused as it refuses them. Still named
+differences, closing at F6: a write or a move inside a later argument (10 corpus rows, `mut_claim_arg_block_*` and
+the `recv_claim_arg_*` writes and moves), a `read` parameter's escape (6 corpus rows, `read_param_*`,
+`nested_fn_read_param_return`, `byte_view_escape`), and moves, borrows and iteration.
 
 A run row can differ too. `tests/types/core-differences.json` lists each
 corpus row that fenrir types but that differs from the reference on an
