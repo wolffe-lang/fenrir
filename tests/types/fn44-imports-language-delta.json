@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "issue": "fenrir#44",
+ "scope": "the rows imports of directory modules (fenrir#44, S2) let fenrir compile, admitted into the core by the stage after it: entries that `use` a directory module, which the reference accepts, which S2 held out of the core by name (tests/types/held-rows.json) because its corpus prediction came after its source, and which no frozen model places. Frozen before this stage's census change. tests/numeric/membership.py admits them through it; tests/types/pin_delta.py leaves them out of the 0.2.42 move, joined with the S1 delta of the same issue.",
+ "ledger": "tests/types/fn-0.2.42-pin-delta.json",
+ "rows": [
+  "corpus/link/module_c.lu",
+  "corpus/lints/ancestor_import/main.lu",
+  "corpus/lints/one_item_module/main.lu",
+  "corpus/lints/pkg_item_unused/main.lu",
+  "corpus/memory/versioned_loop_cross_module/main.lu",
+  "corpus/resolve/leaf_twins/main.lu",
+  "corpus/resolve/plain_subdir/main.lu",
+  "corpus/resolve/same_name/main.lu",
+  "corpus/resolve/two_mod/main.lu",
+  "corpus/rows/cross_module_arms/main.lu",
+  "corpus/rows/propagate/main.lu"
+ ]
+}
