@@ -67,8 +67,11 @@ reference over the typed rows and compares them.
 
 | code | condition | ownership |
 |---|---|---|
-| E0301 | nothing in scope declares a name, a type or a struct-literal head; `==` or an ordering on a struct, which has no `Eq` or `Ord` in the core | resolution |
-| E0302 | a repeated module item, enum variant or struct field; the second declaration is primary and the message identifies the first member declaration | resolution |
+| E0301 | nothing in scope declares a name, a type or a struct-literal head; `==` or an ordering on a struct, which has no `Eq` or `Ord` in the core; a `use` that names no module; `name.item` where the imported module declares no `item` | resolution and module loading |
+| E0302 | a repeated module item, enum variant or struct field; the second declaration is primary and the message identifies the first member declaration (with its file when it is in another file of the module) | resolution |
+| E0303 | a `use` of a module already on the path being loaded: an import cycle, at the `use` that closes it | module loading |
+| E0304 | `name.item` where `item` is private to the imported module, at the item's name | resolution |
+| E0305 | an import its file never names, at its path | resolution |
 | E0401 | a type mismatch: an argument, annotation, assignment, condition, branch or result against what its position expects, or a non-`()` tail in a unit context | typing |
 | E0402 | a call's argument count differs from the callee's parameter count | typing |
 | E0403 | a struct literal or field read names a field the struct does not declare | resolution and typing |
