@@ -494,7 +494,7 @@ fn row_alias(s: front.Syntax, mut r: Resolved, sc: Scopes, path: int, keyed: int
     let imp = import_of(s, r, sc, name)
     let id = r.node_name[member]
     let found = if imp >= 0 && id >= 0 then sc.tables[sc.imports[imp].module][id] else -1
-    if found < 0 || r.decls[found].kind != "alias" { fail(mut r, "F0001", "not yet in fenrir: {what}", path); return }
+    if found < 0 || r.decls[found].kind != "struct" { fail(mut r, "F0001", "not yet in fenrir: {what}", path); return }
     let d = imported_at(s, mut r, sc, imp, member, path)
     if d < 0 { return }
     r.node_decl[member] = d
