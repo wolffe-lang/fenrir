@@ -43,6 +43,7 @@ MEMBERSHIP = ROOT / 'tests/types/f3-membership.json'
 GAP = ROOT / 'tests/types/scope-model-gap.json'
 DIFFERENCES = ROOT / 'tests/types/core-differences.json'
 REFUSALS = ROOT / 'tests/types/core-refusals.json'
+HELD = ROOT / 'tests/types/held-rows.json'
 
 
 def identity(oracle=None):
@@ -53,7 +54,8 @@ def identity(oracle=None):
 
 
 def compute(binary):
-    """The table, and the named lists' own failures (tests/types/core-differences.json, core-refusals.json)."""
+    """The table, and the named lists' own failures (tests/types/core-differences.json, core-refusals.json,
+    held-rows.json)."""
     rows = censuslib.census(binary, STAGE / 'reference/corpus', ORACLE, STAGE / 'reference/spec/prelude.json')
     if not DIFFERENCES.exists():
         return censuslib.table(rows, identity()), ['core-differences tests/types/core-differences.json is missing']
@@ -61,6 +63,9 @@ def compute(binary):
         return censuslib.table(rows, identity()), ['core-refusals tests/types/core-refusals.json is missing']
     listed = censuslib.named_differences(rows, json.loads(DIFFERENCES.read_text()))
     listed += censuslib.named_refusals(rows, json.loads(REFUSALS.read_text()))
+    if not HELD.exists():
+        return censuslib.table(rows, identity()), listed + ['held-rows tests/types/held-rows.json is missing']
+    listed += censuslib.held_rows(rows, json.loads(HELD.read_text()))
     return censuslib.table(rows, identity()), listed
 
 
