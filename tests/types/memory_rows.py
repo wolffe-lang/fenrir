@@ -191,17 +191,18 @@ ROWS += [
     positive('mem-tier0-mode-take', 'mem.tier0.mode.take', '    let xs = [1, 2]\n    print("{eat(take xs)}")\n', TAKE),
     shared('mem-tier0-mode-take-lent-mut', 'mem.tier0.mode.take', '    var xs = [1]\n    let n = eat(mut xs)\n', 'E1007',
            [6, 21], TAKE),
-    # [mem.tier0.excl] .1 .2 .4: exclusivity is static (E1002, F6); disjoint places are independent.
+    # [mem.tier0.excl] .1 .2 .4: exclusivity is static; disjoint places are independent. One call's overlapping
+    # claims are refused (E1002, fenrir#44 stage 8); a write or a move inside a later argument stays F6's.
     positive('mem-tier0-excl-disjoint-elements', 'mem.tier0.excl',
              '    var xs = [1, 2]\n    add2(mut xs[0], mut xs[1])\n    print("{xs[0]} {xs[1]}")\n', ADD2),
-    differs('mem-tier0-excl-same-twice', 'mem.tier0.excl', '    var x = 1\n    add2(mut x, mut x)\n', 'E1002', [7, 21], ADD2),
+    shared('mem-tier0-excl-same-twice', 'mem.tier0.excl', '    var x = 1\n    add2(mut x, mut x)\n', 'E1002', [7, 21], ADD2),
     positive('mem-tier0-excl-other-place', 'mem.tier0.excl.1',
              '    var x = 1\n    let y = 5\n    let n = two(mut x, y)\n    print("{x} {n}")\n', TWO),
-    differs('mem-tier0-excl-field-and-whole', 'mem.tier0.excl.1', '    var p = P { x: 1, y: 2 }\n    let n = mix(mut p.x, mut p)\n',
+    shared('mem-tier0-excl-field-and-whole', 'mem.tier0.excl.1', '    var p = P { x: 1, y: 2 }\n    let n = mix(mut p.x, mut p)\n',
             'E1002', [8, 30], POINT2 + 'fn mix(mut a: int, mut q: P) -> int {\n    a += q.y\n    a\n}\n'),
     positive('mem-tier0-excl-disjoint-fields', 'mem.tier0.excl.2',
              '    var p = P { x: 1, y: 2 }\n    add2(mut p.x, mut p.y)\n    print("{p.x} {p.y}")\n', ADD2 + POINT2),
-    differs('mem-tier0-excl-same-field', 'mem.tier0.excl.2', '    var p = P { x: 1, y: 2 }\n    add2(mut p.x, mut p.x)\n',
+    shared('mem-tier0-excl-same-field', 'mem.tier0.excl.2', '    var p = P { x: 1, y: 2 }\n    add2(mut p.x, mut p.x)\n',
             'E1002', [8, 23], ADD2 + POINT2),
     positive('mem-tier0-excl-later-read', 'mem.tier0.excl.4', '    var x = 1\n    let n = two(mut x, x + 1)\n    print("{x} {n}")\n', TWO),
     differs('mem-tier0-excl-later-write', 'mem.tier0.excl.4', '    var xs = [1, 2]\n    let n = grow2(mut xs[0], take xs)\n',

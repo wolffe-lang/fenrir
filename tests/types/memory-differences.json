@@ -1,5 +1,5 @@
 {
- "count": 41,
+ "count": 38,
  "differences": [
   {
    "anchor": "mem.iter.excl.2",
@@ -332,16 +332,6 @@
    ]
   },
   {
-   "anchor": "mem.tier0.excl.1",
-   "closes": "F6",
-   "code": "E1002",
-   "name": "mem-tier0-excl-field-and-whole",
-   "site": [
-    8,
-    30
-   ]
-  },
-  {
    "anchor": "mem.tier0.excl.4",
    "closes": "F6",
    "code": "E1001",
@@ -349,26 +339,6 @@
    "site": [
     7,
     23
-   ]
-  },
-  {
-   "anchor": "mem.tier0.excl.2",
-   "closes": "F6",
-   "code": "E1002",
-   "name": "mem-tier0-excl-same-field",
-   "site": [
-    8,
-    23
-   ]
-  },
-  {
-   "anchor": "mem.tier0.excl",
-   "closes": "F6",
-   "code": "E1002",
-   "name": "mem-tier0-excl-same-twice",
-   "site": [
-    7,
-    21
    ]
   },
   {
