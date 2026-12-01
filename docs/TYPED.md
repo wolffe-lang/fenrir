@@ -61,7 +61,12 @@ as a type argument (`List[name.Type]()`, `Map[str, name.Type]`). A private item 
 missing one E0301, at the item's name; `pub(pkg)` stays F0001 there. As a type
 argument, a private or missing item and an imported struct as a `Map` key are
 answered the same way (E0304, E0301, E0418), but the two released tools disagree
-on them (wolf-interp#399), so no row pins them; a longer path stays F0001. An import
+on them (wolf-interp#399), so no row pins them; a longer path stays F0001. An
+error row may name an imported module's `error` alias, `T ! name.Alias`, also as
+an entry of a braced row, `T ! {name.Alias, tag}`; its tags flatten as a local
+alias's do. A private alias is E0304 and a missing one E0301, at the start of the
+path, where both released tools report the private one; a name there that is not
+an `error` alias stays F0001. An import
 its file never names is E0305 at its path. `use std.…` and `use a.{b, c}` are
 outside the core (F0001). Rows: `tests/types/imports.py`, where the two released
 tools agree. Inside one module:
