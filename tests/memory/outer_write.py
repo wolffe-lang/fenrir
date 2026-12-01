@@ -17,7 +17,7 @@ Prediction for the aggregate-copy repair: enum-copy-fixed prints `1 2`, not
 region-fault. Both released oracles agree. No syntax, FIR edition, ABI or
 corpus membership changes. Inactive variant storage must never be read.
 
-Cost: four refusals and ten small programs. Result ok/error and caught-row copies
+Cost: three refusals and fourteen small programs. Result ok/error and caught-row copies
 must also be independent; outward result payloads must survive the source region.
 """
 import argparse
@@ -86,22 +86,6 @@ fn main() {
     print("{keep.len} {keep[0]} {region_bytes(v) > vb}")
 }
 ''', [17, 14], 'exit(0) "25\\n1 y2 true\\n"', False),
-    ('born-by-call', '''fn fresh() -> List[str] {
-    List[str]()
-}
-
-fn main() {
-    var out = List[str]()
-    region s {
-        var xs = fresh()
-        region t {
-            (mut xs).push(copy "z{3}")
-        }
-        out = copy xs
-    }
-    print("{out.len} {out[0]}")
-}
-''', [10, 13], 'exit(0) "1 z3\\n"', True),
 ]
 
 BOOK = 'struct Book {\n    lines: List[str],\n}\n\n'
@@ -255,6 +239,80 @@ fn main() {
     print("{n}")
 }
 ''', '1 2\n0\n'),
+    # [mem.region.escape]: a non-`Copy` call result is an allocation site in the ambient region of the call
+    # ([mem.region.create.3]), so a value made by a declared function's call is made where it is declared.
+    # born-by-call was a named over-refusal until fenrir counted it so.
+    ('born-by-call', '''fn fresh() -> List[str] {
+    List[str]()
+}
+
+fn main() {
+    var out = List[str]()
+    region s {
+        var xs = fresh()
+        region t {
+            (mut xs).push(copy "z{3}")
+        }
+        out = copy xs
+    }
+    print("{out.len} {out[0]}")
+}
+''', '1 z3\n'),
+    ('call-field-mut-store', '''struct Scopes {
+    module: List[int],
+    tables: List[List[int]],
+}
+
+fn empty(n: int) -> List[int] {
+    var xs = List[int]()
+    var i = 0
+    while i < n {
+        (mut xs).push(-1)
+        i += 1
+    }
+    xs
+}
+
+fn enter(mut sc: Scopes, m: int) {
+    sc.module = copy sc.tables[m]
+}
+
+fn main() {
+    var sc = Scopes { module: empty(3), tables: List[List[int]]() }
+    (mut sc.tables).push([1, 2])
+    (mut sc.tables).push([7])
+    enter(mut sc, 1)
+    print("{sc.module.len} {sc.module[0]}")
+}
+''', '1 7\n'),
+    ('call-result-region-store', '''fn fresh() -> List[str] {
+    List[str]()
+}
+
+fn main() {
+    var xs = fresh()
+    region r {
+        (mut xs).push(copy "a{1}")
+    }
+    print("{xs.len} {xs[0]}")
+}
+''', '1 a1\n'),
+    ('call-result-mut-param', '''fn fresh() -> List[str] {
+    List[str]()
+}
+
+fn keep(mut xs: List[str], s: str) {
+    (mut xs).push(copy s)
+}
+
+fn main() {
+    var xs = fresh()
+    region r {
+        keep(mut xs, "k{4}")
+    }
+    print("{xs.len} {xs[0]}")
+}
+''', '1 k4\n'),
 ]
 
 # These accepted shapes expose the released native compiler's documented copy gap.
