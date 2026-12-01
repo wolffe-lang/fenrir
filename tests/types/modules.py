@@ -181,7 +181,7 @@ def check(compiler, engine, out):
             failures += 1
             continue
         # fenrir's own facet: the module is named for its entry, wherever the entry sorts (blob 0 of the FIR).
-        blobs = [bytes.fromhex(line[5:]).decode(errors='replace')
+        blobs = [(bytes.fromhex(line[5:]) if line[5:] != '-' else b'').decode(errors='replace')
                  for line in fir.stdout.decode(errors='replace').splitlines() if line.startswith('blob ')]
         if blobs[:1] != ['main.lu']:
             print(f'FAIL modules-{name}-{engine} FIR blob 0 is {blobs[:1]}, not the entry main.lu', flush=True)
