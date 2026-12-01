@@ -1557,10 +1557,10 @@ fn main_error(t: types.Typed, mut l: Lowering, r: int, full: int) {
     let _ = put(mut l, "trap", 0, at, [4], List[int]())
 }
 
-/// Lower a checked unit to a verified FIR module. Bad is an internal error:
-/// the typed tree broke an invariant the lowering relies on, or the module it
-/// built does not verify.
-pub fn lower(s: front.Syntax, t: types.Typed) -> fir.Module ! {Bad(str)} {
+/// Lower a checked unit to a verified FIR module, with the outer-write plan its driver made once
+/// (src/lower/outer.lu). Bad is an internal error: the typed tree broke an invariant the lowering relies on, or the
+/// module it built does not verify.
+pub fn lower(s: front.Syntax, t: types.Typed, take plan: OuterPlan) -> fir.Module ! {Bad(str)} {
     if t.main < 0 { return Bad("lowering needs a main function") }
     var l = Lowering { failure: "", blobs: [s.file], sites: List[fir.Site](), shapes: List[fir.Shape](),
         functions: List[fir.Function](), type_map: List[int](), bytes_fir: -1, struct_fir: filled(t.decls.len, -1),
@@ -1572,7 +1572,7 @@ pub fn lower(s: front.Syntax, t: types.Typed) -> fir.Module ! {Bad(str)} {
         helper_index: filled(t.types.len * 3, -1),
         placing: 0, pending: List[Pending](), draining: false, origin: resolve.origins(s), scopes: List[Cleanup](), returned: -1,
         vr_of: filled(t.decls.len, -1), vr: -1, muts: List[int](), mut_types: List[int](),
-        region_exits: List[RegionExit](), region_pending: -1, outer: outer_plan(s, t), frames: List[RegionFrame](),
+        region_exits: List[RegionExit](), region_pending: -1, outer: plan, frames: List[RegionFrame](),
         hidden: filled(t.decls.len, -1), outer_node: -1, outer_slot: -1, own_scope: -1 }
     if l.outer.refused >= 0 { return Bad(l.outer.message) }
     for ty in t.types { (mut l.type_map).push(-1) }
