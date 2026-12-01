@@ -64,9 +64,10 @@ answered the same way (E0304, E0301, E0418), but the two released tools disagree
 on them (wolf-interp#399), so no row pins them; a longer path stays F0001. An
 error row may name an imported module's `error` alias, `T ! name.Alias`, also as
 an entry of a braced row, `T ! {name.Alias, tag}`; its tags flatten as a local
-alias's do. A private alias is E0304 and a missing one E0301, at the start of the
-path, where both released tools report the private one; a name there that is not
-an `error` alias stays F0001. An import
+alias's do. A private alias is E0304 at the start of the path, where both
+released tools report it. Any other name there, a missing item, an item that is
+not an `error` alias, or a module the file does not import, both tools run, and
+fenrir keeps it out (F0001). An import
 its file never names is E0305 at its path. `use std.…` and `use a.{b, c}` are
 outside the core (F0001). Rows: `tests/types/imports.py`, where the two released
 tools agree. Inside one module:
