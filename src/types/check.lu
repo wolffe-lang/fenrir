@@ -632,7 +632,8 @@ fn check_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) 
     let callee = first_of(s, n)
     let args = next_of(s, callee)
     let d = r.node_decl[callee]
-    if kind_of(s, callee) == "Member" {
+    if kind_of(s, callee) == "Member" && (d < 0 || r.decls[d].kind != "function") {
+        // A function of an imported module is called as a name is, below (fenrir#44).
         if d >= 0 && r.decls[d].kind == "variant" { return check_variant_call(s, mut r, mut c, n) }
         return check_method(s, mut r, mut c, n)
     }
