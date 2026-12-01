@@ -1,0 +1,73 @@
+{
+ "format": 1,
+ "scope": "out-of-core rows fenrir compiles that no stage has admitted (tools/census, censuslib.held_rows)",
+ "count": 11,
+ "held": [
+  {
+   "file": "corpus/link/module_c.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/lints/ancestor_import/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/lints/one_item_module/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/lints/pkg_item_unused/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/memory/region_kept_arg_module/main.lu",
+   "answer": "E1010",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first. The reference refuses it with E1010, which fenrir does not implement (a named difference, F6)."
+  },
+  {
+   "file": "corpus/resolve/leaf_twins/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/resolve/plain_subdir/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/resolve/same_name/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/resolve/two_mod/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/rows/cross_module_arms/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  },
+  {
+   "file": "corpus/rows/propagate/main.lu",
+   "answer": "accepted",
+   "issue": "fenrir#44",
+   "why": "fenrir compiles it since several-file modules took imports (S2), but S2 claims no corpus row: its corpus prediction was not written before its source. The next stage admits it through a record written first."
+  }
+ ]
+}
