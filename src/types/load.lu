@@ -52,11 +52,28 @@ fn no_fault(file: str) -> Fault {
     Fault { code: "", message: "", at: front.Span { file: file, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 } }
 }
 
+/// Whether some line of `text` begins, after spaces, with `use ` or `pub use `: only such a file can import, so only
+/// it is parsed for its `use` items (a parse costs about as much memory as the joined parse does for that file).
+fn may_import(text: str) -> bool {
+    let b = text.bytes()
+    var at: int = 0
+    while at < b.len {
+        var i = at
+        while i < b.len && (b[i] as int == 32 || b[i] as int == 9) { i += 1 }
+        if bytes_at(b, i, "pub ") { i += 4 }
+        if bytes_at(b, i, "use ") { return true }
+        while at < b.len && b[at] as int != 10 { at += 1 }
+        at += 1
+    }
+    false
+}
+
 /// The `use` items of one file, in source order ([gram.item.use]): `use a.b` names the directory `a/b` under `root`.
 /// A file that does not parse names none here; the joined parse reports its error.
 fn uses_of(root: str, file: str, text: str) -> List[UseSite] {
-    let p = front.parse(file, text)
     var found = List[UseSite]()
+    if !may_import(text) { return found }
+    let p = front.parse(file, text)
     if p.code != "" || p.root < 0 { return found }
     var item = p.nodes[p.root].first
     while item >= 0 {
