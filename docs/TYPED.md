@@ -46,8 +46,21 @@ within that file. The typed tree of such a module is keyed by that joined
 arena; `--emit=ast FILE` stays a view of one file, so its node ids pair with
 `--emit=typed FILE` only for a one-file program. The specification has no chapter for modules yet
 (wolf-lang#1262); where it is silent, the behaviour is the one both released
-tools give on the same directory (`tests/types/modules.py`). `use` of another
-directory is outside the core (F0001). Inside that module:
+tools give on the same directory (`tests/types/modules.py`).
+
+A module imports another with `use a.b` ([gram.item.use]), which names the
+directory `a/b` under the package root, the entry's directory; `use a.b as c`
+binds it as `c`. `load` reads every imported module the same way, depth first in
+the order the `use` items appear, and parses all their files as one unit, module
+by module. A `use` of a module already on the path being loaded is E0303 at that
+`use`; a path that names no module is E0301, or F0001 when its parent is a module
+(a `use` of an item). Each module has its own namespace. An import binds its name
+for its own file only, and `name.item` reaches a `pub` item of that module: a
+function to call, a struct for a literal or a type. A private item is E0304 and a
+missing one E0301, at the item's name; `pub(pkg)` stays F0001 there. An import
+its file never names is E0305 at its path. `use std.…` and `use a.{b, c}` are
+outside the core (F0001). Rows: `tests/types/imports.py`, where the two released
+tools agree. Inside one module:
 
 - **items:** functions with typed, mode-free parameters and an optional result;
   structs with typed fields; `pub` is accepted and has no effect in one module;
