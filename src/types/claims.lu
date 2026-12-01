@@ -179,7 +179,7 @@ fn conflict(s: front.Syntax, r: resolve.Resolved, mut c: Checker, written: List[
             if spell_of(s, last_of(s, x)) != spell_of(s, last_of(s, y)) { return false }
         } else if kind_of(s, x) == "Index" && kind_of(s, y) == "Index" {
             let list = kind_is(c, solved(mut c, c.term[first_of(s, x)]), "list")
-            if distinct_keys(s, r, mut c, list, written, index_key(s, x), index_key(s, y)) { return false }
+            if false && distinct_keys(s, r, mut c, list, written, index_key(s, x), index_key(s, y)) { return false }
         } else {
             return false
         }
