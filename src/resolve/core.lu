@@ -239,9 +239,19 @@ fn core_item(s: front.Syntax, mut c: Core, n: int) {
         else if k == "Enum" || (k == "TypeAlias" && enum_body(s, d) >= 0) { core_enum(s, mut c, d) }
         else if k == "TypeAlias" && adapter_body(s, d) >= 0 { core_adapter(s, mut c, d) }
         else if k == "ErrorAlias" { core_row(s, mut c, last_of(s, d)) }
+        else if k == "Use" { core_use(s, mut c, d) }
         else if k != "Visibility" { out(mut c, item_name(k), d) }
         d = next_of(s, d)
     }
+}
+
+/// `use a.b` and `use a.b as c` of a directory module under the package root are in the core (fenrir#44); `use std.…`
+/// and the item list `use a.{b, c}` are not.
+fn core_use(s: front.Syntax, mut c: Core, n: int) {
+    let path = first_of(s, n)
+    if spell_of(s, first_of(s, path)) == "std" { out(mut c, "`use std`", n); return }
+    let after = next_of(s, path)
+    if after >= 0 && s.tokens[s.nodes[last_of(s, path)].token + 1].kind == "." { out(mut c, "`use` of items", after) }
 }
 
 fn core_function(s: front.Syntax, mut c: Core, n: int) {
@@ -624,7 +634,9 @@ fn core_expression(s: front.Syntax, mut c: Core, n: int) {
     }
     if k == "StructLiteral" {
         let head = first_of(s, n)
-        if kind_of(s, head) != "Name" { out(mut c, "qualified struct literal", head); return }
+        // `module.Struct { … }` names a struct of an imported module (fenrir#44); a longer path stays out.
+        let imported = kind_of(s, head) == "Member" && kind_of(s, first_of(s, head)) == "Name"
+        if kind_of(s, head) != "Name" && !imported { out(mut c, "qualified struct literal", head); return }
         var f = next_of(s, head)
         while f >= 0 && c.node < 0 {
             let value = next_of(s, first_of(s, f))
