@@ -1572,7 +1572,7 @@ pub fn lower(s: front.Syntax, t: types.Typed, take plan: OuterPlan) -> fir.Modul
         helper_index: filled(t.types.len * 3, -1),
         placing: 0, pending: List[Pending](), draining: false, origin: resolve.origins(s), scopes: List[Cleanup](), returned: -1,
         vr_of: filled(t.decls.len, -1), vr: -1, muts: List[int](), mut_types: List[int](),
-        region_exits: List[RegionExit](), region_pending: -1, outer: plan, frames: List[RegionFrame](),
+        region_exits: List[RegionExit](), region_pending: -1, outer: if plan.refused >= -1 then outer_plan(s, t) else plan, frames: List[RegionFrame](),
         hidden: filled(t.decls.len, -1), outer_node: -1, outer_slot: -1, own_scope: -1 }
     if l.outer.refused >= 0 { return Bad(l.outer.message) }
     for ty in t.types { (mut l.type_map).push(-1) }
