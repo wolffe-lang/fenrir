@@ -69,7 +69,7 @@ fn made_here(s: front.Syntax, t: types.Typed, effects: List[int], fresh: List[bo
     if k == "Call" && ty >= 0 && t.types[ty].kind != "result" {
         let head = kind_of(s, first_of(s, e))
         let callee = t.node_decl[e]
-        if (head == "Name" || head == "Member") && callee >= 0 && t.decls[callee].kind == "function" && fresh[callee] { return true }
+        if (head == "Name" || head == "Member") && callee >= 0 && t.decls[callee].kind == "function" { return true }
     }
     if k == "StructLiteral" {
         var c = next_of(s, first_of(s, e))
