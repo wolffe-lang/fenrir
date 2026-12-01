@@ -12,7 +12,7 @@ use fir
 use x86
 
 fn report(code: str, message: str, span: front.Span) {
-    eprint("{span.file}:{span.line}:{span.col}: error[{code}]: {message} (bytes {span.start}..{span.end})")
+    eprint("{span.file}:{span.line}:{span.col}: error[{code}]: {message} (bytes {span.start - span.base}..{span.end - span.base})")
 }
 
 fn internal(message: str) -> int {
@@ -27,7 +27,7 @@ fn compile(path: str) -> fir.Module ! {Status(int)} {
     let src = types.load(path)
     if src.status != 0 { return Status(src.status) }
     if src.typed.main < 0 {
-        let at = front.Span { file: path, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1 }
+        let at = front.Span { file: path, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }
         report("F0003", "not yet in fenrir: a program with no `main` function to build an executable around", at)
         return Status(4)
     }

@@ -7,7 +7,7 @@ fn escaped(text: str) -> str {
 }
 
 fn report(code: str, message: str, span: front.Span) {
-    eprint("{span.file}:{span.line}:{span.col}: error[{code}]: {message} (bytes {span.start}..{span.end})")
+    eprint("{span.file}:{span.line}:{span.col}: error[{code}]: {message} (bytes {span.start - span.base}..{span.end - span.base})")
 }
 
 fn valued(s: front.Syntax, n: int) -> bool {
