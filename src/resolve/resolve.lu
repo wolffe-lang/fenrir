@@ -462,7 +462,7 @@ fn resolve_type_argument(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int) {
 fn resolve_row(s: front.Syntax, mut r: Resolved, sc: Scopes, row: int) {
     if kind_of(s, row) != "ErrorRow" {
         let name = first_of(s, row)
-        if next_of(s, name) >= 0 { row_alias(s, mut r, sc, row, row); return }
+        if next_of(s, name) >= 0 { row_alias(s, mut r, sc, row, row, "qualified row alias"); return }
         let d = sc.module[r.node_name[name]]
         if d >= 0 && r.decls[d].kind == "alias" { r.node_decl[name] = d; r.node_decl[row] = d }
         return
@@ -473,7 +473,7 @@ fn resolve_row(s: front.Syntax, mut r: Resolved, sc: Scopes, row: int) {
             let path = first_of(s, entry)
             let name = first_of(s, path)
             var ty = next_of(s, path)
-            if next_of(s, name) >= 0 { row_alias(s, mut r, sc, path, entry) }
+            if next_of(s, name) >= 0 { row_alias(s, mut r, sc, path, entry, "qualified row tag") }
             else {
                 let d = sc.module[r.node_name[name]]
                 if d >= 0 && r.decls[d].kind == "alias" { r.node_decl[name] = d; r.node_decl[entry] = d }
@@ -485,16 +485,19 @@ fn resolve_row(s: front.Syntax, mut r: Resolved, sc: Scopes, row: int) {
 }
 
 /// `module.Alias` in a row (fenrir#44): an `error` alias of an imported module, through the file's import, keyed
-/// on `keyed` as a local alias is. A private or missing item is refused at the path's start; a name that is not an
-/// alias stays out by name.
-fn row_alias(s: front.Syntax, mut r: Resolved, sc: Scopes, path: int, keyed: int) {
+/// on `keyed` as a local alias is. A private alias is E0304 at the path's start, where both released tools report
+/// it. Any other name there, an unimported module's, a missing item or one that is not an `error` alias, both
+/// tools run, so fenrir keeps it out by name (`what`).
+fn row_alias(s: front.Syntax, mut r: Resolved, sc: Scopes, path: int, keyed: int, what: str) {
     let name = first_of(s, path)
+    let member = next_of(s, name)
     let imp = import_of(s, r, sc, name)
-    if imp < 0 { fail(mut r, "E0301", "nothing named `{spell_of(s, name)}` is in scope", path); return }
-    let d = imported_at(s, mut r, sc, imp, next_of(s, name), path)
+    let id = r.node_name[member]
+    let found = if imp >= 0 && id >= 0 then sc.tables[sc.imports[imp].module][id] else -1
+    if found < 0 || r.decls[found].kind != "alias" { fail(mut r, "F0001", "not yet in fenrir: {what}", path); return }
+    let d = imported_at(s, mut r, sc, imp, member, path)
     if d < 0 { return }
-    if r.decls[d].kind != "alias" { fail(mut r, "F0001", "not yet in fenrir: qualified row alias", path); return }
-    r.node_decl[next_of(s, name)] = d
+    r.node_decl[member] = d
     r.node_decl[keyed] = d
 }
 
