@@ -8,14 +8,14 @@ nonempty code is the first diagnostic, and the tables are then partial and must
 not be consumed. `syntax.code` must be empty on entry.
 
 **Every driver command enters through `types.load(path: str) -> Source`.** It
-reads the file, parses it, refuses a program of several files (F0001, below),
+reads the file and the other files of its module, parses them as one unit (below),
 then checks it, so `build`, `run` and every `--emit` view share the typed view's
 refusals and statuses. `Source` holds `syntax: front.Syntax`, `typed: Typed` and
 `status: int`: 0 when `typed` is a successful check; otherwise the diagnostic
 is already on stderr, `typed.code` names it, the tables are empty or partial
 and must not be consumed, and `status` is the command's exit (2, 4 or 70, as
 below). A caller that already holds a parsed `Syntax` may call `check` itself,
-but then it owns the module-shape refusal.
+but then it owns module formation.
 
 The typed tree is a set of **side tables keyed by the AST's node ids**
 (`docs/AST.md`). It adds no nodes and reorders nothing. Every source span comes
@@ -26,18 +26,29 @@ and a declaration's span is its declaring node's span. The consumer keeps the
 ## The F1 core
 
 `check` succeeds only on programs inside the F1 core, and the core is **one
-file**. By `[conf.directive.standalone]` a directory is a module and every `.lu`
-file in it joins unless it is a standalone entry, so `fenrir --emit=typed FILE`
-refuses FILE with F0001 ("a module of several files") when a sibling `.lu` file
-is a member; a named file whose siblings are all standalone entries is a
-one-file program. A sibling is a standalone entry when its leading `//!` block
-says `member: false` or carries both `check:` and `phase:`, when it begins with a
+module of one directory**. By `[conf.directive.standalone]` a directory is a
+module and every `.lu` file in it joins unless it is a standalone entry, so
+`fenrir --emit=typed FILE` reads FILE and every sibling `.lu` file that is a
+member; a named file whose siblings are all standalone entries is a one-file
+program. A sibling is a standalone entry when its leading `//!` block says
+`member: false` or carries both `check:` and `phase:`, when it begins with a
 `#!` line (script mode), or when its name ends `_test.lu`. A byte order mark at
 the start of a sibling is stripped before its header is read (D74), as the lexer
-strips it from the named file. Inside that one file:
+strips it from the named file.
+
+The files of a module are lexed one by one and parsed as one unit, in name order
+(byte order of the file names; fenrir#44). They share one namespace: an item of
+one file is visible in every other, whatever the order, and a name declared in
+two files is E0302 at the declaration in the file that sorts later. A span keeps
+its own file, line and column, and its `base` is where its file starts in the
+syntax's joined text, so a diagnostic names the member file and its byte range
+within that file. The specification has no chapter for modules yet
+(wolf-lang#1262); where it is silent, the behaviour is the one both released
+tools give on the same directory (`tests/types/modules.py`). `use` of another
+directory is outside the core (F0001). Inside that module:
 
 - **items:** functions with typed, mode-free parameters and an optional result;
-  structs with typed fields; `pub` is accepted and has no effect in one file;
+  structs with typed fields; `pub` is accepted and has no effect in one module;
 - **types:** `()`, `bool`, `str`, `int`, the sized integers `i32`, `i64`, `u8`,
   `u64` and `uint`, a struct, and `!T` (with `T` from this list) only as a
   function's declared result;
@@ -793,6 +804,6 @@ Changes since the first draft, before integration:
 - A call's callee `Name` carries no type; its declaration is the callee.
 - Diagnostics come from checks in a fixed order, not by source position across
   checks; `internal` names an invariant failure (status 70).
-- The core is one file: a file with member siblings is refused before the check.
-- `types.load(path) -> Source` is the shared entry (read, parse, module shape,
+- The core is one module of one directory: its member files are read with the named file and parsed as one unit.
+- `types.load(path) -> Source` is the shared entry (read the module's files, parse,
   check); `fenrir --emit=typed` is `load` then the text form.
