@@ -1,0 +1,31 @@
+{
+ "compiler_sha256": "e65a11523e7386af4fcba564671fbf4bde17ae9309edb146334a0cca36a09bac",
+ "format": 1,
+ "rows": {
+  "read-argument": {
+   "change": {
+    "call": -1
+   },
+   "fir_sha256": "617de20eea47f15a3053e865c167592fc2dfd1a71fabf126e510ff2cab2f74f4",
+   "opcodes": {
+    "add": 4,
+    "branch": 2,
+    "call": 5,
+    "const": 12,
+    "format": 1,
+    "get": 2,
+    "jump": 6,
+    "len": 3,
+    "list": 3,
+    "load": 34,
+    "lt": 2,
+    "print": 1,
+    "push": 6,
+    "return": 4,
+    "slice": 1,
+    "store": 24
+   }
+  }
+ },
+ "scope": "stage 9 (plain arguments passed as they are): read-argument written by the compiler at its base, before the change. It loses the caller copy of total(row), one call, and nothing else. Committed before any stage 9 source change and never edited after it."
+}
