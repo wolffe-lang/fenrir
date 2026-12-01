@@ -248,6 +248,9 @@
    "corpus/memory/static_str_literals.lu",
    "corpus/typecheck/int_not_mask.lu",
    "corpus/typecheck/int_not_signed.lu"
+  ],
+  "reaches an F3 construct only through a module: F3's membership predates modules (fenrir#44), and this row's other blocker was `use`": [
+   "corpus/membrane/export_child.lu"
   ]
  },
  "owed": [
