@@ -64,6 +64,38 @@ class Modules(unittest.TestCase):
         tree = censuslib.merged([self.unit('a.lu', 'only')])
         self.assertEqual([tree.spell(c) for c in tree.children(tree.root)], ['only'])
 
+    @staticmethod
+    def recorded(file, offset, files):
+        diagnostic = dict(code='E0302', severity='error', span=[offset, offset + 6])
+        if file is not None:
+            diagnostic['file'] = file
+        record = dict(diagnostics=[diagnostic], files=files)
+        return dict(native_run=dict(classification_observation=dict(record=record)))
+
+    def test_oracle_site_places_a_member_error_in_its_own_file(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'main.lu').write_text('fn main() -> int {\n    0\n}\n')
+            (Path(d) / 'twice.lu').write_text('//! member: true\n\nfn helper() -> int {\n    2\n}\n')
+            where = []
+            at = censuslib.oracle_site(self.recorded(1, 21, ['main.lu', 'twice.lu']), Path(d) / 'main.lu', where)
+            self.assertEqual((at, where), ([3, 4], ['twice.lu']))
+            where = []
+            at = censuslib.oracle_site(self.recorded(None, 19, ['main.lu']), Path(d) / 'main.lu', where)
+            self.assertEqual((at, where), ([2, 1], []))
+
+    def test_gate_compares_the_file_a_module_error_names(self):
+        same = dict(oracle='refused', oracle_code='E0302', oracle_at=[3, 4])
+        rows = [row('oracle-refused', 2, ['E0302', 3, 4], code_file='twice.lu', oracle_file='twice.lu', **same),
+                row('oracle-refused', 2, ['E0302', 3, 4], **same)]
+        self.assertEqual(censuslib.gate(rows), [])
+        for case in [row('oracle-refused', 2, ['E0302', 3, 4], code_file='twice.lu', **same),
+                     row('oracle-refused', 2, ['E0302', 3, 4], oracle_file='twice.lu', **same),
+                     row('oracle-refused', 2, ['E0302', 3, 4], code_file='main.lu', oracle_file='twice.lu', **same)]:
+            problems = censuslib.gate([case])
+            self.assertEqual(len(problems), 1, case)
+            print('PASS gate-rejects-module-file ' + problems[0])
+
 
 class NamedDifferences(unittest.TestCase):
     """tests/types/core-differences.json: a row fenrir types that differs on an engine until a named step lands."""
