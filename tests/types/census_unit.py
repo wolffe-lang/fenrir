@@ -105,6 +105,14 @@ class ModuleLoading(unittest.TestCase):
         tree, _ = censuslib.module_tree(['main.lu'], lambda f: asts.get(f), lambda d: dirs.get(d, []))
         self.assertEqual(tree.imports, {'limits': {'K': ('static', 1), 'V': ('static', 1)}})
 
+    def test_a_module_s_error_aliases_are_its_items(self):
+        alias = ('Item', '', [('Visibility', 'pub', []), ('ErrorAlias', 'error', [('Name', 'IoErrors', []),
+                 ('ErrorRow', '', [('RowEntry', '', [('Path', '', [('Name', 'io', [])])])])])])
+        asts = {'main.lu': self.tree(self.use('disk'), self.fn('main')), 'disk/d.lu': self.tree(alias)}
+        dirs = {'': ['main.lu'], 'disk': ['disk/d.lu']}
+        tree, _ = censuslib.module_tree(['main.lu'], lambda f: asts.get(f), lambda d: dirs.get(d, []))
+        self.assertEqual(tree.imports, {'disk': {'IoErrors': ('error', 1)}})
+
     def test_a_cycle_is_loaded_once_and_a_missing_module_binds_nothing(self):
         asts = {'main.lu': self.tree(self.use('alpha'), self.use('nowhere'), self.fn('main')),
                 'alpha/a.lu': self.tree(self.use('beta'), self.fn('ping', 1)),
@@ -595,12 +603,18 @@ class Needs(unittest.TestCase):
         self.assertIn('other:`pub(pkg)`', live(self.qualified('geometry', 'Point'), seen=2))
 
     def test_a_qualified_row_alias_is_its_own_construct(self):
-        # fenrir's core extent refuses `T ! module.Alias` by name (F0001 "qualified row alias").
+        # fenrir refuses by name (F0001 "qualified row alias") a row's `module.Name` that is not an error alias, and
+        # a longer path; stage 5 takes `module.Alias` of an `error` alias into the core.
         import needslib
-        row = ('ErrorType', '', [self.named_type('int'), ('Path', '', [self.name('m'), self.name('E')])])
-        main = self.function('main', [('Tail', '', [('Literal', '0', [])])], row)
-        tree = self.imports_tree(self.use('m'), main, imports={'m': {}})
-        self.assertIn('other:qualified row alias', needslib.LiveNeeds(tree, self.NAMES).run())
+        def live(path, items):
+            row = ('ErrorType', '', [self.named_type('int'), ('Path', '', [self.name(p) for p in path])])
+            main = self.function('main', [('Tail', '', [('Literal', '0', [])])], row)
+            return needslib.LiveNeeds(self.imports_tree(self.use('m'), main, imports={'m': items}), self.NAMES).run()
+        self.assertIn('other:qualified row alias', live(['m', 'E'], {'E': ('struct', 1)}))
+        self.assertIn('other:qualified row alias', live(['m', 'n', 'E'], {'E': ('error', 1)}))
+        self.assertNotIn('other:qualified row alias', live(['m', 'E'], {'E': ('error', 1)}))
+        self.assertNotIn('other:qualified row alias', live(['m', 'E'], {'E': ('error', 0)}))
+        self.assertIn('other:`pub(pkg)`', live(['m', 'E'], {'E': ('error', 2)}))
 
     def test_a_static_read_through_its_module_is_qualified_static(self):
         # `[mem.static.4]`: `limits.K` reads a module's `const` or module binding; not yet in fenrir.
