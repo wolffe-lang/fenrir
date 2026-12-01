@@ -188,6 +188,9 @@ class Needs:
                     for entry in t.children(r):
                         for payload in t.children(entry)[1:]:
                             self.type(payload)
+                elif len(t.children(r)) > 1:
+                    # `T ! module.Alias`: fenrir's core extent refuses it by name.
+                    self.need('other:qualified row alias', r)
             return
         if k == 'PrefixType' and t.spell(n) == '!':
             self.need('err:`!T` type', n)
