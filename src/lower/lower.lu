@@ -540,29 +540,10 @@ fn logic(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int, both: bool) -
 
 fn argument_expression(s: front.Syntax, a: int) -> int { last_of(s, a) }
 
-// Whether a later argument of the call, after argument `i`, assigns the root of argument `i`'s place or claims it
-// `mut` (a `mut` argument or receiver met anywhere inside it).
-fn written_later(s: front.Syntax, t: types.Typed, arg_nodes: List[int], i: int, e: int) -> bool {
-    let root = outer_root(s, t, e).decl
-    if root < 0 { return false }
-    var j = i + 1
-    while j < arg_nodes.len {
-        if writes_root(s, t, arg_nodes[j], root) { return true }
-        j += 1
-    }
-    false
-}
-
-fn writes_root(s: front.Syntax, t: types.Typed, n: int, root: int) -> bool {
-    if n < 0 { return false }
-    let k = kind_of(s, n)
-    if k == "Assignment" && outer_root(s, t, first_of(s, n)).decl == root { return true }
-    if (k == "Argument" || k == "Receiver") && kind_of(s, first_of(s, n)) == "Mode" && outer_root(s, t, last_of(s, n)).decl == root { return true }
-    var c = first_of(s, n)
-    while c >= 0 {
-        if writes_root(s, t, c, root) { return true }
-        c = next_of(s, c)
-    }
+// Whether the plain argument at value node `e` keeps its caller's copy: type checking found a later argument of the
+// same call writing its place (Typed.kept_copy, src/types/claims.lu).
+fn kept_copy(t: types.Typed, e: int) -> bool {
+    for k in t.kept_copy { if k == e { return true } }
     false
 }
 
@@ -646,7 +627,7 @@ fn call(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
             // [mem.tier0.mode.read]: a plain argument is read by the callee, which copies the parameter at entry only
             // where it moves it out or stores it. A place a later argument of the same call writes keeps its copy, as
             // fenrir answered before: when its `read` lend begins is open (wolf-lang#1275).
-            let passed = plain_argument(s, arg_nodes[i]) && !written_later(s, t, arg_nodes, i, args[i])
+            let passed = plain_argument(s, arg_nodes[i]) && !kept_copy(t, args[i])
             let c = if passed then met else copied(t, mut l, met, want, at)
             (mut held).push(hold(mut l, c, ty, later[args.len - 1 - i], at))
         }
