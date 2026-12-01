@@ -81,6 +81,90 @@ def merged(trees):
     return out
 
 
+def module_tree(root_files, ast_of, module_files):
+    """fenrir's module loading for one entry (fenrir#44), as one tree.
+
+    The entry's module (`root_files`, in name order) comes first; then each module a `use` names, depth first in the
+    order the `use` items appear, each module's files in name order. `ast_of(file)` answers a file's Tree, or None
+    when it does not parse (fenrir reports that file's error; it adds nothing here). `module_files(dir)` answers a
+    directory's module files in name order, or [] when it names no module. Paths are relative to the entry's
+    directory and '/'-joined; the root module's directory is ''.
+
+    The tree carries `imports`, {binding: {item: (kind, visibility)}} with visibility 0 private, 1 `pub`, 2
+    `pub(pkg)`, and `use_labels`, {node: label} for the `use` items fenrir refuses by name: `use std…`, `use a.{…}`
+    and a `use` of a module's item. A cycle, or a `use` of a directory that is no module, is fenrir's refusal by
+    code and is neither loaded nor labelled. Answers (tree, files in load order)."""
+    order, items, bindings, labels = [], {}, {}, []
+
+    def module_items(trees):
+        found = {}
+        for tr in trees:
+            for item in tr.children(tr.root):
+                seen = 0
+                for c in tr.children(item):
+                    k = tr.kind(c)
+                    if k == 'Visibility':
+                        seen = 2 if tr.children(c) else 1
+                    elif k in ('Function', 'Struct', 'Enum', 'TypeAlias'):
+                        name = next((n for n in tr.children(c) if tr.kind(n) == 'Name'), None)
+                        variants = any(tr.kind(n) == 'Variants' for n in tr.children(c))
+                        kind = {'Function': 'function', 'Struct': 'struct'}.get(k, 'enum' if variants else '')
+                        if name is not None and kind:
+                            found[tr.spell(name)] = (kind, seen)
+        return found
+
+    def uses(tr):
+        for item in tr.children(tr.root):
+            for c in tr.children(item):
+                if tr.kind(c) != 'Use':
+                    continue
+                path, *rest = tr.children(c)
+                names = tr.children(path)
+                listed = bool(rest) and tr.tokens[tr.nodes[names[-1]][1] + 1][0] == '.'
+                alias = tr.spell(rest[0]) if rest and not listed else None
+                yield c, [tr.spell(n) for n in names], alias, listed
+
+    def load(directory, files):
+        trees = []
+        for f in files:
+            tr = ast_of(f)
+            if tr is not None:
+                order.append((f, tr))
+                trees.append(tr)
+        items[directory] = module_items(trees)
+        return trees
+
+    def visit(trees, stack):
+        for tr in trees:
+            for node, segments, alias, listed in uses(tr):
+                if segments[0] == 'std':
+                    labels.append((tr, node, 'other:`use std`'))
+                    continue
+                if listed:
+                    labels.append((tr, node, 'other:`use` of items'))
+                    continue
+                target = '/'.join(segments)
+                files = module_files(target)
+                if not files:
+                    if len(segments) > 1 and module_files('/'.join(segments[:-1])):
+                        labels.append((tr, node, 'other:`use` of an item'))
+                    continue
+                bindings[alias or segments[-1]] = target
+                if target in stack or target in items:
+                    continue
+                visit(load(target, files), stack + [target])
+
+    visit(load('', list(root_files)), [''])
+    tree = merged([tr for _, tr in order])
+    offsets, at = {}, 0
+    for _, tr in order:
+        offsets[id(tr)] = at
+        at += len(tr.nodes)
+    tree.imports = {binding: items.get(directory, {}) for binding, directory in bindings.items()}
+    tree.use_labels = {offsets[id(tr)] + node: label for tr, node, label in labels if id(tr) in offsets}
+    return tree, [f for f, _ in order]
+
+
 class Out(Exception):
     def __init__(self, what, node):
         super().__init__(what)
@@ -579,16 +663,23 @@ def census(binary, corpus, oracle, prelude):
         every = []
         if ast_status == 0:
             tree = Tree(ast_out.decode())
-            siblings = [] if entry['member'] else members.get(str(Path(entry['file']).parent), [])
-            if siblings:
-                # The entry and its directory's members form one module (fenrir#44): classify them as one tree, in
-                # name order, as fenrir parses them. A member that does not parse is fenrir's refusal to report.
-                parts = {source.name: tree}
-                for name in siblings:
-                    status, out, _ = run(binary, 'ast', Path(corpus).parent / name)
-                    if status == 0:
-                        parts[Path(name).name] = Tree(out.decode())
-                tree = merged([parts[k] for k in sorted(parts)])
+            if not entry['member']:
+                # The entry's module and every module it imports, loaded and merged as fenrir parses them
+                # (fenrir#44). A file that does not parse is fenrir's refusal to report.
+                home = Path(entry['file']).parent
+                parsed = {source.name: tree}
+
+                def ast_of(rel, home=home, parsed=parsed):
+                    if rel not in parsed:
+                        status, out, _ = run(binary, 'ast', Path(corpus).parent / home / rel)
+                        parsed[rel] = Tree(out.decode()) if status == 0 else None
+                    return parsed[rel]
+
+                def module_files(rel, home=home, source=source):
+                    found = [Path(f).relative_to(home).as_posix() for f in members.get(str(home / rel) if rel else str(home), [])]
+                    return sorted(found + [source.name]) if rel == '' else sorted(found)
+
+                tree, _ = module_tree(module_files(''), ast_of, module_files)
             construct, where = Classify(tree, names).run()
             if construct is not None:
                 extended, beyond = scope_blocker(tree, names)
