@@ -37,6 +37,10 @@
       "how": "resolves its output root and writes the program inside it",
       "evidence": "work = a.out.resolve() / 'plan-walks'"
     },
+    "tests/memory/arguments.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/memory/byte_assembly.py": {
       "how": "resolves its output root and runs compiler inputs relative to the repository root",
       "evidence": "out = a.out.resolve()"
