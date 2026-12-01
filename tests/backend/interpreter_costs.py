@@ -6,7 +6,7 @@
 unchanged, so no reader of `--report` changes. `--costs` naming the input, the report or nothing is refused like any
 other malformed command.
 
-  costs.py --compiler FENRIR --out DIR
+  interpreter_costs.py --compiler FENRIR --out DIR
 """
 import argparse
 from pathlib import Path
