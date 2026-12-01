@@ -1,5 +1,11 @@
 ## Unreleased
 
+- The outer-write plan (which locals are made where they are declared, and
+  which functions are fresh) is computed once a unit and handed to lowering,
+  which computed it a second time before. `FENRIR_PLAN_WALKS=1` writes each
+  plan's rounds to standard error, and a row holds a unit to one plan. The
+  emitted FIR and assembly do not change.
+
 - One call's claims are exclusive (`[mem.tier0.excl]`): two claims whose places
   conflict (`mut` arguments, a `mut` receiver, a `mut` inside a later argument),
   or a claim beside a conflicting non-`Copy` place passed `read`, are E1002 at
