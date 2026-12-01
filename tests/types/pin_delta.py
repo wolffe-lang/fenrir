@@ -15,7 +15,8 @@ re-derives the ledger's core and `same` movement from the committed census and v
 sets the ledger keeps (`old_core`, `old_same`, written by the derivation since the wolf 0.2.42 move), and
 fails, naming the field, when a recorded field differs or when the move lost a core row or a `same` row. Rows a
 later language unit admitted (a frozen tests/types/fn*-language-delta.json naming this ledger) joined the core after
-the move, so the movement leaves them out; each must be one this ledger placed under that unit's issue. So do the rows
+the move, so the movement leaves them out; each must be one this ledger placed under that unit's issue, or one it did
+not place at all (a row no frozen model places, which the unit admits). So do the rows
 a census correction (tests/types/*-correction.json naming this ledger) admits; each must be one this ledger neither
 placed nor kept in the core.
 """
@@ -63,13 +64,14 @@ def check(ledger, census, verdicts, units=None, corrections=None):
     if verdicts['identity'] != ledger['new_reference']:
         problems.append('new_reference: the ledger does not end at the committed verdict table\'s identity')
     later = set()
+    placed_any = {r['file'] for r in ledger.get('new_rows', [])} | set(ledger['old_core'])
     for issue, rows in sorted((units or {}).items()):
         placed = {r['file'] for r in ledger.get('new_rows', []) if r.get('placement') == issue}
-        if rows != placed:
-            problems.append(f'{issue}: its language delta names {sorted(rows - placed)[:5]} this ledger does not place '
-                            f'there and misses {sorted(placed - rows)[:5]}')
-        later |= rows & placed
-    placed_any = {r['file'] for r in ledger.get('new_rows', [])} | set(ledger['old_core'])
+        elsewhere = (rows - placed) & placed_any
+        if elsewhere or not placed <= rows:
+            problems.append(f'{issue}: its language delta names {sorted(elsewhere)[:5]} this ledger places elsewhere '
+                            f'and misses {sorted(placed - rows)[:5]}')
+        later |= rows - elsewhere
     for what, rows in sorted((corrections or {}).items()):
         if rows & placed_any:
             problems.append(f'{what}: its correction names {sorted(rows & placed_any)[:5]}, which this ledger placed or '
