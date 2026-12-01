@@ -1,5 +1,11 @@
 ## Unreleased
 
+- A type of an imported module is a type argument too (fenrir#44):
+  `List[name.Type]()`, `Map[str, name.Type]()`, nested, in a tuple, through an
+  alias, and as a field's type. One corpus row joins the core through a record
+  frozen before the change: 519 core rows, 513 of 863 run rows. fenrir now stops
+  later on its own source, at a module-qualified error row alias.
+
 - The census reads a program's modules as fenrir loads them (fenrir#44): an
   entry's tree holds every module it imports, a `use` of a directory module is
   no blocker, and `name.item` resolves through the import. Eleven rows that use
