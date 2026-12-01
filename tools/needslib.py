@@ -189,13 +189,13 @@ class Needs:
                         for payload in t.children(entry)[1:]:
                             self.type(payload)
                 elif len(t.children(r)) > 1:
-                    # `T ! module.Alias` (fenrir#44): an `error` alias of an imported module needs nothing; a missing
-                    # or private one is fenrir's refusal by code; any other name, or a longer path, stays out by name.
+                    # `T ! module.Alias` (fenrir#44): an `error` alias of an imported module needs nothing, and a
+                    # private one is fenrir's refusal by code; any other name, or a longer path, stays out by name.
                     names = t.children(r)
                     kind, seen = ('', 0)
                     if len(names) == 2 and self.binding(names[0]) is not None:
                         kind, seen = self.imports[t.spell(names[0])].get(t.spell(names[1]), ('', 0))
-                    if len(names) > 2 or kind not in ('', 'error'):
+                    if kind != 'error':
                         self.need('other:qualified row alias', r)
                     elif seen == 2:
                         self.need('other:`pub(pkg)`', r)
