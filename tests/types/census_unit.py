@@ -459,6 +459,58 @@ class Needs(unittest.TestCase):
         self.assertIn('other:computed format spec', live(('Format', '>', []), ('FormatArgument', '', [self.name('w')])))
         self.assertNotIn('other:computed format spec', live(('Format', '>8', [])))
 
+    def imports_tree(self, *items, imports=None, use_labels=None):
+        tree = self.Tree(('Unit', '', [('Item', '', [item]) for item in items]))
+        tree.imports = imports if imports is not None else {}
+        tree.use_labels = use_labels or {}
+        return tree
+
+    def use(self, *path):
+        return ('Use', '', [('Path', '', [self.name(p) for p in path])])
+
+    def qualified(self, binding, item):
+        return ('Member', '', [self.name(binding), ('MemberName', item, [])])
+
+    def test_a_call_of_an_imported_function_needs_nothing(self):
+        # fenrir#44: `use geometry` then `geometry.area(3)`, a pub function of the imported module.
+        import needslib
+        area = self.function('area', [('Tail', '', [('Literal', '1', [])])], self.named_type('int'))
+        main = self.function('main', [('Tail', '', [self.call(self.name('print'), ('String', 'open', [
+            ('Interpolation', '', [self.call(self.qualified('geometry', 'area'), ('Literal', '3', []))])]))])])
+        tree = self.imports_tree(self.use('geometry'), area, main, imports={'geometry': {'area': ('function', 1)}})
+        self.assertEqual(sorted(needslib.LiveNeeds(tree, self.NAMES).run()), [])
+        bare = self.Tree(('Unit', '', [('Item', '', [item]) for item in (self.use('geometry'), area, main)]))
+        self.assertIn('other:`use`', needslib.LiveNeeds(bare, self.NAMES).run())
+
+    def test_the_loader_labels_a_use_it_refuses_and_pub_pkg_stays_out(self):
+        import needslib
+        use = self.use('std', 'fs')
+        main = self.function('main', [('Tail', '', [self.call(self.qualified('m', 'f'))])])
+        tree = self.imports_tree(use, main, imports={'m': {'f': ('function', 2)}})
+        tree.use_labels = {next(i for i, n in enumerate(tree.nodes) if n[0] == 'Use'): 'other:`use std`'}
+        labels = needslib.LiveNeeds(tree, self.NAMES).run()
+        self.assertIn('other:`use std`', labels)
+        self.assertIn('other:`pub(pkg)`', labels)
+
+    def test_an_imported_struct_as_a_literal_and_a_type(self):
+        import needslib
+        point = ('Struct', '', [self.name('Point'), ('Fields', '', [('Field', '', [self.name('x'), self.named_type('int')])])])
+        literal = ('StructLiteral', '', [self.qualified('geometry', 'Point'),
+                                         ('FieldInitializer', '', [self.name('x'), ('Literal', '1', [])])])
+        typed = ('NamedType', '', [('Path', '', [self.name('geometry'), self.name('Point')])])
+        body = [('Statement', '', [('Item', '', [('Bindings', '', [('BindingKind', 'let', []),
+                ('Binder', '', [('NamePattern', '', [('Path', '', [self.name('p')])]), typed, literal])])])]),
+                ('Tail', '', [('Member', '', [self.name('p'), ('MemberName', 'x', [])])])]
+        main = self.function('main', body, self.named_type('int'))
+        tree = self.imports_tree(self.use('geometry'), point, main, imports={'geometry': {'Point': ('struct', 1)}})
+        self.assertEqual(sorted(needslib.LiveNeeds(tree, self.NAMES).run()), [])
+
+    def test_an_imported_function_named_as_a_value_is_out(self):
+        import needslib
+        main = self.function('main', [self.let('f', self.qualified('geometry', 'area')), ('Tail', '', [('Literal', '0', [])])])
+        tree = self.imports_tree(self.use('geometry'), main, imports={'geometry': {'area': ('function', 1)}})
+        self.assertIn('other:a function used as a value', needslib.LiveNeeds(tree, self.NAMES).run())
+
     def test_core_program_needs_nothing(self):
         body = [('Tail', '', [self.call(self.name('print'), ('Literal', 'raw', []))])]
         self.assertEqual(self.needs(self.function('main', body)), [])
