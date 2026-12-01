@@ -318,11 +318,28 @@ name (F0001) two cases:
 
 Made there means the initializer and every whole or field store into the local
 at its own depth is a literal, a constructor, a struct literal of such parts,
-or a `copy`. A container reached through an index is refused the same way. A
-refused store is never placed in a region that may not hold its container.
-`tests/memory/outer_write.py` has a row for each refused shape. `born-by-call`
-is a named over-refusal: a local made by a call that happens to make its list
-in the same region is refused, because fenrir cannot see that it does.
+a `copy`, or a call of a fresh function. A container reached through an index
+is refused the same way. A refused store is never placed in a region that may
+not hold its container.
+
+A function is fresh when every result it gives is made in its own current
+region, which is its caller's current region at the call
+(`[mem.region.create.3]`). Each result (the body's value and every `return`'s
+operand) must be met outside any `region` or `in` block of the function, and
+must be made there, or be a `let` or `var` local declared there, made where it
+is declared and never lent `mut` to a call, or be a block or an `if` with an
+`else` whose every result is so. A parameter is never fresh, whatever its mode,
+and a call whose type is a fallible result does not count. Freshness is a least
+fixpoint: every function starts not fresh, and the walk repeats until no more
+is proven, so mutually recursive functions stay not fresh. This narrows an
+over-refusal by proving where a result is made; it is not the specification's
+list of allocation sites, which says where a value may live, not where its
+storage is (a callee can write `in r { … }`).
+
+`tests/memory/outer_write.py` has a row for each refused shape, the callees
+that are not fresh among them, and placed rows for the fresh ones.
+`mutual-recursion` is a named over-refusal: both functions are fresh, but the
+least fixpoint proves neither.
 
 `region_bytes(r)` and `live_region_bytes()` are the bytes and live
 operations. `reserve(n)` is FIR's `reserve`, and `reset()` is `clear`, which
