@@ -142,7 +142,7 @@ pub fn build(path: str, output: str) -> int {
 // The most lines a unit holds unless one function is longer (clef#39): 10,000, or FENRIR_UNIT_LINES when it is a
 // positive integer.
 fn unit_lines() -> int {
-    let given = env_get("FENRIR_UNIT_LINES") else |_| { return 10000 }
+    let given = env_get("FENRIR_UNIT_LINES_") else |_| { return 10000 }
     let n = given.to_int() else -1
     if n > 0 { n } else { 10000 }
 }
