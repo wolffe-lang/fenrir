@@ -1,5 +1,17 @@
 ## Unreleased
 
+- fenrir's FIR verifier reads its module through paths instead of binding a
+  field list and a function out of it, so lowering no longer copies the whole
+  module at the entry of each instruction's check. Compiled by fenrir itself,
+  that copy made verification quadratic: the interpreted self-compiled fenrir
+  spent 29.5 million of its 34.6 million steps on it for the self-census's
+  sixth smoke, and the native one ran out of memory on a 9,364-line program.
+  `last_type` reads the lowering state the same way. The FIR and assembly of
+  every program are unchanged. `FENRIR_ENTRY_REPORT=1` names each copy made at
+  a function's entry. The self-census pins fenrir's own three and bounds the
+  sixth smoke at 6,000,000 steps, and its native leg lowers a 20 by 40
+  version of that program.
+
 - Lowering asks whether a plain parameter is only read just where the answer can
   matter: for a parameter whose type owns a list or map. Any other parameter
   needs no copy, and the question walked its whole function body. The FIR and
