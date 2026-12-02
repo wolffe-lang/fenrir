@@ -22,7 +22,7 @@ than silently selecting another compiler.
 | `fenrir asm FILE.fir -o OUT.s` | `x86.assemble(path: str, output: str) -> int` |
 | `fenrir fir FILE.fir -o OUT.fir` | `x86.canonical(path: str, output: str) -> int` |
 | `fenrir link ARGS...` | `x86.link(args: List[str]) -> int` |
-| `fenrir interpret FILE.fir --steps N --bytes N --report OUT [--costs COSTS]` | `interp.command(args: List[str]) -> int`; verified, bounded FIR execution |
+| `fenrir interpret FILE.fir --steps N --bytes N --report OUT [--costs COSTS] [-- ARG...]` | `interp.command(args: List[str]) -> int`; verified, bounded FIR execution; the program's arguments after `--` |
 | `fenrir build FILE.lu -o OUT` | `lower.build(path: str, output: str) -> int` |
 | `fenrir run FILE.lu` | `lower.run(path: str) -> int` |
 | `fenrir --emit=fir FILE.lu` | `lower.emit(path: str, mode: str) -> int`, mode `fir` |
@@ -61,6 +61,16 @@ none of 2, 4 or 70 can be skipped. Under `interpret`, `FIR_STEP_BUDGET` and
 file (`docs/FIR.md`) distinguishes a normal program exit 4 or 70 from a tool
 refusal or failure. The interpreter never chooses another backend when a
 budget is exhausted.
+
+The host read builtins `env_args`, `fs_read_text`, `fs_read_bytes` and
+`fs_read_dir` (`[os.host.sigs]`) are in the core and lower to FIR's `host`
+(edition 9), which `interpret` answers: `env_args` with the arguments after
+`--` (none without it). `build`, `run` and `--emit=asm` refuse a program that
+calls one, at its first call, exit 4: `error[F0001]: not yet in fenrir: host
+builtin `NAME` on the native backend (wolf-lang#1273)`; native code waits for
+the runtime's entries to have a published contract. A program argument that is
+not UTF-8 never reaches the interpreted program: fenrir's own `env_args` traps
+first (`trap(argument-utf8)`, naming fenrir's own argv index).
 
 ## Build and staging
 

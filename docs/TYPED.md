@@ -275,6 +275,9 @@ stable order below; adding capabilities does not renumber existing prelude ids:
 | 23 | `prelude-fn` | `min` | `-1`: an intrinsic over two operands of one integer type (`[type.min]`) |
 | 24 | `prelude-type` | `never` | 4, written only as a function's return type (`[type.fn.never]`) |
 | 25 | `prelude-type` | `f64` | the interned `f64` type in a program that names or infers one; -1 in any other, whose type table stays as it was |
+| 26, 27 | `prelude-fn` | `region_bytes`, `live_region_bytes` | `-1`: intrinsics, `(region) -> int` and `() -> int` (`[mem.region.account.1]`, `[mem.region.account.2]`) |
+| 28 | `prelude-fn` | `env_args` | `-1`: an intrinsic, `() -> List[str]`, argv[1..] (`[os.host.sigs]`, `[os.env.argv]`) |
+| 29–31 | `prelude-fn` | `fs_read_text`, `fs_read_bytes`, `fs_read_dir` | `-1`: intrinsics, `(str) -> str ! {denied, io, not_found, utf8}`, `(str) -> List[byte] ! {denied, io, not_found}` and `(str) -> List[str] ! {denied, io, not_found, utf8}` (`[os.host.sigs]`) |
 
 `str_from_utf8(b)` has type `str ! {utf8}`: valid UTF-8 is copied into a fresh
 `str`, and anything else is the payload-free tag `utf8`, never a trap.
@@ -287,6 +290,11 @@ beside `<`, and has that type: another count is E0402 at the call, an
 operand outside the integers or of a second integer type E0401 at that
 operand, and a literal that does not fit E0415 at the literal. Each of these
 names used as a value is refused by name, as every prelude function is.
+
+The host read builtins 28 to 31 are typed by their signatures, a `?` on one of
+the three that can fail growing an inferred row by its tags. They lower to
+FIR's `host` (edition 9), which only the interpreter answers; `build`, `run`
+and `--emit=asm` refuse a program that calls one by name (docs/DRIVER.md).
 
 `defer e` and `errdefer e` type `e` and drop its value
 (`[mem.model.order]`). A `?` anywhere in `e` is E0611 at the `?`
