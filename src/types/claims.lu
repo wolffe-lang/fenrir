@@ -288,7 +288,7 @@ fn one_call(s: front.Syntax, r: resolve.Resolved, mut c: Checker, args: int, rec
         if !item.claims && item.place.root >= 0 && item.argument >= 0 {
             var w: int = 0
             while w < places.len {
-                if owner[w] > item.argument && conflict(s, r, mut c, written, item.place, places[w]) {
+                if owner[w] > item.argument && item.place.root == places[w].root {
                     (mut c.kept_copy).push(item.place.at)
                     break
                 }
