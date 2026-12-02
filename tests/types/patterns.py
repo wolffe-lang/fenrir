@@ -28,7 +28,8 @@ def typed_invariants(tree):
     # the region ledger's queries, whose `region` type is made on first use.
     intrinsic_types = {('prelude-fn', 'assert'), ('prelude-type', 'wrapping'), ('prelude-type', 'f64')} | {
         ('prelude-fn', name) for name in ('str_from_utf8', 'print_raw', 'eprint', 'eprint_raw', 'bytes_find', 'bytes_count', 'min',
-                                          'region_bytes', 'live_region_bytes')}
+                                          'region_bytes', 'live_region_bytes', 'env_args', 'fs_read_text', 'fs_read_bytes',
+                                          'fs_read_dir')}
     for i, declaration in enumerate(declarations):
         kind, name, ty = declaration['kind'], declaration['name'], declaration['ty']
         assert kind not in ('candidate', 'discard'), f'decl-kind {name}: {kind}'
