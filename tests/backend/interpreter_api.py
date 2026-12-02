@@ -39,10 +39,10 @@ def main():
 use fir
 /// Probe failures: Bad rejects input; Internal injects an invariant failure.
 pub error ProbeFailure = {Bad(str), Internal(str)}
-/// Verify input, then return Internal without executing the program.
-pub fn run(m: fir.Module, max_steps: int, max_bytes: int) -> Outcome ! ProbeFailure {
+/// Verify input, then return Internal without executing the program (the CLI's entry, `run_args`).
+pub fn run_args(m: fir.Module, max_steps: int, max_bytes: int, args: List[str]) -> Outcome ! ProbeFailure {
     fir.verify(m)?
-    if max_steps < 0 || max_bytes < 0 { return Bad("FIR_LIMIT invalid budgets") }
+    if max_steps < 0 || max_bytes < 0 || args.len < 0 { return Bad("FIR_LIMIT invalid budgets") }
     return Internal("FIR_INTERNAL planted invariant failure")
 }
 ''')
