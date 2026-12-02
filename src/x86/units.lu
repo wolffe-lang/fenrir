@@ -1,0 +1,136 @@
+//! member: true
+
+use fir
+
+// Several assembly units a program (clef#39: the pinned assembler refuses a source over 100,000 lines, and its time
+// grows much faster than a source's lines). A program whose assembly is over the target is regrouped into units of
+// whole functions, in order, a new unit begun when the next function would carry the current one past the target;
+// a function longer than the target is a unit of its own, never split. Each unit carries `.text`, its functions,
+// the text-space leaf when one of its functions calls it (a local copy), the read-only data its functions name
+// (`.Lnewline`, `.Lblob{n}`) and the note section; `main` is in the first. Every function is `.globl` already, and
+// no other label is shared between functions, so no symbol changes visibility. Under the target the program is one
+// unit, `emit`'s text byte for byte.
+
+/// One unit: its text, the functions it holds (first and last index), its lines, and its functions' lines.
+pub struct Unit {
+    pub text: str
+    pub first: int
+    pub last: int
+    pub lines: int
+    pub code: int
+}
+
+/// The program's assembly as one unit when it is at most `target` lines, else as units whose functions' lines are
+/// at most `target` each, but for a function longer than that, alone.
+pub fn units(m: fir.Module, target: int) -> List[Unit] ! {Bad(str)} {
+    let k = marked(m)?
+    let n = k.functions.len
+    let total = newlines(k.text, 0, k.text.len)
+    if n == 0 || total <= target {
+        let text = fir.finish(k.text)?
+        let code = if n == 0 then 0 else newlines(k.text, k.functions[0], k.leaf)
+        return [Unit { text: text, first: 0, last: n - 1, lines: total, code: code }]
+    }
+    var out = List[Unit]()
+    var first: int = 0
+    while first < n {
+        var last = first
+        var lines = newlines(k.text, k.functions[first], ends(k, first))
+        while last + 1 < n && lines + newlines(k.text, k.functions[last + 1], ends(k, last + 1)) <= target {
+            last += 1
+            lines += newlines(k.text, k.functions[last], ends(k, last))
+        }
+        let unit = render_unit(k, first, last)?
+        (mut out).push(unit)
+        first = last + 1
+    }
+    out
+}
+
+// Where function `i`'s text ends: the next function's start, or the leaf's.
+fn ends(k: Marked, i: int) -> int {
+    if i + 1 < k.functions.len { k.functions[i + 1] } else { k.leaf }
+}
+
+fn newlines(t: List[byte], from: int, to: int) -> int {
+    var c: int = 0
+    var i = from
+    while i < to {
+        if t[i] == 10 as byte { c += 1 }
+        i += 1
+    }
+    c
+}
+
+fn append(mut out: List[byte], t: List[byte], from: int, to: int) {
+    var i = from
+    while i < to {
+        (mut out).push(t[i])
+        i += 1
+    }
+}
+
+// Whether `t` holds `w` at `i`.
+fn holds_at(t: List[byte], i: int, to: int, w: List[byte]) -> bool {
+    if i + w.len > to { return false }
+    var j: int = 0
+    while j < w.len {
+        if t[i + j] != w[j] { return false }
+        j += 1
+    }
+    true
+}
+
+fn render_unit(k: Marked, first: int, last: int) -> Unit ! {Bad(str)} {
+    let from = k.functions[first]
+    let to = ends(k, last)
+    // What the unit's functions name: `.Lnewline`, `.Lblob{n}`, the text-space leaf.
+    let blob = ".Lblob".bytes()
+    let line = ".Lnewline".bytes()
+    let leaf = "__fenrir_text_space".bytes()
+    var used = List[bool]()
+    while used.len < k.blobs.len { (mut used).push(false) }
+    var newline = false
+    var leafy = false
+    var i = from
+    while i < to {
+        let b = k.text[i]
+        if b == 46 as byte && holds_at(k.text, i, to, blob) {
+            var j = i + blob.len
+            var v: int = 0
+            var digits: int = 0
+            while j < to && k.text[j] >= 48 as byte && k.text[j] <= 57 as byte {
+                v = v * 10 + ((k.text[j] as int) - 48)
+                j += 1
+                digits += 1
+            }
+            if digits == 0 || v >= used.len { return Bad("FIR_UNITS a blob name past the blob table") }
+            used[v] = true
+            i = j
+        } else if b == 46 as byte && holds_at(k.text, i, to, line) {
+            newline = true
+            i += line.len
+        } else if b == 95 as byte && holds_at(k.text, i, to, leaf) {
+            leafy = true
+            i += leaf.len
+        } else {
+            i += 1
+        }
+    }
+    var out = List[byte]()
+    if first == 0 { append(mut out, k.text, 0, k.functions[0]) } else { fir.text(mut out, ".text\n") }
+    append(mut out, k.text, from, to)
+    if leafy { append(mut out, k.text, k.leaf, k.rodata) }
+    fir.text(mut out, ".section .rodata\n")
+    if newline { fir.text(mut out, ".Lnewline:\n.byte 10\n") }
+    var j: int = 0
+    while j < used.len {
+        let end = if j + 1 < k.blobs.len then k.blobs[j + 1] else k.note
+        if used[j] { append(mut out, k.text, k.blobs[j], end) }
+        j += 1
+    }
+    append(mut out, k.text, k.note, k.text.len)
+    let lines = newlines(out, 0, out.len)
+    let text = fir.finish(out)?
+    Unit { text: text, first: first, last: last, lines: lines, code: newlines(k.text, from, to) }
+}
