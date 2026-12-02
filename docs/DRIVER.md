@@ -8,7 +8,10 @@ parses, refuses a program of several files and checks, and returns the status
 those refusals carry. The backend implements `fir`, `asm` and `link FILE.fir -o
 OUTPUT`. A source file inside the core is compiled by `build`, `run` and
 `--emit=fir|asm`: `types.load`, then lower, verify, emit, and for `build` and
-`run` clef and ligature (`docs/LOWERING.md`). A command reports a refusal rather
+`run` clef and ligature (`docs/LOWERING.md`); a program longer than 10,000
+lines of assembly is assembled as several units and linked as one
+(`docs/ABI.md`, link boundary, with its `FENRIR_UNIT_LINES` and
+`FENRIR_UNIT_REPORT` knobs). A command reports a refusal rather
 than silently selecting another compiler.
 
 | Invocation | Module entry |

@@ -342,11 +342,33 @@ comparator checks section bytes, relocation tuples and structural symbols
 against pinned GNU as; symbol/string-table serialization order need not match.
 This is not a claim that the entire object files have identical serialization.
 
-Ligature receives `--provenance=embed -o OUTPUT OBJECT libwolf_rt.a -lpthread
+Ligature receives `--provenance=embed -o OUTPUT OBJECT... libwolf_rt.a -lpthread
 -ldl -lm -Wl,--gc-sections`, with `LIGATURE_SYSROOT` naming the licensed musl
 bundle. The embedded provenance keeps the output one file, as ligature wrote it
 before its `OUTPUT.provenance` sidecar became the default, so the staging
-directory holds only the four files cleanup names.
+directory holds only the files cleanup names.
+
+A source program is one assembly unit, `program.s` and `program.o`, unless its
+assembly is longer than 10,000 lines. clef refuses a source over 100,000 lines
+(clef#39) and its time grows much faster than a source's lines, so a longer
+program is grouped into units of whole functions, `program0.s` to `programN.s`:
+functions in order, a unit closed when the next function would carry its
+functions' lines past 10,000. A function longer than that is a unit alone,
+never split. Each unit carries `.text`, its functions, a local copy of the
+text-space leaf when one of them calls it, the `.rodata` blobs and `.Lnewline`
+its functions name, and the note section; the first also carries `main`.
+Functions are `.globl` already and every other label is local to one function,
+the leaf or the read-only data, so no symbol changes visibility. clef
+assembles each unit alone, one after another, and ligature links every object
+in unit order. `--emit=asm` prints the whole program's text, unchanged.
+`FENRIR_UNIT_LINES=N`, a positive integer, sets the target in place of 10,000;
+`FENRIR_UNIT_REPORT=1` makes `build` and `run` write `UNITS n`, then
+`UNIT k functions A-B lines L code C` for each unit (L its lines, C its
+functions' lines), to standard error. Neither prints or changes anything
+when unset. `tests/backend/units.py` builds programs one function a unit and
+at a target below one long function, against their one-unit builds; the
+self-census builds fenrir's own source this way (`run-linux self-native`).
+
 The runtime must be the matching release's **musl** archive, not its GNU/Linux
 archive. Ligature supplies musl CRT/libc from that sysroot and produces static
 non-PIE ELF64 x86-64. No external assembler or linker fallback is permitted.
@@ -357,8 +379,8 @@ Toolchain digests and licensed input provenance belong to the repository pins.
 renames it into place. Failure preserves an existing OUTPUT. Each tool's
 standard output goes to the staging file `tool.out` and is copied to fenrir's
 standard error only when that tool fails, so a successful link prints nothing.
-Only the four known staging files are removed; a pre-existing staging directory
-is refused.
+Only the known staging files are removed (`tool.out`, `program`, and each
+unit's assembly and object); a pre-existing staging directory is refused.
 `FENRIR_TOOLCHAIN` selects the staged root (default `.wolf-bin`); the tools are
 `bin/clef` and `bin/ligature`, runtime `musl/libwolf_rt.a`, and sysroot
 `bundle/sysroot`. Arguments are separate argv entries, never shell text.
