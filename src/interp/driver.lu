@@ -65,7 +65,7 @@ pub fn command(given: List[str]) -> int {
     if given.len > 7 && given[7] == "--" { cut = 7 }
     if given.len > 9 && given[7] == "--costs" && given[9] == "--" { cut = 9 }
     let args = given[0..cut]
-    let program = if cut < given.len then given[cut + 1..] else List[str]()
+    let program = if cut < given.len then given[cut..] else List[str]()
     let costs = args.len == 9 && args[7] == "--costs"
     let named = !costs || (args[8].len > 0 && args[8] != args[0] && args[8] != args[6])
     if (args.len != 7 && !costs) || args[1] != "--steps" || args[3] != "--bytes" || args[5] != "--report" || args[0] == args[6] || args[6].len == 0 || !named {
