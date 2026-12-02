@@ -486,10 +486,10 @@
   "oracle-refused-fenrir-accepts": 112,
   "oracle-refused-same-code": 145,
   "out-of-core": 591,
-  "out-of-core-classified-by-node": 523,
-  "out-of-core-f0001": 550,
-  "out-of-core-refused-like-oracle": 14,
-  "out-of-core-same-construct-and-site": 480,
+  "out-of-core-classified-by-node": 519,
+  "out-of-core-f0001": 546,
+  "out-of-core-refused-like-oracle": 15,
+  "out-of-core-same-construct-and-site": 470,
   "syntax-refused": 40
  },
  "format": 1,
@@ -7240,19 +7240,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    15,
-    13,
-    "prelude `env_args`"
-   ],
+   "code": null,
    "construct": "prelude `env_args`",
    "file": "corpus/faults/cast_narrow_width_trap.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "f2df96ed401b98216c32fae72ea2185c0f0886bf37e1b41689fe0be10a239fcb",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -7713,19 +7709,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    23,
-    16,
-    "prelude `env_args`"
-   ],
+   "code": null,
    "construct": "prelude `env_args`",
    "file": "corpus/faults/stack_overflow.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "199c1f18889dcef652812c4449580d232c0f3b0224f1ae3f3d6ab3c56e22d547",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -8469,19 +8461,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    16,
-    16,
-    "prelude `fs_read_text`"
-   ],
+   "code": null,
    "construct": "prelude `fs_read_text`",
    "file": "corpus/fs/error_row.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "5afbf19fd0ce016142d0398bcf3600bf8d26c833d16950bcebe64171955b1d34",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -28444,9 +28432,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    41,
-    16,
-    "prelude `env_args`"
+    49,
+    17,
+    "prelude `net_adopt_listener`"
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/net/accept_race.lu",
@@ -28930,9 +28918,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    29,
-    16,
-    "prelude `env_args`"
+    37,
+    17,
+    "prelude `net_adopt_listener`"
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/net/inherit_listener.lu",
@@ -29872,9 +29860,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    10,
+    11,
     16,
-    "prelude `env_args`"
+    "prelude `env_args_bytes`"
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/os/args_bytes.lu",
@@ -29910,9 +29898,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    14,
     16,
-    "prelude `env_args`"
+    13,
+    "prelude `os_cwd`"
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/os/args_cwd.lu",
@@ -32283,10 +32271,9 @@
    ],
    "cls": "out-of-core",
    "code": [
-    "F0001",
-    13,
-    16,
-    "prelude `env_args`"
+    "E0301",
+    14,
+    12
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/resolve/module_unimported/main.lu",
@@ -32297,7 +32284,7 @@
    ],
    "oracle_code": "E0301",
    "sha256": "10b1c4f5f23aba2e4b6651d5274ad686eb1e06450c2756f7bd8a03d168453366",
-   "typed": 4
+   "typed": 2
   },
   {
    "ast": 0,
@@ -32559,9 +32546,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    16,
-    16,
-    "prelude `env_args`"
+    17,
+    12,
+    "prelude `worker`"
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/resolve/stand_in_unimported/main.lu",
@@ -41595,9 +41582,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
+    13,
     12,
-    16,
-    "prelude `env_args`"
+    "prelude `worker`"
    ],
    "construct": "prelude `env_args`",
    "file": "corpus/typecheck/stand_in_undefined_receiver.lu",

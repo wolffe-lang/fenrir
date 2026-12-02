@@ -1,6 +1,25 @@
 {
  "format": 1,
  "scope": "out-of-core rows fenrir compiles that no stage has admitted (tools/census, censuslib.held_rows)",
- "count": 0,
- "held": []
+ "count": 3,
+ "held": [
+  {
+   "file": "corpus/faults/cast_narrow_width_trap.lu",
+   "issue": "fenrir#44",
+   "why": "fenrir types it since the host read builtins entered the core, but native code refuses them until the runtime entries have a published contract (wolf-lang#1273), so no stage admits it yet",
+   "answer": "accepted"
+  },
+  {
+   "file": "corpus/faults/stack_overflow.lu",
+   "issue": "fenrir#44",
+   "why": "fenrir types it since the host read builtins entered the core, but native code refuses them until the runtime entries have a published contract (wolf-lang#1273), so no stage admits it yet",
+   "answer": "accepted"
+  },
+  {
+   "file": "corpus/fs/error_row.lu",
+   "issue": "fenrir#44",
+   "why": "fenrir types it since the host read builtins entered the core, but native code refuses them until the runtime entries have a published contract (wolf-lang#1273), so no stage admits it yet",
+   "answer": "accepted"
+  }
+ ]
 }
