@@ -1,5 +1,15 @@
 ## Unreleased
 
+- The host read builtins `env_args`, `fs_read_text`, `fs_read_bytes` and
+  `fs_read_dir` (`[os.host.sigs]`) are in the core, typed with their rows, and
+  lower to FIR edition 9's `host`, which the interpreter answers through its
+  own runtime: `interpret … -- ARG...` passes the program's arguments. Native
+  commands refuse a program that calls one by name (F0001) until the runtime's
+  entries have a published contract (wolf-lang#1273). The self-census's
+  interpreted fenrir now reads its arguments and its input for real, stubbing
+  16 host names instead of 20, and a fifth smoke reads fenrir's own type
+  checker from disk, pinned by its digest, under a charge bound.
+
 - A program whose assembly is longer than 10,000 lines is built as several
   assembly units of whole functions, each assembled alone, and linked as one:
   the pinned assembler refuses a source over 100,000 lines (clef#39). A
