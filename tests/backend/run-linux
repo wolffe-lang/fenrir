@@ -8,7 +8,7 @@
 # interpreter's whole-core table and the delta), corpus-1 to corpus-3 (the
 # census-driven native corpus differential, each core row in exactly one shard),
 # self-native (fenrir's own source built natively as assembly units, and its
-# four self-census smokes run as executables), or preflight (the complete cheap
+# five self-census smokes run as executables), or preflight (the complete cheap
 # fixture validity checks, one linked lowering smoke and the region-scaling smoke).
 # With FENRIR_RUN_LINUX_LIST=1 it runs nothing and prints `STEP NAME` for each
 # step the part would run, in order (tests/backend/run_linux_parts.py reads it).
