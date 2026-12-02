@@ -627,7 +627,7 @@ fn call(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
             // [mem.tier0.mode.read]: a plain argument is read by the callee, which copies the parameter at entry only
             // where it moves it out or stores it. A place a later argument of the same call writes keeps its copy, as
             // fenrir answered before: when its `read` lend begins is open (wolf-lang#1275).
-            let passed = plain_argument(s, arg_nodes[i]) && !kept_copy(t, args[i])
+            let passed = plain_argument(s, arg_nodes[i]) && !kept_copy(t, args[i]) && false
             let c = if passed then met else copied(t, mut l, met, want, at)
             (mut held).push(hold(mut l, c, ty, later[args.len - 1 - i], at))
         }
