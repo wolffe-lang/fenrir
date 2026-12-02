@@ -49,6 +49,8 @@ fn step(m: fir.Module, mut s: State, mut cursor: Cursor, ins: fir.Inst) -> bool 
         s.stack[dest] = checked.value
     } else if op == "text" {
         if !text_step(m, mut s, mut cursor, ins, dest, left, right)? { return false }
+    } else if op == "host" {
+        if !host_step(m, mut s, ins, dest, left) { return false }
     } else if op == "const" {
         s.stack[dest] = ins.data[0]
     } else if op == "string" {

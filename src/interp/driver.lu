@@ -58,12 +58,18 @@ fn publish_costs(result: Outcome, output: str) -> bool {
     true
 }
 
-/// Text entry, with a separate outcome record so program exit 4 is unambiguous, and optionally a costs record.
-pub fn command(args: List[str]) -> int {
+/// Text entry, with a separate outcome record so program exit 4 is unambiguous, optionally a costs record, and
+/// after `--` the program's arguments.
+pub fn command(given: List[str]) -> int {
+    var cut = given.len
+    if given.len > 7 && given[7] == "--" { cut = 7 }
+    if given.len > 9 && given[7] == "--costs" && given[9] == "--" { cut = 9 }
+    let args = given[0..cut]
+    let program = if cut < given.len then given[cut + 1..] else List[str]()
     let costs = args.len == 9 && args[7] == "--costs"
     let named = !costs || (args[8].len > 0 && args[8] != args[0] && args[8] != args[6])
     if (args.len != 7 && !costs) || args[1] != "--steps" || args[3] != "--bytes" || args[5] != "--report" || args[0] == args[6] || args[6].len == 0 || !named {
-        eprint("fenrir: FIR_LIMIT usage: interpret FILE --steps N --bytes N --report OUTPUT [--costs OUTPUT]")
+        eprint("fenrir: FIR_LIMIT usage: interpret FILE --steps N --bytes N --report OUTPUT [--costs OUTPUT] [-- ARG...]")
         return 2
     }
     let steps = args[2].to_int() else |_| { eprint("fenrir: FIR_LIMIT invalid step budget"); return 2 }
@@ -76,7 +82,7 @@ pub fn command(args: List[str]) -> int {
     }
     if input.exceeded { return input_refused(args[6]) }
     let m = fir.parse(input.text) else |e| match e { Bad(message) => { eprint("fenrir: {message}"); return 2 } }
-    let result = run(m, steps, bytes) else |e| match e {
+    let result = run_args(m, steps, bytes, program) else |e| match e {
         Bad(message) => { eprint("fenrir: {message}"); return 2 },
         Internal(message) => { eprint("fenrir: {message}"); return 70 },
     }

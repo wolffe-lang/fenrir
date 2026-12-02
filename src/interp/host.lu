@@ -1,0 +1,71 @@
+//! member: true
+
+use fir
+
+// [os.host.sigs]: FIR edition 9's `host`, the four host read builtins, answered by the runtime this interpreter was
+// built with. `env_args` answers the program's own arguments (`interpret … -- ARG...`, argv[1..] by
+// `[os.env.argv]`). An answer is charged as storage of its size and made in the ambient region; a failure is its
+// tag's variant of the result enum (1 `denied`, 2 `io`, 3 `not_found`, 4 `utf8`: the row in name order) with its
+// payload words zero.
+fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -> bool {
+    let builtin = ins.data[0]
+    if builtin == 1 {
+        let given = copy s.args
+        return host_names(m, mut s, given, dest)
+    }
+    let path = string_value(m, s, left)
+    if builtin == 2 {
+        let text = fs_read_text(path) else |e| {
+            return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 4 })
+        }
+        if !charge(mut s, 128 + text.len) { return false }
+        s.stack[dest] = 0
+        return made(mut s, text, dest + 1)
+    }
+    if builtin == 3 {
+        let bytes = fs_read_bytes(path) else |e| {
+            return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3 })
+        }
+        let id = list_new(mut s, 1, 1, true)
+        if id < 0 { return false }
+        if !list_grow(mut s, id, bytes.len) { return false }
+        for b in bytes { (mut s.lists[id].values).push(b as int) }
+        s.lists[id].length = bytes.len
+        s.stack[dest] = 0
+        s.stack[dest + 1] = id
+        return true
+    }
+    let names = fs_read_dir(path) else |e| {
+        return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 4 })
+    }
+    if !host_names(m, mut s, names, dest + 1) { return false }
+    s.stack[dest] = 0
+    true
+}
+
+// A failed host read: the tag's variant, every payload word zero.
+fn host_failed(m: fir.Module, mut s: State, ty: int, dest: int, variant: int) -> bool {
+    s.stack[dest] = variant
+    var k: int = 1
+    while k < fir.words(m, ty) { s.stack[dest + k] = 0; k += 1 }
+    true
+}
+
+// A list of `str` holding `names`, each a string made in the ambient region; its handle at stack word `at`.
+fn host_names(m: fir.Module, mut s: State, names: List[str], at: int) -> bool {
+    let id = list_new(mut s, 2, element_bytes(m, 3), false)
+    if id < 0 { return false }
+    for name in names {
+        if !charge(mut s, 128 + name.len) { return false }
+        if !ledger(mut s, s.ambient, name.len) { return false }
+        if !list_grow(mut s, id, s.lists[id].length + 1) { return false }
+        let reference = s.strings.len
+        (mut s.strings).push(name)
+        (mut s.string_homes).push(s.ambient)
+        (mut s.lists[id].values).push(reference)
+        (mut s.lists[id].values).push(name.len)
+        s.lists[id].length += 1
+    }
+    s.stack[at] = id
+    true
+}

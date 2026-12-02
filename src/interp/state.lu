@@ -47,6 +47,8 @@ struct State {
     regions: List[RegionState]
     ambient: int
     breach: bool
+    // The program's arguments, what `env_args` answers (FIR edition 9's `host` 1).
+    args: List[str]
 }
 
 // Charges include capacity overhead, not merely a logical element count. The
