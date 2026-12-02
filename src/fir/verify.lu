@@ -96,10 +96,10 @@ fn instruction(m: Module, f: Function, ins: Inst, types: List[int]) -> () ! {Bad
         result(ins, ty)?
     } else if op == "struct" {
         if ins.data.len != 0 || !shape_kind(m, ins.ty, "struct") { return Bad("FIR_TYPE struct shape") }
-        let shape = ins.ty - first_struct()
-        if ins.uses.len != m.shapes[shape].fields.len { return Bad("FIR_ARITY struct fields") }
+        let fields = m.shapes[ins.ty - first_struct()].fields
+        if ins.uses.len != fields.len { return Bad("FIR_ARITY struct fields") }
         var i: int = 0
-        while i < m.shapes[shape].fields.len { operand(ins, types, i, m.shapes[shape].fields[i])?; i += 1 }
+        while i < fields.len { operand(ins, types, i, fields[i])?; i += 1 }
     } else if op == "field" {
         arity(ins, 1, 1)?
         let ty = types[ins.uses[0]]
