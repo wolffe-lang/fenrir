@@ -72,6 +72,8 @@ fn instruction(m: Module, f: Function, ins: Inst, types: List[int]) -> () ! {Bad
         numeric_schema(ins, types)?
     } else if op == "text" {
         text_schema(m, ins, types)?
+    } else if op == "host" {
+        host_schema(m, ins, types)?
     } else if op == "const" {
         arity(ins, 1, 0)?
         if ins.ty != 2 && !integral(ins.ty) { return Bad("FIR_TYPE constant type") }

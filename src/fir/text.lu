@@ -93,7 +93,7 @@ fn shape_of(m: Module, kind: str, fields: List[int], id: int) -> Shape ! {Bad(st
     Shape { kind: "struct", fields: copy fields, offsets: move offsets, words: size }
 }
 
-/// Parse FIR editions 1 through 8 and verify every invariant; Bad names invalid input.
+/// Parse FIR editions 1 through 9 and verify every invariant; Bad names invalid input.
 /// Edition 1's `structs` table cannot carry an enum, and its code cannot
 /// carry `enum` or `case`. Editions 1 and 2 cannot carry a list or map shape,
 /// a struct field of the list handle, or an edition-3 instruction.
@@ -101,8 +101,9 @@ pub fn parse(source: str) -> Module ! {Bad(str)} {
     var r = Reader { tokens: source.words(), pos: 0 }
     expect(mut r, "fir")?
     let edition = token(mut r)?
-    if edition != "1" && edition != "2" && edition != "3" && edition != "4" && edition != "5" && edition != "6" && edition != "7" && edition != "8" { return Bad("FIR_SYNTAX unknown edition {edition}") }
-    let eighth = edition == "8"
+    if edition != "1" && edition != "2" && edition != "3" && edition != "4" && edition != "5" && edition != "6" && edition != "7" && edition != "8" && edition != "9" { return Bad("FIR_SYNTAX unknown edition {edition}") }
+    let ninth = edition == "9"
+    let eighth = edition == "8" || ninth
     let third = edition == "3" || edition == "4" || edition == "5" || edition == "6" || edition == "7" || eighth
     // Later editions carry the older features without changing their meanings.
     let sixth = edition == "6" || edition == "7" || eighth
@@ -168,6 +169,7 @@ pub fn parse(source: str) -> Module ! {Bad(str)} {
                 if edition != "4" && edition != "5" && !sixth && op == "text" { return Bad("FIR_SYNTAX text needs edition 4") }
                 if edition != "5" && !sixth && op == "numeric" { return Bad("FIR_SYNTAX numeric needs edition 5") }
                 if edition != "7" && !eighth && seventh_edition_op(op) { return Bad("FIR_OPCODE {op} needs edition 7") }
+                if !ninth && ninth_edition_op(op) { return Bad("FIR_OPCODE {op} needs edition 9") }
                 let ty = integer(mut r)?
                 let site = integer(mut r)?
                 let data = numbers(mut r)?

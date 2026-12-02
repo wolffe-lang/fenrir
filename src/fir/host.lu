@@ -1,0 +1,42 @@
+//! member: true
+
+// Edition 9's `host` (docs/FIR.md): a host builtin of `[os.host.sigs]` that the interpreter answers through the
+// runtime it was built with. Its one datum numbers the builtin: 1 `env_args`, 2 `fs_read_text`, 3 `fs_read_bytes`,
+// 4 `fs_read_dir`; each but `env_args` takes one `str` operand, the path. Its result is the call's type: a list of
+// `str` for `env_args`; for the others the call's result enum, whose variant 0 is a one-field record of the answer
+// (a `str`, a packed byte list, a list of `str`) and whose other variants are empty records, one a tag in name
+// order (`denied`, `io`, `not_found`, then `utf8` but for `fs_read_bytes`).
+
+/// Edition 9's instruction.
+pub fn ninth_edition_op(op: str) -> bool { op == "host" }
+
+fn host_schema(m: Module, ins: Inst, types: List[int]) -> () ! {Bad(str)} {
+    if ins.data.len != 1 { return Bad("FIR_ARITY invalid host arity") }
+    let builtin = ins.data[0]
+    if builtin < 1 || builtin > 4 { return Bad("FIR_OPCODE unknown host builtin {builtin}") }
+    if builtin == 1 {
+        arity(ins, 1, 0)?
+        if !strings_list(m, ins.ty) { return Bad("FIR_TYPE host env_args result is not a list of str") }
+        return
+    }
+    arity(ins, 1, 1)?
+    operand(ins, types, 0, 3)?
+    if !shape_kind(m, ins.ty, "enum") { return Bad("FIR_TYPE host result is not its result enum") }
+    let variants = copy m.shapes[ins.ty - first_struct()].fields
+    let tags = if builtin == 3 then 3 else 4
+    if variants.len != tags + 1 { return Bad("FIR_TYPE host result has {variants.len} variants, not {tags + 1}") }
+    if !shape_kind(m, variants[0], "struct") { return Bad("FIR_TYPE host ok variant is not a record") }
+    let ok = copy m.shapes[variants[0] - first_struct()].fields
+    if ok.len != 1 { return Bad("FIR_TYPE host ok record is not one field") }
+    let answered = if builtin == 2 then ok[0] == 3 else if builtin == 3 then is_bytes(m, ok[0]) else strings_list(m, ok[0])
+    if !answered { return Bad("FIR_TYPE host ok field type") }
+    var i: int = 1
+    while i < variants.len {
+        if !shape_kind(m, variants[i], "struct") || m.shapes[variants[i] - first_struct()].fields.len != 0 {
+            return Bad("FIR_TYPE host tag variant is not an empty record")
+        }
+        i += 1
+    }
+}
+
+fn strings_list(m: Module, ty: int) -> bool { shape_kind(m, ty, "list") && list_element(m, ty) == 3 }
