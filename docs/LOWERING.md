@@ -188,7 +188,9 @@ src/types/claims.lu, next to the claims check) and records the arguments in
 `Typed.kept_copy`; lowering only reads the record. When such an argument's lend
 begins is wolf-lang#1275, and until it is answered fenrir keeps the answer it
 gave. A parameter whose type owns no list or map needs no copy, so lowering
-does not ask whether it only reads. A list whose elements
+does not ask whether it only reads. `FENRIR_ENTRY_REPORT=1` makes lowering write
+`ENTRY function parameter` to standard error for each copy it makes at a
+function's entry; the self-census pins the list for fenrir's own source. A list whose elements
 own no container copies with one whole-list `slice`, one instruction whose
 cost is the words it copies; a list of lists, maps or values holding them
 copies element by element through its helper. The reference's move
