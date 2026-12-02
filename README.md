@@ -54,9 +54,11 @@ more `use` a directory module ([its rows](tests/types/imports.py)); they enter t
 [second record](tests/types/fn44-imports-language-delta.json), named before the census learned
 imports, and one more names an imported struct as a list's element type
 ([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). fenrir does not yet
-compile its own source as it stands: its core lacks the host I/O builtins its drivers call. With those
-stubbed in a copy, it types, lowers and assembles its whole source, and its self-compiled FIR, run on
-its own interpreter, reproduces its own token, AST and typed views of a program
+compile its own source as it stands: its core has only the four host read builtins of the twenty its
+drivers call (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`, which only the interpreter
+runs). With the rest stubbed in a copy, it types, lowers and assembles its whole source, and its
+self-compiled FIR, run on its own interpreter with its arguments and reading its input from disk,
+reproduces its own token, AST and typed views of a program and the tokens of its own type checker
 ([the self-census](tests/self_census.py), a gate step). Built natively, as assembly units of whole
 functions, the same copies reproduce the same views as Linux executables (`run-linux self-native`).
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
