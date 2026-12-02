@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Lowering asks whether a plain parameter is only read just where the answer can
+  matter: for a parameter whose type owns a list or map. Any other parameter
+  needs no copy, and the question walked its whole function body. The FIR and
+  assembly are unchanged. A sixth self-census smoke, `--emit=fir` of a pinned
+  program whose functions take four `int` parameters and one `List[int]`,
+  bounds the interpreter's steps for it.
+
 - The host read builtins `env_args`, `fs_read_text`, `fs_read_bytes` and
   `fs_read_dir` (`[os.host.sigs]`) are in the core, typed with their rows, and
   lower to FIR edition 9's `host`, which the interpreter answers through its
