@@ -120,7 +120,7 @@ fn render_unit(k: Marked, first: int, last: int) -> Unit ! {Bad(str)} {
     var out = List[byte]()
     if first == 0 { append(mut out, k.text, 0, k.functions[0]) } else { fir.text(mut out, ".text\n") }
     append(mut out, k.text, from, to)
-    if leafy { append(mut out, k.text, k.leaf, k.rodata) }
+    if leafy && first == 0 { append(mut out, k.text, k.leaf, k.rodata) }
     fir.text(mut out, ".section .rodata\n")
     if newline { fir.text(mut out, ".Lnewline:\n.byte 10\n") }
     var j: int = 0
