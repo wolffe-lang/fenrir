@@ -80,6 +80,7 @@ if in_proof 1 || in_proof 2; then
 if in_proof 1; then step fir python3 -I tests/backend/fir.py target/fenrir --scratch target/backend-fir; fi
 if in_proof 1; then step assembly python3 -I tests/backend/assembly.py target/fenrir --out target/backend-assembly; fi
 if in_proof 1; then step link-boundary python3 -I tests/backend/link.py target/fenrir --scratch target/backend-link; fi
+if in_proof 1; then step units-native python3 -I tests/backend/units.py target/fenrir --out target/backend-units; fi
 if in_proof 1; then step link-budget python3 -I tests/backend/link_budget.py --root . --out target/backend-link-budget; fi
 if in_proof 1; then step interpreter-bounded python3 -I tests/backend/interpreter.py target/fenrir --out target/interpreter-bounded --mode linux; fi
 if in_proof 1; then step numeric-fir-native python3 -I tests/numeric/fir.py --compiler target/fenrir --out target/backend-linux/numeric-fir --native; fi
