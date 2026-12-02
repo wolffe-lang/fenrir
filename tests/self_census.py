@@ -24,7 +24,7 @@ spawning the assembler, its arguments). Everything else of its source is in the 
 
 With --native (Linux, the backend's `self-native` part) each smoke but the file one gets its own copy with all 20
 names stubbed (native code refuses the host builtins until wolf-lang#1273), `env_args` answering the smoke's
-arguments and `fs_read_text` in front and types its program; each is built with `fenrir build`, so fenrir's
+arguments and `fs_read_text` in front and types its program (for the sixth, 20 functions of 40 statements); each is built with `fenrir build`, so fenrir's
 whole source is assembled and linked, and each executable runs in place of the interpreter; steps 1 and 2 are
 ci/check's and are not repeated. Each smoke is three rows:
 - self-native-build-NAME: the build exits 0 (time and fenrir's own peak printed);
@@ -91,6 +91,9 @@ LOWER = lower_program()
 # them while the base copy is lowered). Each is a small or one-off value: a slice of the arguments, and lists handed
 # to the `str_from_utf8` builtin. A new entry copy anywhere in fenrir's own source fails by name.
 SELF_ENTRY_COPIES = ['command given', 'digits_text d', 'finish out']
+# The native leg's sixth smoke lowers a larger program of the same form, 20 functions of 40 statements (9,364 lines of
+# FIR), past the interpreter's budget: the self-compiled fenrir must verify it within the job's memory.
+NATIVE_LOWER = lower_program(20, 40)
 
 
 def smoke_dir(probe, name):
@@ -226,7 +229,7 @@ def native(fenrir, out):
     probe.mkdir(parents=True, exist_ok=True)
     (probe / 'probe.lu').write_text(PROGRAM)
     (probe / 'lower').mkdir(exist_ok=True)
-    (probe / 'lower' / 'fixture.lu').write_text(LOWER)
+    (probe / 'lower' / 'fixture.lu').write_text(NATIVE_LOWER)
     env = {k: v for k, v in os.environ.items() if not k.startswith('FENRIR_UNIT_')}
     env['FENRIR_UNIT_REPORT'] = '1'
     failures, stopped = 0, None
@@ -238,7 +241,7 @@ def native(fenrir, out):
             failures += len(rows)
             continue
         copy = out / name / 'src'
-        stubbed_copy(copy, args, program)
+        stubbed_copy(copy, args, NATIVE_LOWER if name == 'lower' else program)
         if not checked(copy, name):
             failures += 1
             continue
