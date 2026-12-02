@@ -352,6 +352,9 @@ struct Marked {
 
 fn marked(m: fir.Module) -> Marked ! {Bad(str)} {
     fir.verify(m)?
+    // [os.host.sigs]: no native code calls a host builtin until the runtime's entries have a contract
+    // (wolf-lang#1273); the driver refuses such a program by name first, so reaching here is an invariant failure.
+    if fir.edition(m) == 9 { return Bad("FIR_OPCODE host has no native code (wolf-lang#1273)") }
     var out = List[byte]()
     var functions = List[int]()
     var blobs = List[int]()

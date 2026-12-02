@@ -22,10 +22,19 @@ fn internal(message: str) -> int {
 
 /// The verified FIR of one source file, or the status its failure exits with
 /// after its diagnostic is printed. Every command enters through the typed
-/// entry, so it refuses exactly what `--emit=typed` refuses.
-fn compile(path: str) -> fir.Module ! {Status(int)} {
+/// entry, so it refuses exactly what `--emit=typed` refuses. A `native` command
+/// (`build`, `run`, `--emit=asm`) also refuses a host read builtin by name.
+fn compile(path: str, native: bool) -> fir.Module ! {Status(int)} {
     let src = types.load(path)
     if src.status != 0 { return Status(src.status) }
+    if native {
+        let host = host_call(src.syntax, src.typed)
+        if host >= 0 {
+            let name = src.typed.decls[src.typed.node_decl[host]].name
+            report("F0001", "not yet in fenrir: host builtin `{name}` on the native backend (wolf-lang#1273)", copy src.syntax.nodes[host].span)
+            return Status(4)
+        }
+    }
     if src.typed.main < 0 {
         let at = front.Span { file: path, start: 0, end: 0, line: 1, col: 1, end_line: 1, end_col: 1, base: 0 }
         report("F0003", "not yet in fenrir: a program with no `main` function to build an executable around", at)
@@ -44,6 +53,23 @@ fn compile(path: str) -> fir.Module ! {Status(int)} {
     }
     let m = lower(src.syntax, src.typed, take plan) else |e| match e { Bad(message) => { return Status(internal(message)) } }
     m
+}
+
+// [os.host.sigs]: native code cannot call the host read builtins until the runtime's entries for them have a
+// published contract (wolf-lang#1273); the interpreter answers them (FIR edition 9's `host`). The first call's
+// callee, in node order, or -1.
+fn host_call(s: front.Syntax, t: types.Typed) -> int {
+    var i: int = 0
+    while i < s.nodes.len {
+        if s.nodes[i].kind == "Call" {
+            let callee = s.nodes[i].first
+            if callee >= 0 && s.nodes[callee].kind == "Name" && t.node_decl[callee] >= 0 && types.host_read(t.node_decl[callee]) {
+                return callee
+            }
+        }
+        i += 1
+    }
+    -1
 }
 
 // Map rendering has no implemented text contract yet. Keep a named refusal
@@ -106,7 +132,7 @@ fn holds_map(t: types.Typed, root: int) -> bool {
 /// `fenrir --emit=fir FILE` and `--emit=asm FILE`: the verified FIR text or
 /// the assembly on stdout, byte-identical across runs.
 pub fn emit(path: str, mode: str) -> int {
-    let m = compile(path) else |e| match e { Status(code) => { return code } }
+    let m = compile(path, mode == "asm") else |e| match e { Status(code) => { return code } }
     if mode == "fir" {
         let text = fir.format(m) else |e| match e { Bad(message) => { return internal(message) } }
         print_raw(text)
@@ -124,7 +150,7 @@ pub fn build(path: str, output: str) -> int {
         eprint("fenrir: usage: fenrir build FILE.lu -o OUTPUT")
         return 2
     }
-    let m = compile(path) else |e| match e { Status(code) => { return code } }
+    let m = compile(path, true) else |e| match e { Status(code) => { return code } }
     let units = x86.units(m, unit_lines()) else |e| match e { Bad(message) => { return internal(message) } }
     // Only when asked: how the program was split (tests/backend/units.py).
     let reporting = env_get("FENRIR_UNIT_REPORT") else |_| { "" }

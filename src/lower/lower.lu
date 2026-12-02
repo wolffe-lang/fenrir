@@ -593,6 +593,18 @@ fn call(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
         let built = place(t, mut l, t.node_type[n])
         return put(mut l, "text", built, at, [16, 0], [bytes])
     }
+    if types.host_read(callee) {
+        // [os.host.sigs]: a host read builtin is FIR edition 9's `host`, numbered 1 to 4 in prelude order; the
+        // interpreter answers it, and a native command refuses it by name before lowering (driver.lu).
+        var uses = List[int]()
+        if callee != 28 {
+            let path = value(s, t, mut l, args[0])
+            if l.current < 0 { return -1 }
+            (mut uses).push(path)
+        }
+        let built = place(t, mut l, t.node_type[n])
+        return put(mut l, "host", built, at, [callee - 27], uses)
+    }
     let target = l.fn_map[callee]
     if target < 0 { fail(mut l, "a call names no lowered function"); return -1 }
     // Later splits decide which earlier arguments must be spilled. Each
