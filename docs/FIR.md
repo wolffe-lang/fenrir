@@ -299,6 +299,9 @@ steps it consumed and the logical bytes its ledger charged (the `Outcome`'s `ste
 file. It is written for a run that executes; an input refused before execution writes none. COSTS may not name the
 input or the outcome file, and may not be empty (FIR_LIMIT usage). The outcome file is unchanged by it.
 
+Everything after a `--` that follows the outcome file (or the costs file) is the program's arguments, which
+edition 9's `env_args` answers in order; without `--` it answers none.
+
 The outcome file is a separate, closed one-line protocol: `exit N`, `trap KIND`,
 or `refused CODE`, followed by a newline. A normal program returning 4 writes
 `exit 4`; budget exhaustion writes `refused FIR_STEP_BUDGET` or
@@ -859,6 +862,41 @@ before the measured selection moves from 423 to 424 and the one named byte-list
 difference is retired. Historical captures remain unchanged. This prerequisite
 is not a new syntax or milestone-completion claim.
 
+## Host reads (edition 9)
+
+Edition 9 adds one instruction, **`host`**: a host builtin of `[os.host.sigs]`
+that the interpreter answers through the runtime it was built with. The fixed
+type ids and every earlier instruction's meaning stay unchanged, and the
+printer picks edition 9 only for a module that has a `host`.
+
+`host` takes one datum, the builtin, and its result is the call's type:
+
+| Datum | Builtin | Uses | Result |
+|---|---|---|---|
+| 1 | `env_args` | none | a list of `str` |
+| 2 | `fs_read_text` | the path, a `str` | its result enum, ok a `str` |
+| 3 | `fs_read_bytes` | the path, a `str` | its result enum, ok a packed byte list (`bytes`) |
+| 4 | `fs_read_dir` | the path, a `str` | its result enum, ok a list of `str` |
+
+A result enum's variant 0 is a one-field record of the answer, and each other
+variant an empty record, one a tag in name order: `denied`, `io`, `not_found`,
+then `utf8` (four for 2 and 4, three for 3), as lowering lays out any error
+row's result. The interpreter answers `env_args` with the program's arguments
+(`interpret … -- ARG...`, argv[1..] by `[os.env.argv]`), reads a file or a
+directory listing (sorted, `[os.fs.readdir]`) with the same builtin, charges an
+answer as storage of its size made in the ambient region, and answers a failure
+with its tag's variant, payload words zero.
+
+Native code calls no host builtin until the runtime's entries for them have a
+published contract (wolf-lang#1273): `build`, `run` and `--emit=asm` refuse a
+program that calls one by name before lowering (docs/DRIVER.md), and the
+emitter refuses a `host` module as an invariant failure (`FIR_OPCODE`).
+
+Before edition 9 the reader refuses `host` as `FIR_OPCODE host needs edition 9`.
+An unknown builtin is `FIR_OPCODE`; a missing datum or a wrong operand count
+`FIR_ARITY`; a path that is not a `str`, or a result that is not the builtin's
+type (its variants, its ok field, an empty tag record), `FIR_TYPE`.
+
 ## Interface change record
 
 - **Edition 0** introduced the representation: `unit`, `int`, `bool`, `str`
@@ -906,3 +944,7 @@ is not a new syntax or milestone-completion claim.
   text operations 13/0, 16, 18 and 19. No opcode or fixed type is added; type 4
   remains word-backed. A byte shape requires `fir 8` even when unused, and mixed
   features print their maximum required edition. No runtime C signature changes.
+- **Edition 9** (host reads): `host`, numbering the four host read builtins
+  `env_args`, `fs_read_text`, `fs_read_bytes` and `fs_read_dir`; their results
+  are the calls' own types. The interpreter answers it; native code refuses it.
+  Header `fir 9`, printed only for a module that needs it.
