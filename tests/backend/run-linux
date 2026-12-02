@@ -125,6 +125,7 @@ if in_proof 1; then step linux-proof python3 -I tests/backend/linux.py --root . 
 fi
 if want self-native; then step self-native python3 -I tests/self_census.py --compiler "$root/target/fenrir" --out "$root/target/self-native" --native; fi
 if want lower; then step lower-linux python3 -I tests/lower/check.py --mode linux --root . --out target/lower-linux; fi
+if want lower; then step host-read-native python3 -I tests/host_read.py --compiler "$root/target/fenrir" --out "$root/target/host-read-native" --native; fi
 if want tranches; then
 step string-prediction-native python3 -I tests/strings/corpus.py --compiler target/fenrir --mode native --out target/lower-corpus/string-prediction-native
 step string-prediction-interpreter python3 -I tests/strings/corpus.py --compiler target/fenrir --mode interpreter --out target/interpreter-core/string-prediction

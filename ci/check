@@ -106,6 +106,7 @@ step row-assign python3 -I tests/types/row_assign.py check --compiler "$root/tar
 step bare-return python3 -I tests/types/bare_return.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/bare-return" --reference
 step exclusivity python3 -I tests/types/exclusivity.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/exclusivity" --reference
 step self-census python3 -I tests/self_census.py --compiler "$root/target/fenrir" --out "$root/target/evidence/self-census"
+step host-read python3 -I tests/host_read.py --compiler "$root/target/fenrir" --out "$root/target/evidence/host-read" --reference
 step standalone python3 -I tests/types/standalone.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/standalone" --reference
 step modules python3 -I tests/types/modules.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/modules" --reference
 step imports python3 -I tests/types/imports.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/imports" --reference
