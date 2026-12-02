@@ -10,8 +10,8 @@ byte. `FENRIR_UNIT_LINES=N` sets the target; `FENRIR_UNIT_REPORT=1` writes the g
 
 Each source below is built three ways: as it is (one unit, nothing printed), with the report alone, and with
 `FENRIR_UNIT_LINES=1` and the report, one function a unit. Between them the sources use several functions, string
-blobs shared between functions, `print`'s newline, the text-space leaf (`words()`) in more than one function, and
-a trap that names its source file. Rows, for each source NAME:
+blobs shared between functions, `print`'s newline, the text-space leaf (`words()`, whose one caller is the shared
+word-stepping function, never the first), and a trap that names its source file. Rows, for each source NAME:
 - one-NAME: the report alone shows one unit holding every function, its lines those of `--emit=asm`, its code the
   sum of the functions' lines there (from each `.globl __fenrir_fN` through its `.size` line);
 - split-NAME: at FENRIR_UNIT_LINES=1, `UNITS n` for the n functions of `--emit=asm`, unit k holding function k
@@ -28,7 +28,8 @@ and every same- and staging- row passes (each build is one unit). Afterwards all
 
   units.py FENRIR --out DIR
 
-Cost: four builds a source, each a link of at most eight units under the 2 GiB link cap; seconds in all.
+Cost: 16 builds (three a source, and one more for `long`), each a link of at most six units under the 2 GiB
+link cap; about two minutes on a Linux machine.
 """
 import argparse
 import os
