@@ -126,7 +126,7 @@ fn render_unit(k: Marked, first: int, last: int) -> Unit ! {Bad(str)} {
     var j: int = 0
     while j < used.len {
         let end = if j + 1 < k.blobs.len then k.blobs[j + 1] else k.note
-        if used[j] { append(mut out, k.text, k.blobs[j], end) }
+        if used[j] && first == 0 { append(mut out, k.text, k.blobs[j], end) }
         j += 1
     }
     append(mut out, k.text, k.note, k.text.len)
