@@ -1455,7 +1455,7 @@ fn lower_function(s: front.Syntax, t: types.Typed, mut l: Lowering, d: int) {
             // [mem.tier0.mode.read]: the caller passes a plain argument as it is; a `read` parameter the body moves
             // out or stores is copied here, once (src/lower/reads.lu decides what only reads). A parameter whose
             // type holds no list or map needs no copy, so its body is not walked to ask.
-            let own = t.param_mode[p] == "" && holds_container(l, t.decls[p].ty) && !reads_only(s, t, l, p, last_of(s, node))
+            let own = t.param_mode[p] == "" && !reads_only(s, t, l, p, last_of(s, node))
             let v = if own then copied(t, mut l, k, t.decls[p].ty, l.fsite) else k
             store(mut l, slot, List[int](), v, l.fsite)
             k += 1
