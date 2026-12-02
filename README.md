@@ -57,7 +57,8 @@ imports, and one more names an imported struct as a list's element type
 compile its own source as it stands: its core lacks the host I/O builtins its drivers call. With those
 stubbed in a copy, it types, lowers and assembles its whole source, and its self-compiled FIR, run on
 its own interpreter, reproduces its own token, AST and typed views of a program
-([the self-census](tests/self_census.py), a gate step).
+([the self-census](tests/self_census.py), a gate step). Built natively, as assembly units of whole
+functions, the same copies reproduce the same views as Linux executables (`run-linux self-native`).
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
 that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
@@ -219,8 +220,9 @@ failures and output preservation. `bash tests/backend/run-linux` also builds
 Linux-native tools, measures N/10N/100N scaling and compares complete objects
 with clef's GNU-as differential, then linked programs with pinned Wolf. It
 stops on a failed step and prints its exit status. `run-linux proof`,
-`run-linux lower`, `run-linux tranches` and `run-linux corpus-1` to
-`corpus-3` run the shared builds and then one part each; the three corpus
+`run-linux lower`, `run-linux tranches`, `run-linux self-native` and
+`run-linux corpus-1` to `corpus-3` run the shared builds and then one part
+each; the three corpus
 parts are shards of the census core's native differential, each row in exactly
 one. CI runs every part as its own parallel Linux job, the proof as its two
 halves `run-linux proof-1` and `proof-2`, and `ci/check` fails when a step runs
