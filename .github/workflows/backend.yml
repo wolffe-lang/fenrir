@@ -145,9 +145,9 @@ jobs:
             target/lower-linux/**/*.lu
             target/lower-linux/**/*.stdout
             target/lower-linux/**/*.stderr
-  # fenrir's own source built natively as assembly units (clef#39), four times
+  # fenrir's own source built natively as assembly units (clef#39), five times
   # (each self-census smoke stubs its host calls in its own copy), each
-  # executable run against the real fenrir. One job for the four builds.
+  # executable run against the real fenrir. One job for the five builds.
   self-native:
     if: ${{ !contains(github.head_ref, '-plant-') }}
     runs-on: ubuntu-24.04
