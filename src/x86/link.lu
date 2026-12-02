@@ -18,12 +18,22 @@ fn invoke(directory: str, argv: List[str]) -> bool {
     true
 }
 
-fn cleanup(directory: str) {
+fn cleanup(directory: str, count: int) {
     fs_remove("{directory}/tool.out") else |_| {}
-    fs_remove("{directory}/program.s") else |_| {}
-    fs_remove("{directory}/program.o") else |_| {}
+    var k: int = 0
+    while k < count {
+        fs_remove(unit_path(directory, k, count, "s")) else |_| {}
+        fs_remove(unit_path(directory, k, count, "o")) else |_| {}
+        k += 1
+    }
     fs_remove("{directory}/program") else |_| {}
     fs_remove_dir(directory) else |_| {}
+}
+
+// One unit's staged file: `program.s` and `program.o` for a program of one unit, as before; `program{k}.s` and
+// `program{k}.o` for each of several.
+fn unit_path(directory: str, k: int, count: int, ext: str) -> str {
+    if count == 1 { "{directory}/program.{ext}" } else { "{directory}/program{k}.{ext}" }
 }
 
 fn nonempty(path: str) -> bool {
@@ -64,34 +74,47 @@ pub fn link(args: List[str]) -> int {
     let output = args[2]
     let directory = "{output}.fenrir-build"
     fs_create_dir(directory) else |_| { eprint("fenrir: FIR_LINK cannot exclusively create staging directory"); return 2 }
-    defer cleanup(directory)
+    defer cleanup(directory, 1)
     let status = assemble(args[0], "{directory}/program.s")
     if status != 0 { return status }
-    finish(root, directory, output)
+    finish(root, directory, output, 1)
 }
 
-/// Link assembly that fenrir emitted from source: the same exclusive staging,
-/// tools, checks and publication as `link`, and the same preserved output.
-pub fn link_assembly(rendered: str, output: str) -> int {
+/// Link assembly that fenrir emitted from source, as units (`units`): the same
+/// exclusive staging, tools, checks and publication as `link`, and the same
+/// preserved output. Each unit is assembled alone; one link takes them all.
+pub fn link_units(units: List[Unit], output: str) -> int {
     if output.len == 0 { eprint("fenrir: FIR_LINK empty output path"); return 2 }
     let root = toolchain() else |e| match e { Bad(message) => { eprint(message); return 2 } }
     let directory = "{output}.fenrir-build"
     fs_create_dir(directory) else |_| { eprint("fenrir: FIR_LINK cannot exclusively create staging directory"); return 2 }
-    defer cleanup(directory)
-    fs_write_bytes("{directory}/program.s", rendered.bytes()) else |_| { eprint("fenrir: FIR_LINK cannot write staged assembly"); return 2 }
-    finish(root, directory, output)
+    defer cleanup(directory, units.len)
+    var k: int = 0
+    for u in units {
+        fs_write_bytes(unit_path(directory, k, units.len, "s"), u.text.bytes()) else |_| { eprint("fenrir: FIR_LINK cannot write staged assembly"); return 2 }
+        k += 1
+    }
+    finish(root, directory, output, units.len)
 }
 
-fn finish(root: str, directory: str, output: str) -> int {
-    let assembly = "{directory}/program.s"
-    let object = "{directory}/program.o"
+fn finish(root: str, directory: str, output: str, count: int) -> int {
     let candidate = "{directory}/program"
-    if !invoke(directory, ["{root}/bin/clef", "--64", "-o", object, assembly]) { return 2 }
-    if !nonempty(object) { eprint("fenrir: FIR_LINK assembler produced no object"); return 2 }
+    var objects = List[str]()
+    var k: int = 0
+    while k < count {
+        let object = unit_path(directory, k, count, "o")
+        if !invoke(directory, ["{root}/bin/clef", "--64", "-o", object, unit_path(directory, k, count, "s")]) { return 2 }
+        if !nonempty(object) { eprint("fenrir: FIR_LINK assembler produced no object"); return 2 }
+        (mut objects).push(object)
+        k += 1
+    }
     env_set("LIGATURE_SYSROOT", "{root}/bundle/sysroot") else |_| { eprint("fenrir: FIR_LINK invalid sysroot path"); return 2 }
     // The provenance stays inside the executable, so the output is one file and the
-    // staging directory holds only the four files cleanup names.
-    if !invoke(directory, ["{root}/bin/ligature", "--provenance=embed", "-o", candidate, object, "{root}/musl/libwolf_rt.a", "-lpthread", "-ldl", "-lm", "-Wl,--gc-sections"]) { return 2 }
+    // staging directory holds only the files cleanup names.
+    var argv = ["{root}/bin/ligature", "--provenance=embed", "-o", candidate]
+    for o in objects { (mut argv).push(o) }
+    for a in ["{root}/musl/libwolf_rt.a", "-lpthread", "-ldl", "-lm", "-Wl,--gc-sections"] { (mut argv).push(a) }
+    if !invoke(directory, argv) { return 2 }
     if !elf_header(candidate) { eprint("fenrir: FIR_LINK linker produced no static x86-64 ELF"); return 2 }
     // Ligature verifies segment coverage, entry placement and provenance, beyond
     // the independently checked ELF class/machine/type header above.

@@ -125,8 +125,26 @@ pub fn build(path: str, output: str) -> int {
         return 2
     }
     let m = compile(path) else |e| match e { Status(code) => { return code } }
-    let text = x86.emit(m) else |e| match e { Bad(message) => { return internal(message) } }
-    x86.link_assembly(text, output)
+    let units = x86.units(m, unit_lines()) else |e| match e { Bad(message) => { return internal(message) } }
+    // Only when asked: how the program was split (tests/backend/units.py).
+    let reporting = env_get("FENRIR_UNIT_REPORT") else |_| { "" }
+    if reporting == "1" {
+        eprint("UNITS {units.len}")
+        var k: int = 0
+        for u in units {
+            eprint("UNIT {k} functions {u.first}-{u.last} lines {u.lines} code {u.code}")
+            k += 1
+        }
+    }
+    x86.link_units(units, output)
+}
+
+// The most lines a unit holds unless one function is longer (clef#39): 10,000, or FENRIR_UNIT_LINES when it is a
+// positive integer.
+fn unit_lines() -> int {
+    let given = env_get("FENRIR_UNIT_LINES") else |_| { return 10000 }
+    let n = given.to_int() else -1
+    if n > 0 { n } else { 10000 }
 }
 
 /// `fenrir run FILE.lu`: build into a private directory, run the program with
