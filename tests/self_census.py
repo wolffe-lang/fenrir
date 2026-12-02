@@ -9,17 +9,20 @@ spawning the assembler, its arguments). Everything else of its source is in the 
    plain value. Before compiling anything it proves the copy's shape: the copy differs from `src/` only by those
    added files, none changed, none removed. It prints the shape and fails on anything else.
 2. `--emit=typed`, `--emit=fir` and `--emit=asm` of the copy's `main.lu` each exit 0; time and peak memory printed.
-3. Five smokes run fenrir's self-compiled FIR on fenrir's interpreter, from one copy in which the four host read
+3. Six smokes run fenrir's self-compiled FIR on fenrir's interpreter, from one copy in which the four host read
    builtins (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`) are real and only the other 16 are stubbed.
    Each run gets its arguments after `interpret … --` and reads its input from disk: `--version`;
    `--emit=tokens|ast|typed` of a probe program; and `--emit=tokens` of fenrir's own `src/types/check.lu`, pinned
    by its sha256 (a changed file fails `self-census-source-pin` by name: check the smoke, then pin the new digest)
-   with the interpreter's charge for it bounded (160 MB of the 1 GiB budget). Each equals the real fenrir's.
+   with the interpreter's charge for it bounded (160 MB of the 1 GiB budget); and `--emit=fir` of a program pinned
+   by its sha256 whose functions each take four `int` parameters and one `List[int]`, with the interpreter's steps
+   for it bounded, so lowering asks whether a parameter is only read where a copy can follow and nowhere else.
+   Each equals the real fenrir's.
    Steps 1 and 2 keep all 20 stubbed, so the whole source still lowers and assembles.
 
-With --native (Linux, the backend's `self-native` part) each of the first four smokes gets its own copy with all 20
+With --native (Linux, the backend's `self-native` part) each smoke but the file one gets its own copy with all 20
 names stubbed (native code refuses the host builtins until wolf-lang#1273), `env_args` answering the smoke's
-arguments and `fs_read_text` in front and types the probe program; each is built with `fenrir build`, so fenrir's
+arguments and `fs_read_text` in front and types its program; each is built with `fenrir build`, so fenrir's
 whole source is assembled and linked, and each executable runs in place of the interpreter; steps 1 and 2 are
 ci/check's and are not repeated. Each smoke is three rows:
 - self-native-build-NAME: the build exits 0 (time and fenrir's own peak printed);
@@ -54,6 +57,32 @@ CHECK_SOURCE = 'src/types/check.lu'
 CHECK_SHA256 = '6dffac7586c4142815b8bb92de13a49309dbf2aeb1a72da6fb554ee224219ba8'
 CHECK_CHARGE = 160000000
 SMOKE_BYTES = 1 << 30
+# The sixth smoke's input: two functions, each taking four `int` parameters and one `List[int]` over 30 statements
+# that only read them, so lowering asks whether each parameter is only read (src/lower/reads.lu) and every question
+# walks the whole body. Pinned by digest, with a bound on the interpreter's steps for the self-compiled fenrir's
+# `--emit=fir` of it. Steps are the interpreter's own count, the same on every machine (charged bytes are not: they
+# grow with the length of the checkout's path). 35,348,567 steps when the bound was set, with a question for every
+# plain parameter; the bound holds only if no question is asked where no copy can follow.
+LOWER_SHA256 = '09e66768c30080d8b49877730fcd8e8eb2ce4ff22d766b15f7b9ce57093676cc'
+LOWER_STEPS = 35000000
+
+
+def lower_program(functions=2, lines=30):
+    """The sixth smoke's program text (deterministic)."""
+    forms = ['s = s + a * b', 'if a > b {{ s = s + c }} else {{ s = s - d }}', 's = s + xs.len', 's = s + xs[{k}] * c',
+             'if xs[0] == d {{ s = s + 1 }}', 's = s - (b + d) / 2', 'if c < d {{ s = s + a }}', 's = s + xs[1] - b']
+    out = []
+    for f in range(functions):
+        out += [f'fn f{f}(a: int, b: int, c: int, d: int, xs: List[int]) -> int {{', f'    var s = a + {f}']
+        out += ['    ' + forms[(i + f) % len(forms)].format(k=i % 3) for i in range(lines)]
+        out += ['    s', '}', '']
+    out += ['fn main() {', '    let xs = [3, 1, 4]', '    var t = 0']
+    out += [f'    t = t + f{f}({f}, 2, 3, 4, xs)' for f in range(functions)]
+    out += ['    print("{t}")', '}']
+    return '\n'.join(out) + '\n'
+
+
+LOWER = lower_program()
 # The native leg's bounds on fenrir's own unit report: 93 units of whole functions at the default target when
 # measured (clef#39), the largest one function of about 19,300 lines.
 UNITS_LOW, UNITS_HIGH, UNIT_CEILING, UNIT_TARGET = 80, 110, 20000, 10000
@@ -155,6 +184,7 @@ def smoke_list(fenrir):
     smokes = [('version', ['--version'], None, [fenrir, '--version'])]
     for view in ('tokens', 'ast', 'typed'):
         smokes.append((view, [f'--emit={view}', 'probe.lu'], PROGRAM, [fenrir, f'--emit={view}', 'probe.lu']))
+    smokes.append(('lower', ['--emit=fir', 'lower.lu'], LOWER, [fenrir, '--emit=fir', 'lower.lu']))
     return smokes
 
 
@@ -182,6 +212,7 @@ def native(fenrir, out):
     probe = out / 'probe'
     probe.mkdir(parents=True, exist_ok=True)
     (probe / 'probe.lu').write_text(PROGRAM)
+    (probe / 'lower.lu').write_text(LOWER)
     env = {k: v for k, v in os.environ.items() if not k.startswith('FENRIR_UNIT_')}
     env['FENRIR_UNIT_REPORT'] = '1'
     failures, stopped = 0, None
@@ -257,6 +288,7 @@ def main():
     probe = out / 'probe'
     probe.mkdir(parents=True, exist_ok=True)
     (probe / 'probe.lu').write_text(PROGRAM)
+    (probe / 'lower.lu').write_text(LOWER)
     copy = out / 'smoke' / 'src'
     stubs = stubbed_copy(copy, real=HOST_READ)
     print(f'self-census smoke copy: {len({n for v in stubs.values() for n in v})} host names stubbed, '
@@ -289,10 +321,18 @@ def main():
         record = costs.read_text() if costs.is_file() else ''
         charged, stepped = re.search(r'^bytes (\d+)$', record, re.M), re.search(r'^steps (\d+)$', record, re.M)
         charge = int(charged[1]) if charged else -1
-        bounded = name != 'file' or 0 <= charge <= CHECK_CHARGE
+        steps = int(stepped[1]) if stepped else -1
+        lower_pin = hashlib.sha256(LOWER.encode()).hexdigest()
+        bounded = ((name != 'file' or 0 <= charge <= CHECK_CHARGE)
+                   and (name != 'lower' or (0 <= steps <= LOWER_STEPS and lower_pin == LOWER_SHA256)))
         ok = r.returncode == 0 and outcome == 'exit 0\n' and want.returncode == 0 and r.stdout == want.stdout and bounded
-        detail = f' ({len(want.stdout.splitlines())} lines' + (f'; {stepped[1] if stepped else None} steps, charged {charge} of '
-                                                               f'{SMOKE_BYTES} bytes, bound {CHECK_CHARGE})' if name == 'file' else ')')
+        detail = f' ({len(want.stdout.splitlines())} lines'
+        if name == 'file':
+            detail += f'; {steps} steps, charged {charge} of {SMOKE_BYTES} bytes, bound {CHECK_CHARGE}'
+        if name == 'lower':
+            detail += (f'; {steps} steps, bound {LOWER_STEPS}; charged {charge} of {SMOKE_BYTES} bytes; program sha256 '
+                       f'{lower_pin}' + ('' if lower_pin == LOWER_SHA256 else f', pinned {LOWER_SHA256}'))
+        detail += ')'
         print(('PASS' if ok else 'FAIL') + f' self-census-smoke-{name}{detail}'
               + ('' if ok else f': exit {r.returncode} {outcome!r} {r.stdout[:120]!r} {r.stderr[:160]!r}, '
                                f'wanted {want.stdout[:120]!r}'), flush=True)
