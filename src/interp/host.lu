@@ -16,7 +16,7 @@ fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -
     let path = string_value(m, s, left)
     if builtin == 2 {
         let text = fs_read_text(path) else |e| {
-            return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 4 })
+            return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 2 })
         }
         if !charge(mut s, 128 + text.len) { return false }
         s.stack[dest] = 0
