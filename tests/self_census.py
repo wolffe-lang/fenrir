@@ -60,11 +60,13 @@ SMOKE_BYTES = 1 << 30
 # The sixth smoke's input: two functions, each taking four `int` parameters and one `List[int]` over 30 statements
 # that only read them, so lowering asks whether each parameter is only read (src/lower/reads.lu) and every question
 # walks the whole body. Pinned by digest, with a bound on the interpreter's steps for the self-compiled fenrir's
-# `--emit=fir` of it. Steps are the interpreter's own count, the same on every machine (charged bytes are not: they
-# grow with the length of the checkout's path). 35,348,567 steps when the bound was set, with a question for every
-# plain parameter; the bound holds only if no question is asked where no copy can follow.
+# `--emit=fir` of it. Steps are the interpreter's own count, the same on every machine. 35,348,567 steps when a
+# question was asked of every plain parameter, and 34,603,438 once it was asked only where a copy can follow; then
+# 29.5 million of those were verification copying the whole FIR module once per instruction it checked, because
+# `instruction` (src/fir/verify.lu) bound a field list and a function out of its module parameter. The bound holds
+# only while neither returns.
 LOWER_SHA256 = '09e66768c30080d8b49877730fcd8e8eb2ce4ff22d766b15f7b9ce57093676cc'
-LOWER_STEPS = 35000000
+LOWER_STEPS = 6000000
 
 
 def lower_program(functions=2, lines=30):
