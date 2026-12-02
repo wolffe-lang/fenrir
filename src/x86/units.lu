@@ -36,7 +36,7 @@ pub fn units(m: fir.Module, target: int) -> List[Unit] ! {Bad(str)} {
     while first < n {
         var last = first
         var lines = newlines(k.text, k.functions[first], ends(k, first))
-        while last + 1 < n && lines + newlines(k.text, k.functions[last + 1], ends(k, last + 1)) <= target {
+        while last + 1 < n && lines <= target {
             last += 1
             lines += newlines(k.text, k.functions[last], ends(k, last))
         }
