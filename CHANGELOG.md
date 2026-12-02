@@ -1,5 +1,15 @@
 ## Unreleased
 
+- A program whose assembly is longer than 10,000 lines is built as several
+  assembly units of whole functions, each assembled alone, and linked as one:
+  the pinned assembler refuses a source over 100,000 lines (clef#39). A
+  function longer than the target is a unit of its own, never split.
+  `--emit=asm` and every program under the target are unchanged.
+  `FENRIR_UNIT_LINES=N` sets the target and `FENRIR_UNIT_REPORT=1` writes the
+  grouping to standard error. fenrir now builds itself natively from the
+  self-census's stubbed copies, and the four smokes run as executables in a
+  backend job of their own, `self-native`.
+
 - A plain argument is passed as it is, without the deep copy every call made of
   it: the callee copies a `read` parameter once, at entry, only where its body
   moves it out or stores it (`[mem.tier0.mode.read]`). On the interpreter,
