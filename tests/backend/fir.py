@@ -77,6 +77,7 @@ def cases():
     yield "reject-frame-displacement", huge.replace("end\n", callee + "end\n"), "FIR_LAYOUT"
     yield from grown()
     yield from regions()
+    yield from hosts()
 
 
 def regions():
@@ -100,6 +101,33 @@ def regions():
                                   inst("return", uses=(3,))]), "FIR_TYPE"
     yield "reject-reserve-list", m([inst("string", STR, data=(1,)), c, inst("reserve", UNIT, uses=(0, 1)), inst("return", uses=(1,))]), "FIR_TYPE"
     yield "reject-reserve-arity", m([inst("list", LIST), inst("reserve", UNIT, uses=(0,)), c, inst("return", uses=(2,))]), "FIR_ARITY"
+
+
+def hosts():
+    """FIR 9: `host`, a host builtin the interpreter reads through its own runtime: 1 env_args, 2 fs_read_text,
+    3 fs_read_bytes, 4 fs_read_dir ([os.host.sigs]). A fallible builtin's result is its call's result enum: variant 0
+    the one-field ok record, then one empty record per tag, in name order."""
+    def m(body, shapes, edition=9):
+        return module(body, shapes=shapes).replace("fir 2", f"fir {edition}", 1)
+    ok, empty = STRUCT, STRUCT + 1
+    text = [("struct", (STR,)), ("struct", ()), ("enum", (ok, empty, empty, empty, empty))]
+    path, c = inst("string", STR, data=(1,)), inst("const", INT, data=(0,))
+    read = [path, inst("host", STRUCT + 2, data=(2,), uses=(0,)), c, inst("return", uses=(2,))]
+    yield "roundtrip-host-text", m(read, text), None
+    yield "roundtrip-host-args", m([inst("host", STRUCT, data=(1,)), c, inst("return", uses=(1,))], [("list", (STR,))]), None
+    names = STRUCT
+    dir_shapes = [("list", (STR,)), ("struct", (names,)), ("struct", ()), ("enum", (STRUCT + 1, STRUCT + 2, STRUCT + 2, STRUCT + 2, STRUCT + 2))]
+    yield "roundtrip-host-dir", m([path, inst("host", STRUCT + 3, data=(4,), uses=(0,)), c, inst("return", uses=(2,))], dir_shapes), None
+    byte_shapes = [("bytes", (1,)), ("struct", (STRUCT,)), ("struct", ()), ("enum", (STRUCT + 1, STRUCT + 2, STRUCT + 2, STRUCT + 2))]
+    yield "roundtrip-host-bytes", m([path, inst("host", STRUCT + 3, data=(3,), uses=(0,)), c, inst("return", uses=(2,))], byte_shapes), None
+    yield "reject-host-edition-8", m(read, text, 8), "FIR_OPCODE host needs edition 9"
+    yield "reject-host-builtin", m([path, inst("host", STRUCT + 2, data=(5,), uses=(0,)), c, inst("return", uses=(2,))], text), "FIR_OPCODE"
+    yield "reject-host-data", m([path, inst("host", STRUCT + 2, uses=(0,)), c, inst("return", uses=(2,))], text), "FIR_ARITY"
+    yield "reject-host-arity", m([inst("host", STRUCT + 2, data=(2,)), c, inst("return", uses=(1,))], text), "FIR_ARITY"
+    yield "reject-host-operand", m([c, inst("host", STRUCT + 2, data=(2,), uses=(0,)), inst("return", uses=(0,))], text), "FIR_TYPE"
+    yield "reject-host-result", m([path, inst("host", STR, data=(2,), uses=(0,)), c, inst("return", uses=(2,))], text), "FIR_TYPE"
+    short = [("struct", (STR,)), ("struct", ()), ("enum", (ok, empty, empty, empty))]
+    yield "reject-host-variants", m(read, short), "FIR_TYPE"
 
 
 def grown():
