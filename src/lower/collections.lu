@@ -1211,8 +1211,9 @@ fn render_str(t: types.Typed, mut l: Lowering, v: int, ty: int, at: int) -> int 
 
 // The FIR type of value number `v` in the current block.
 fn last_type(l: Lowering, v: int) -> int {
-    if v < l.blocks[l.current].params.len { return l.blocks[l.current].params[v] }
-    l.blocks[l.current].code[v - l.blocks[l.current].params.len].ty
+    let b = l.blocks[l.current]
+    if v < b.params.len { return b.params[v] }
+    b.code[v - b.params.len].ty
 }
 
 // Whether bringing `from` to `to` branches (a row conversion), so values held
