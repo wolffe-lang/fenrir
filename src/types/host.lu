@@ -1,0 +1,27 @@
+//! member: true
+
+// [os.host.sigs]: the four host read builtins of the core prelude (declarations 28 to 31), typed by their
+// signatures. `env_args() -> List[str]`; `fs_read_text(str) -> str ! {denied, io, not_found, utf8}`;
+// `fs_read_bytes(str) -> List[byte] ! {denied, io, not_found}`; `fs_read_dir(str) -> List[str] ! {denied, io,
+// not_found, utf8}`. Lowering carries each as FIR edition 9's `host`.
+
+/// Whether a prelude declaration is one of the four host read builtins.
+pub fn host_read(d: int) -> bool { d >= 28 && d <= 31 }
+
+/// A host read builtin's result type.
+fn host_read_type(mut c: Checker, d: int) -> int {
+    if d == 28 { return list_type(mut c, str_type()) }
+    var ok = str_type()
+    if d == 30 { ok = list_type(mut c, byte_type()) }
+    if d == 31 { ok = list_type(mut c, str_type()) }
+    var tags = List[int]()
+    for name in host_read_tags(d) { (mut tags).push(tag_id(mut c, name, List[int]())) }
+    result_type(mut c, ok, tags)
+}
+
+/// A host read builtin's row, by name; `env_args` cannot fail.
+fn host_read_tags(d: int) -> List[str] {
+    if d == 29 || d == 31 { return ["denied", "io", "not_found", "utf8"] }
+    if d == 30 { return ["denied", "io", "not_found"] }
+    List[str]()
+}

@@ -679,6 +679,10 @@ fn check_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) 
         (mut params).push(list_type(mut c, byte_type()))
         let invalid = tag_id(mut c, "utf8", List[int]())
         result = result_type(mut c, str_type(), [invalid])
+    } else if host_read(d) {
+        // [os.host.sigs]: the host read builtins (src/types/host.lu); every one but `env_args` takes a path.
+        if d != 28 { (mut params).push(str_type()) }
+        result = host_read_type(mut c, d)
     } else if d == 1 {
         (mut params).push(bool_type())
         if passed == 2 { (mut params).push(str_type()) }
