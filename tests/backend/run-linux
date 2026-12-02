@@ -7,8 +7,9 @@
 # lowering rows), tranches (the string predictions, the frozen tranche rows, the
 # interpreter's whole-core table and the delta), corpus-1 to corpus-3 (the
 # census-driven native corpus differential, each core row in exactly one shard),
-# or preflight (the complete cheap fixture validity checks, one linked
-# lowering smoke and the region-scaling smoke).
+# self-native (fenrir's own source built natively as assembly units, and its
+# four self-census smokes run as executables), or preflight (the complete cheap
+# fixture validity checks, one linked lowering smoke and the region-scaling smoke).
 # With FENRIR_RUN_LINUX_LIST=1 it runs nothing and prints `STEP NAME` for each
 # step the part would run, in order (tests/backend/run_linux_parts.py reads it).
 # With FENRIR_RUN_LINUX_ONLY="NAME..." and part all it runs the preflight part's steps,
@@ -18,12 +19,12 @@ set -euo pipefail
 part=${1:-all}
 shards=3
 case $part in
-    all|preflight|proof|proof-1|proof-2|lower|tranches) ;;
+    all|preflight|proof|proof-1|proof-2|lower|tranches|self-native) ;;
     corpus-[1-9]) (( ${part#corpus-} <= shards )) || part=unknown ;;
     *) part=unknown ;;
 esac
 if [[ $part == unknown ]]; then
-    echo "run-linux: unknown part '$1' (all, preflight, proof, proof-1, proof-2, lower, tranches, corpus-1 to corpus-$shards)" >&2
+    echo "run-linux: unknown part '$1' (all, preflight, proof, proof-1, proof-2, lower, tranches, self-native, corpus-1 to corpus-$shards)" >&2
     exit 2
 fi
 want() { [[ $part == all || $part == "$1" ]]; }
@@ -122,6 +123,7 @@ fi
 if in_proof 1; then step form-differential python3 -I tests/backend/forms-linux.py --root . --gas-config target/backend-gas/gas.json --out target/backend-forms-after; fi
 if in_proof 1; then step linux-proof python3 -I tests/backend/linux.py --root . --gas-config target/backend-gas/gas.json --out target/backend-linux; fi
 fi
+if want self-native; then step self-native python3 -I tests/self_census.py --compiler "$root/target/fenrir" --out "$root/target/self-native" --native; fi
 if want lower; then step lower-linux python3 -I tests/lower/check.py --mode linux --root . --out target/lower-linux; fi
 if want tranches; then
 step string-prediction-native python3 -I tests/strings/corpus.py --compiler target/fenrir --mode native --out target/lower-corpus/string-prediction-native

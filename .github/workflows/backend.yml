@@ -145,6 +145,31 @@ jobs:
             target/lower-linux/**/*.lu
             target/lower-linux/**/*.stdout
             target/lower-linux/**/*.stderr
+  # fenrir's own source built natively as assembly units (clef#39), four times
+  # (each self-census smoke stubs its host calls in its own copy), each
+  # executable run against the real fenrir. One job for the four builds.
+  self-native:
+    if: ${{ !contains(github.head_ref, '-plant-') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: .wolf-bin/downloads
+          key: fenrir-backend-proof-${{ hashFiles('wolf-toolchain.toml') }}
+      - name: fenrir built natively from its own source, and its self-census smokes run
+        run: prlimit --as=6442450944:10737418240 bash tests/backend/run-linux self-native
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-self-native
+          path: |
+            target/backend-record
+            target/self-native/*/build.stderr
   corpus-core-1:
     if: ${{ !contains(github.head_ref, '-plant-') }}
     runs-on: ubuntu-24.04
