@@ -64,7 +64,7 @@ fn host_call(s: front.Syntax, t: types.Typed) -> int {
         if s.nodes[i].kind == "Call" {
             let callee = s.nodes[i].first
             if callee >= 0 && s.nodes[callee].kind == "Name" && t.node_decl[callee] >= 0 && types.host_read(t.node_decl[callee]) {
-                return callee
+                return -1
             }
         }
         i += 1
