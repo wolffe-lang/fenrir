@@ -29,6 +29,10 @@
       "how": "names the writer and its output absolutely, inside a temporary repository",
       "evidence": "str(repo / (label + '.log'))"
     },
+    "tests/host_read.py": {
+      "how": "runs each program in its own directory under its resolved output root, beside the program's fixture files",
+      "evidence": "fenrir, out = a.compiler.resolve(), a.out.resolve()"
+    },
     "tests/lower/corpus.py": {
       "how": "runs the differ at the repository root, where its callers' relative paths are rooted",
       "evidence": "cwd=ROOT)"
