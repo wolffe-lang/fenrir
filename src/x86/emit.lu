@@ -338,13 +338,27 @@ fn emit_instruction(mut out: List[byte], m: fir.Module, frame: Frame, function: 
     } else if op == "trap" { trap(mut out, m, ins.site, ins.data[0]) }
 }
 
-/// Verify and emit deterministic SysV x86-64 assembly; Bad is an invariant failure.
-pub fn emit(m: fir.Module) -> str ! {Bad(str)} {
+// One program's assembly with where each piece starts in it: the entry wrapper, each function, the text-space
+// leaf, the read-only data (`.Lnewline`, then each blob) and the note. `emit` answers the text; `units` regroups
+// the same bytes.
+struct Marked {
+    text: List[byte]
+    functions: List[int]
+    leaf: int
+    rodata: int
+    blobs: List[int]
+    note: int
+}
+
+fn marked(m: fir.Module) -> Marked ! {Bad(str)} {
     fir.verify(m)?
     var out = List[byte]()
+    var functions = List[int]()
+    var blobs = List[int]()
     fir.text(mut out, ".text\n.globl main\n.type main, @function\nmain:\npushq %rbp\nmovq %rsp, %rbp\nsubq $16, %rsp\ncall __wolf_rt_main_start\nleaq -8(%rbp), %rdi\nleaq -16(%rbp), %rsi\ncall __fenrir_f0\nmovl -8(%rbp), %eax\nmovq %rbp, %rsp\npopq %rbp\nret\n.size main, .-main\n")
     var fid: int = 0
     for f in m.functions {
+        (mut functions).push(out.len)
         let frame = allocate(m, f)?
         fir.text(mut out, ".globl __fenrir_f{fid}\n.type __fenrir_f{fid}, @function\n__fenrir_f{fid}:\npushq %rbp\nmovq %rsp, %rbp\nsubq ${frame.size}, %rsp\nmovq %rdi, -8(%rbp)\n")
         var at: int = 0
@@ -365,10 +379,13 @@ pub fn emit(m: fir.Module) -> str ! {Bad(str)} {
         fir.text(mut out, ".size __fenrir_f{fid}, .-__fenrir_f{fid}\n")
         fid += 1
     }
+    let leaf = out.len
     if text_space_needed(m) { text_space_leaf(mut out) }
+    let rodata = out.len
     fir.text(mut out, ".section .rodata\n.Lnewline:\n.byte 10\n")
     var blob: int = 0
     for s in m.blobs {
+        (mut blobs).push(out.len)
         fir.text(mut out, ".Lblob{blob}:\n")
         var i = 0
         while i < s.len {
@@ -384,6 +401,13 @@ pub fn emit(m: fir.Module) -> str ! {Bad(str)} {
         }
         blob += 1
     }
+    let note = out.len
     fir.text(mut out, ".section .note.GNU-stack,\"\",@progbits\n")
-    fir.finish(out)
+    Marked { text: move out, functions: move functions, leaf: leaf, rodata: rodata, blobs: move blobs, note: note }
+}
+
+/// Verify and emit deterministic SysV x86-64 assembly; Bad is an invariant failure.
+pub fn emit(m: fir.Module) -> str ! {Bad(str)} {
+    let k = marked(m)?
+    fir.finish(k.text)
 }
