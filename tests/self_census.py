@@ -9,6 +9,8 @@ spawning the assembler, its arguments). Everything else of its source is in the 
    plain value. Before compiling anything it proves the copy's shape: the copy differs from `src/` only by those
    added files, none changed, none removed. It prints the shape and fails on anything else.
 2. `--emit=typed`, `--emit=fir` and `--emit=asm` of the copy's `main.lu` each exit 0; time and peak memory printed.
+   `--emit=fir` also names every copy lowering makes at a function's entry (FENRIR_ENTRY_REPORT=1), and they must be
+   exactly the pinned list (`self-census-entry-copies`).
 3. Six smokes run fenrir's self-compiled FIR on fenrir's interpreter, from one copy in which the four host read
    builtins (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`) are real and only the other 16 are stubbed.
    Each run gets its arguments after `interpret … --` and reads its input from disk: `--version`;
@@ -85,6 +87,10 @@ def lower_program(functions=2, lines=30):
 
 
 LOWER = lower_program()
+# fenrir's own source copies a plain parameter at function entry only in these functions (FENRIR_ENTRY_REPORT=1 names
+# them while the base copy is lowered). Each is a small or one-off value: a slice of the arguments, and lists handed
+# to the `str_from_utf8` builtin. A new entry copy anywhere in fenrir's own source fails by name.
+SELF_ENTRY_COPIES = ['command given', 'digits_text d', 'finish out']
 
 
 def smoke_dir(probe, name):
@@ -287,7 +293,17 @@ def main():
     if not checked(base, 'base'):
         return 1
     for mode in ('typed', 'fir', 'asm'):
-        code, secs, peak, err = measured([fenrir, f'--emit={mode}', 'main.lu'], base)
+        env = dict(os.environ, FENRIR_ENTRY_REPORT='1') if mode == 'fir' else None
+        code, secs, peak, err = measured([fenrir, f'--emit={mode}', 'main.lu'], base, env=env)
+        if mode == 'fir':
+            found = sorted(line[len('ENTRY '):] for line in err.splitlines() if line.startswith('ENTRY '))
+            err = '\n'.join(line for line in err.splitlines() if not line.startswith('ENTRY '))
+            extra = [e for e in found if e not in SELF_ENTRY_COPIES]
+            missing = [e for e in SELF_ENTRY_COPIES if e not in found]
+            ok = code == 0 and not extra and not missing
+            print(('PASS' if ok else 'FAIL') + f' self-census-entry-copies {len(found)}: {", ".join(found)}'
+                  + ('' if ok else f'; unexpected {extra}, missing {missing}'), flush=True)
+            failures += not ok
         ok = code == 0
         print(('PASS' if ok else 'FAIL') + f' self-census-{mode} exit={code} secs={secs:.2f} peak_mb={peak}'
               + ('' if ok else f': {err.strip()[:240]!r}'), flush=True)
