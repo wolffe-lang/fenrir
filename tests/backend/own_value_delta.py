@@ -178,7 +178,8 @@ def check(compiler, baseline, changes, also=()):
         print(f'PASS own-value-delta also-allowed {Path(later).name}: {len(taken)} of its rows are held by this seal',
               flush=True)
         for name in taken:
-            allowed.setdefault(name, None)
+            # The later stage's own exact check now owns its delta; do not keep imposing an earlier opcode record.
+            allowed[name] = None
     for row in sealed['rows']:
         source = PREFIX / row['file']
         asm = emit(compiler, 'asm', source)
