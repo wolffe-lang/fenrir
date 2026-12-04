@@ -58,12 +58,19 @@ compile its own source as it stands: its core has only the four host read builti
 drivers call (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`, which only the interpreter
 runs). With the rest stubbed in a copy, it types, lowers and assembles its whole source, and its
 self-compiled FIR, run on its own interpreter with its arguments and reading its input from disk,
-reproduces its own token, AST and typed views of a program and the tokens of its own type checker
+reproduces its own token, AST, typed and FIR views of a program and the tokens of its own type checker
 ([the self-census](tests/self_census.py), a gate step). Built natively, as assembly units of whole
 functions, the same copies reproduce the same views as Linux executables (`run-linux self-native`).
+These stubbed self-compilation gates are not a stage-2-equals-stage-3 proof;
+the full bootstrap fixpoint remains unmet.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding
-that only reads costs no copy ([the witness rows](tests/memory/own_values.py)). No
+that only reads costs no copy ([the witness rows](tests/memory/own_values.py)).
+A simple immutable path alias such as `let ys = xs; ys.len` is read through
+its declaration and alias chain, so it does not force an earlier copy;
+returns, writes and other escapes still keep that copy. The
+[emission record](tests/backend/own-value-let-alias-changes.json) names the two
+core rows this changes and holds every other row to its earlier output. No
 row is held as a named difference ([named differences](tests/types/core-differences.json)); two
 grammar rows are held as [named refusals](tests/types/core-refusals.json) until fenrir#40 and
 fenrir#41 land.
