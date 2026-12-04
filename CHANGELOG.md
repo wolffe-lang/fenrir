@@ -1,5 +1,15 @@
 ## Unreleased
 
+- Lowering follows simple immutable path aliases through their declarations.
+  A binding used only for reads, including read-only alias chains, no longer
+  forces a parameter, loop element or match payload to be copied earlier.
+  Writes, returns, mutable or consuming hand-on and unknown uses preserve
+  that copy. A new exact emission record names the two changed core rows;
+  all earlier records and every other core row's FIR and assembly stay
+  unchanged. Alias cost, escape and analysis-scaling rows guard the rule.
+  The self-compilation checks still use host stubs and do not establish the
+  full bootstrap fixpoint.
+
 - fenrir's FIR verifier reads its module through paths instead of binding a
   field list and a function out of it, so lowering no longer copies the whole
   module at the entry of each instruction's check. Compiled by fenrir itself,
