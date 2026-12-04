@@ -31,6 +31,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests/memory'))
+from let_cases import COST_CASES
+
 CORPUS = ROOT / '.wolf-bin/reference'
 
 # One program for the `place` rows: ten thousand ints in `xs[0]` (and in `ys`, so every variant allocates alike),
@@ -122,6 +125,7 @@ CASES = [
     place('prefix-take', 'keep2(xs[0], take xs)', 'List[int]()', '10002\n', keeps=True),
     place('extension-take', 'keep3(xs, take xs[1])', 'List[List[int]]()', '4\n', keeps=True),
 ]
+CASES += COST_CASES
 
 
 def run(argv, cwd, timeout=600):
@@ -150,7 +154,7 @@ def reference(out):
         except (ValueError, TypeError):
             seen = {}
         said = seen.get('stdout_inline') or ''
-        if kind == 'charge':
+        if kind in ('charge', 'copy-control'):
             ok = wolf.returncode == 0 and wolf.stdout.decode(errors='replace') == answer \
                 and seen.get('verdict') == 'exit(0)' and said == answer
         elif kind == 'escape':
@@ -218,6 +222,9 @@ def check(compiler, engine, out):
                 within = twin_charged >= 0 and 0 <= charged and abs(charged - twin_charged) < 13000
             figure = '' if twin_charged is None else (f' charged {charged} bytes, its twin {twin_charged}: the copy '
                                                       + ('kept' if bound['keeps'] else 'dropped') + ' wanted')
+        elif kind == 'copy-control':
+            within = charged is None or charged > bound
+            figure = '' if charged is None else f' charged {charged} bytes (must exceed {bound})'
         else:
             within = bound is None or charged is None or 0 <= charged < bound
             figure = '' if charged is None else f' charged {charged} bytes' + ('' if bound is None else f' (bound {bound})')

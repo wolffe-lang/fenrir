@@ -49,6 +49,11 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests/memory'))
+sys.path.insert(0, str(ROOT / 'tests/backend'))
+from let_cases import READ_CASES
+from own_value_delta import calls_by_function
+
 SEAL = ROOT / 'tests/memory/own-values-seal.json'
 LATER = [ROOT / 'tests/memory/own-values-stage9-seal.json']  # later stages' records, oldest first
 
@@ -167,6 +172,8 @@ CASES = [
      '    0\n}\n', ['E1014', 5, 13],
      dict(lupin='exit(0) 5\n')),  # lupin 0.1.63 accepts and prints 5: it does not enforce this clause
 ]
+
+CASES += READ_CASES
 
 # The cost rows (wolf-lang#1169: a loop that only reads its binding costs nothing new; one that stores through it pays
 # one deep copy of the bound part an iteration), in the interpreter's logical byte ledger: the least `--bytes` that
@@ -425,6 +432,11 @@ def check(compiler, engine, out):
             failures += 1
             continue
         problems = []
+        if kind == 'alias-read':
+            wanted = case[4]['calls']
+            got = calls_by_function(fir.stdout, len(wanted))
+            if got != wanted:
+                problems.append(f'user-function calls {got}, wanted {wanted}: the alias must not force a copy')
         if name in later:
             problems += later_problems(later[name], sealed[name], fir.stdout)
         elif kind in ('read', 'unknown'):
