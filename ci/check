@@ -74,8 +74,10 @@ step own-values python3 -I tests/memory/own_values.py check --compiler "$root/ta
 step byte-list-api python3 -I tests/memory/byte_lists.py api --out "$root/target/byte-list-api"
 step byte-list-reference python3 -I tests/memory/byte_lists.py reference --out "$root/target/byte-list-reference"
 step byte-list-interpreter python3 -I tests/memory/byte_lists.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/byte-list-interpreter"
-step own-value-delta python3 -I tests/backend/own_value_delta.py check --compiler "$root/target/fenrir" --also-allowed tests/backend/own-value-stage9-changes.json
-step own-value-delta-stage9 python3 -I tests/backend/own_value_delta.py check --compiler "$root/target/fenrir" --baseline tests/backend/own-value-stage9-baseline.json --changes tests/backend/own-value-stage9-changes.json
+step own-value-later-unit python3 -I tests/backend/own_value_delta_later_unit.py
+step own-value-delta python3 -I tests/backend/own_value_delta.py check --compiler "$root/target/fenrir" --also-allowed tests/backend/own-value-stage9-changes.json --also-allowed tests/backend/own-value-let-alias-changes.json
+step own-value-delta-stage9 python3 -I tests/backend/own_value_delta.py check --compiler "$root/target/fenrir" --baseline tests/backend/own-value-stage9-baseline.json --changes tests/backend/own-value-stage9-changes.json --also-allowed tests/backend/own-value-let-alias-changes.json
+step own-value-delta-let-alias python3 -I tests/backend/own_value_delta.py check --compiler "$root/target/fenrir" --baseline tests/backend/own-value-let-alias-baseline.json --changes tests/backend/own-value-let-alias-changes.json
 step string-fir python3 -I tests/backend/strings.py "$root/target/fenrir" --out "$root/target/evidence/string-fir"
 step string-views python3 -I tests/strings/views.py "$root/target/fenrir" --out "$root/target/evidence/string-views"
 step string-formats python3 -I tests/strings/format.py "$root/target/fenrir" --out "$root/target/evidence/string-formats" --reference
