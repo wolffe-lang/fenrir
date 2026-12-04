@@ -42,12 +42,14 @@ def source(n, family):
         lines += ['    total', '}']
     else:
         # Keep the path below the parser's nesting rail. The alias makes the read scan reach this unrelated
-        # call-rooted path: rescanning every prefix is quadratic even though the alias chain is short.
+        # call-rooted paths: rescanning every prefix is quadratic even though the alias chain is short. Three
+        # independent paths make that real quadratic exceed the ratio allowance without increasing nesting.
         path = 'make()' + '.children[0]' * (n // 4) + '.children.len'
         lines = ['struct Node { children: List[Node] }',
                  'fn make() -> Node { Node { children: List[Node]() } }',
                  'fn length(xs: List[int]) -> int {', '    let a = xs',
-                 f'    let count = {path}', '    a.len + count', '}']
+                 f'    let count0 = {path}', f'    let count1 = {path}', f'    let count2 = {path}',
+                 '    a.len + count0 + count1 + count2', '}']
     return '\n'.join(lines + ['fn main() {}', ''])
 
 
