@@ -8,7 +8,7 @@ import subprocess
 
 SIZES = (32, 320, 3200)
 ROUNDS = 3
-CPU_FLOOR = 0.01
+CPU_FLOOR = 0.001
 RATIO_LIMIT = 20
 
 
@@ -34,12 +34,20 @@ def source(n, family):
         lines = ['fn length(xs: List[int]) -> int {', '    let a0 = xs']
         lines += [f'    let a{i} = a{i - 1}' for i in range(1, n)]
         lines += [f'    a{n - 1}.len', '}']
-    else:
+    elif family == 'siblings':
         lines = ['fn length(xs: List[List[int]]) -> int {']
         lines += [f'    let a{i} = xs[{i}]' for i in range(n)]
         lines += ['    var total = 0']
         lines += [f'    total += a{i}.len' for i in range(n)]
         lines += ['    total', '}']
+    else:
+        # Keep the path below the parser's nesting rail. The alias makes the read scan reach this unrelated
+        # call-rooted path: rescanning every prefix is quadratic even though the alias chain is short.
+        path = 'make()' + '.children[0]' * (n // 4) + '.children.len'
+        lines = ['struct Node { children: List[Node] }',
+                 'fn make() -> Node { Node { children: List[Node]() } }',
+                 'fn length(xs: List[int]) -> int {', '    let a = xs',
+                 f'    let count = {path}', '    a.len + count', '}']
     return '\n'.join(lines + ['fn main() {}', ''])
 
 
@@ -51,7 +59,7 @@ def main():
     selftest()
     compiler = a.compiler.resolve()
     failed = 0
-    for family in ('chain', 'siblings'):
+    for family in ('chain', 'siblings', 'call-path'):
         readings = {n: [] for n in SIZES}
         works = {}
         for n in SIZES:
