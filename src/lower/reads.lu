@@ -11,9 +11,11 @@ use types
 //   1. a path from the binding whose value holds no list or map (`row[0]`, `row.len`, a `str` field), anywhere;
 //   2. the receiver of a reading method (`get`, `first`, `last`, `contains`, the `str` readers, ...);
 //   3. the iterated value of a `for`, and 4. the scrutinee of a `match`: their own bindings decide for themselves;
-//   5. a plain argument of a call to a fenrir function: the lowering copies every argument that is not `mut`;
+//   5. a plain argument of a call to a fenrir function: the callee copies any parameter it moves or stores;
 //   6. the operand of `copy`, 7. an argument of `push`, 8. an element of a list literal: each copies its value;
-//   9. an interpolation hole, and a comparison operand.
+//   9. an interpolation hole, and a comparison operand;
+//   10. a simple immutable path alias's initializer, only when every use of the new declaration reads it.
+// The alias dependency plan is computed once per unit (src/lower/let_reads.lu); unknown forms stay non-read.
 // A path from the binding that is a store's place, a `mut` receiver or a `mut` or `take` argument is never a read.
 
 /// Whether every use of binding `d` inside `scope` only reads it.
@@ -27,23 +29,26 @@ fn rooted_at(s: front.Syntax, t: types.Typed, n: int, d: int) -> bool {
     kind_of(s, root) == "Name" && t.node_decl[root] == d
 }
 
-/// `reading`: whether the position `n` sits in only reads a list or map it is handed (positions 2-9).
+/// `reading`: whether the position `n` sits in only reads a list or map it is handed (positions 2-10).
 fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, reading: bool) -> bool {
     if n < 0 { return true }
     let k = kind_of(s, n)
     // A store whose place is a path from the binding writes through it, whatever the stored value's type.
     if k == "Assignment" && rooted_at(s, t, first_of(s, n), d) { return false }
-    if (k == "Name" || k == "Member" || k == "Index") && rooted_at(s, t, n, d) {
-        if !reading && holds_container(l, t.node_type[n]) { return false }
-        // The subscripts along the path are values of their own.
+    if k == "Name" || k == "Member" || k == "Index" {
+        let ours = rooted_at(s, t, n, d)
+        if ours && !reading && holds_container(l, t.node_type[n]) { return false }
+        // Walk any path once, not every prefix of a path rooted at a different declaration or a call.
+        // The subscripts and a non-name base are still values of their own, in conservative positions.
         var p = n
         while kind_of(s, p) == "Member" || kind_of(s, p) == "Index" {
             if kind_of(s, p) == "Index" && !reads_in(s, t, l, d, last_of(s, p), false) { return false }
             p = first_of(s, p)
         }
-        return true
+        return ours || kind_of(s, p) == "Name" || reads_in(s, t, l, d, p, false)
     }
     if k == "Call" { return call_reads(s, t, l, d, n) }
+    if k == "Binder" && n < l.let_reads.len && l.let_reads[n] == 1 { return reads_in(s, t, l, d, last_of(s, n), true) }
     var c = first_of(s, n)
     var i: int = 0
     while c >= 0 {

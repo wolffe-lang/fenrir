@@ -95,6 +95,7 @@ struct Lowering {
     own_scope: int   // fenrir#31: the loop body whose uses decide a `for` binding's copy (src/lower/reads.lu), else -1
     entry_report: bool // FENRIR_ENTRY_REPORT=1: write `ENTRY function parameter` for each copy made at entry
     outer_slot: int
+    let_reads: List[int] // per binder: -1 outside the alias rule, 0 not read-only, 1 read-only
 }
 
 fn kind_of(s: front.Syntax, n: int) -> str { s.nodes[n].kind }
@@ -1604,7 +1605,7 @@ pub fn lower(s: front.Syntax, t: types.Typed, take plan: OuterPlan) -> fir.Modul
         vr_of: filled(t.decls.len, -1), vr: -1, muts: List[int](), mut_types: List[int](),
         region_exits: List[RegionExit](), region_pending: -1, outer: plan, frames: List[RegionFrame](),
         hidden: filled(t.decls.len, -1), outer_node: -1, outer_slot: -1, own_scope: -1,
-        entry_report: (env_get("FENRIR_ENTRY_REPORT") else |_| { "" }) == "1" }
+        entry_report: (env_get("FENRIR_ENTRY_REPORT") else |_| { "" }) == "1", let_reads: List[int]() }
     if l.outer.refused >= 0 { return Bad(l.outer.message) }
     for ty in t.types { (mut l.type_map).push(-1) }
     for sd in t.structs { place_struct(t, mut l, sd) }
@@ -1619,6 +1620,7 @@ pub fn lower(s: front.Syntax, t: types.Typed, take plan: OuterPlan) -> fir.Modul
         (mut l.functions).push(copy empty)
         i += 1
     }
+    l.let_reads = let_read_plan(s, t, l)
     for d in t.functions { value_result_shape(t, mut l, d) }
     for d in t.functions {
         lower_function(s, t, mut l, d)

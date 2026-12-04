@@ -1,0 +1,166 @@
+//! member: true
+
+use front
+use types
+
+// One dependency graph per typed unit, keyed by declaration identity. Each body is visited once, then each
+// non-read mark and reverse alias edge once. No alias asks for another whole-body scan. A supported alias points
+// from an earlier declaration to a later one; unknown paths and any possible cycle remain outside this rule.
+struct LetReads {
+    bad: List[int]
+    head: List[int]
+    source: List[int]
+    next: List[int]
+    binder: List[int]
+    queue: List[int]
+}
+
+fn alias_root(s: front.Syntax, t: types.Typed, n: int) -> int {
+    var p = n
+    while p >= 0 {
+        let k = kind_of(s, p)
+        if k == "Group" || k == "Member" || k == "Index" { p = first_of(s, p) }
+        else { return if k == "Name" then t.node_decl[p] else -1 }
+    }
+    -1
+}
+
+fn let_bad(mut p: LetReads, d: int) {
+    if d >= 0 && p.bad[d] == 0 { p.bad[d] = 1; (mut p.queue).push(d) }
+}
+
+fn let_edge(mut p: LetReads, source: int, target: int) {
+    let e = p.source.len
+    (mut p.source).push(source)
+    (mut p.next).push(p.head[target])
+    p.head[target] = e
+}
+
+fn let_alias_source(s: front.Syntax, t: types.Typed, l: Lowering, b: int, immutable: bool) -> int {
+    if !immutable || kind_of(s, first_of(s, b)) != "NamePattern" || !holds_container(l, t.node_type[last_of(s, b)]) { return -1 }
+    let source = alias_root(s, t, last_of(s, b))
+    if source >= 0 && source < t.node_decl[b] then source else -1
+}
+
+// Most small inputs have no container-valued path alias. Do not build or walk a dependency graph for them.
+fn has_let_alias(s: front.Syntax, t: types.Typed, l: Lowering) -> bool {
+    var n = 0
+    while n < s.nodes.len {
+        if kind_of(s, n) == "Bindings" && spell_of(s, first_of(s, n)) == "let" {
+            var b = next_of(s, first_of(s, n))
+            while b >= 0 {
+                if let_alias_source(s, t, l, b, true) >= 0 { return true }
+                b = next_of(s, b)
+            }
+        }
+        n += 1
+    }
+    false
+}
+
+// Only the initializer of a simple immutable name binder can gain a read position. Destructuring, `var`,
+// aggregates, conditionals and other unknown forms keep the old answer. Type annotations do not affect it.
+fn let_bindings(s: front.Syntax, t: types.Typed, l: Lowering, mut p: LetReads, n: int) {
+    let immutable = spell_of(s, first_of(s, n)) == "let"
+    var b = next_of(s, first_of(s, n))
+    while b >= 0 {
+        let d = t.node_decl[b]
+        let init = last_of(s, b)
+        let source = let_alias_source(s, t, l, b, immutable)
+        let eligible = source >= 0
+        if eligible {
+            p.binder[b] = d
+            let_edge(mut p, source, d)
+        }
+        let_uses(s, t, l, mut p, init, eligible)
+        b = next_of(s, b)
+    }
+}
+
+// The call positions are the same closed positions as call_reads: own plain arguments, a reader's receiver,
+// and a plain push argument. Mut/take positions always mark the rooted declaration as not read-only.
+fn let_call(s: front.Syntax, t: types.Typed, l: Lowering, mut p: LetReads, n: int) {
+    let head = first_of(s, n)
+    let args = last_of(s, n)
+    let callee = t.node_decl[n]
+    if kind_of(s, head) == "Member" && (callee < 0 || (t.decls[callee].kind != "variant" && t.decls[callee].kind != "function")) {
+        var receiver = first_of(s, head)
+        let mutable = kind_of(s, receiver) == "Receiver"
+        if mutable {
+            receiver = last_of(s, receiver)
+            let_bad(mut p, alias_root(s, t, receiver))
+        }
+        let name = spell_of(s, last_of(s, head))
+        let_uses(s, t, l, mut p, receiver, reading_method(name) && !mutable)
+        var a = first_of(s, args)
+        while a >= 0 {
+            let plain = plain_argument(s, a)
+            let expr = argument_expression(s, a)
+            if !plain { let_bad(mut p, alias_root(s, t, expr)) }
+            let_uses(s, t, l, mut p, expr, name == "push" && plain)
+            a = next_of(s, a)
+        }
+        return
+    }
+    let own = (kind_of(s, head) == "Name" || kind_of(s, head) == "Member") && callee >= 0 && t.decls[callee].kind == "function" && l.fn_map[callee] >= 0
+    let_uses(s, t, l, mut p, head, false)
+    var a = first_of(s, args)
+    while a >= 0 {
+        let plain = plain_argument(s, a)
+        let expr = argument_expression(s, a)
+        if !plain { let_bad(mut p, alias_root(s, t, expr)) }
+        let_uses(s, t, l, mut p, expr, own && plain)
+        a = next_of(s, a)
+    }
+}
+
+fn let_uses(s: front.Syntax, t: types.Typed, l: Lowering, mut p: LetReads, n: int, reading: bool) {
+    if n < 0 { return }
+    let k = kind_of(s, n)
+    // Each nested function is visited separately, without its declaration/signature being mistaken for a use.
+    if k == "Function" { return }
+    if k == "Bindings" { let_bindings(s, t, l, mut p, n); return }
+    if k == "Assignment" { let_bad(mut p, alias_root(s, t, first_of(s, n))) }
+    if k == "Name" || k == "Member" || k == "Index" {
+        let d = alias_root(s, t, n)
+        if d >= 0 && !reading && holds_container(l, t.node_type[n]) { let_bad(mut p, d) }
+        // Walk a path once even when its base is a call rather than a declaration. Re-entering every prefix
+        // would rescan the same long path quadratically. Index expressions and a non-name base are still uses.
+        var q = n
+        while kind_of(s, q) == "Member" || kind_of(s, q) == "Index" || kind_of(s, q) == "Group" {
+            if kind_of(s, q) == "Index" { let_uses(s, t, l, mut p, last_of(s, q), false) }
+            q = first_of(s, q)
+        }
+        if d < 0 && kind_of(s, q) != "Name" { let_uses(s, t, l, mut p, q, false) }
+        return
+    }
+    if k == "Call" { let_call(s, t, l, mut p, n); return }
+    var c = first_of(s, n)
+    var i = 0
+    while c >= 0 {
+        let_uses(s, t, l, mut p, c, child_reads(s, n, k, i, reading))
+        c = next_of(s, c)
+        i += 1
+    }
+}
+
+fn let_read_plan(s: front.Syntax, t: types.Typed, l: Lowering) -> List[int] {
+    if !has_let_alias(s, t, l) { return List[int]() }
+    var p = LetReads { bad: filled(t.decls.len, 0), head: filled(t.decls.len, -1), source: List[int](),
+        next: List[int](), binder: filled(s.nodes.len, -1), queue: List[int]() }
+    for d in t.functions { let_uses(s, t, l, mut p, last_of(s, t.decls[d].node), false) }
+    var i = 0
+    while i < p.queue.len {
+        var e = p.head[p.queue[i]]
+        while e >= 0 { let_bad(mut p, p.source[e]); e = p.next[e] }
+        i += 1
+    }
+    var out = filled(s.nodes.len, -1)
+    i = 0
+    while i < p.binder.len {
+        let d = p.binder[i]
+        if d >= 0 { out[i] = if p.bad[d] == 0 then 1 else 0 }
+        i += 1
+    }
+    out
+}
