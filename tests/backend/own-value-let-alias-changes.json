@@ -1,0 +1,117 @@
+{
+ "baseline_compiler_head": "6eb17789565ed7f6557f451daeedb1424424f7f6",
+ "format": 1,
+ "rows": [
+  {
+   "calls_by_function": [
+    1,
+    0,
+    0,
+    0,
+    2,
+    4,
+    6
+   ],
+   "calls_change": {
+    "5": -1
+   },
+   "change": {
+    "add": -1,
+    "branch": -1,
+    "call": -2,
+    "const": -2,
+    "get": -1,
+    "jump": -2,
+    "len": -1,
+    "list": -1,
+    "load": -7,
+    "lt": -1,
+    "push": -1,
+    "return": -1,
+    "store": -4
+   },
+   "entry_copies_removed": 1,
+   "file": "corpus/memory/ctl_slice_try_once.lu",
+   "fir_sha256": "aceda0ac1feffdb89d22efa2f9d06f4f498f358422f527aecaf3a3ed3b1f7787",
+   "opcodes": {
+    "add": 1,
+    "branch": 3,
+    "call": 14,
+    "case": 11,
+    "const": 28,
+    "enum": 10,
+    "field": 8,
+    "format": 4,
+    "get": 2,
+    "jump": 15,
+    "len": 4,
+    "list": 5,
+    "load": 69,
+    "lt": 1,
+    "print": 9,
+    "push": 15,
+    "return": 14,
+    "slice": 3,
+    "store": 47,
+    "string": 5,
+    "struct": 7,
+    "trap": 4
+   },
+   "why": "base binds a slice of g and only reads its length; the entry copy of g and its unused nested copy helper disappear"
+  },
+  {
+   "calls_by_function": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "calls_change": {
+    "2": -1
+   },
+   "change": {
+    "add": -1,
+    "branch": -1,
+    "call": -3,
+    "const": -2,
+    "get": -1,
+    "jump": -2,
+    "len": -1,
+    "list": -1,
+    "load": -8,
+    "lt": -1,
+    "push": -1,
+    "return": -2,
+    "store": -5,
+    "struct": -1
+   },
+   "entry_copies_removed": 1,
+   "file": "corpus/memory/read_param_indexed_caller.lu",
+   "fir_sha256": "0a92a7c759bc5e08e7b1d67d6b76f6d529d47caa263f084bdc0aaef4d162db87",
+   "opcodes": {
+    "add": 1,
+    "branch": 1,
+    "call": 10,
+    "const": 8,
+    "field": 3,
+    "format": 1,
+    "get": 3,
+    "jump": 2,
+    "len": 4,
+    "list": 3,
+    "load": 23,
+    "lt": 1,
+    "numeric": 1,
+    "print": 1,
+    "push": 3,
+    "return": 9,
+    "slice": 1,
+    "store": 16,
+    "string": 2,
+    "struct": 6
+   },
+   "why": "probe binds a nested field of ed and passes it to a reader; the entry copy of ed and its unused aggregate copy helpers disappear"
+  }
+ ],
+ "scope": "immutable path aliases that only read their binding"
+}
