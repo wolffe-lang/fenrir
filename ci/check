@@ -68,6 +68,7 @@ step region-cases python3 -I tests/memory/region_cases.py check --compiler "$roo
 step outer-write python3 -I tests/memory/outer_write.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/outer-write" --reference
 step arguments python3 -I tests/memory/arguments.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/arguments" --reference
 step plan-walks python3 -I tests/lower/plan_walks.py --compiler "$root/target/fenrir" --out "$root/target/evidence/plan-walks"
+step let-alias-scaling python3 -I tests/lower/let_alias_scaling.py --compiler "$root/target/fenrir" --out "$root/target/evidence/let-alias-scaling"
 step mut-assign python3 -I tests/memory/mut_assign.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/mut-assign" --reference
 step own-values python3 -I tests/memory/own_values.py check --compiler "$root/target/fenrir" --engine interpreter --out "$root/target/evidence/own-values" --reference
 step byte-list-api python3 -I tests/memory/byte_lists.py api --out "$root/target/byte-list-api"
