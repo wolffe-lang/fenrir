@@ -37,6 +37,10 @@
       "how": "runs the differ at the repository root, where its callers' relative paths are rooted",
       "evidence": "cwd=ROOT)"
     },
+    "tests/lower/let_alias_scaling.py": {
+      "how": "resolves the compiler and output root, then writes each fixture inside its child directory",
+      "evidence": "work = a.out.resolve() / family / str(n)"
+    },
     "tests/lower/plan_walks.py": {
       "how": "resolves its output root and writes the program inside it",
       "evidence": "work = a.out.resolve() / 'plan-walks'"
