@@ -55,6 +55,14 @@ READ_CASES = [
      'struct Box { items: List[int] }\nfn main() {\n    let rows = [[1, 2], [3, 4]]\n'
      '    for row in rows {\n        let a = row\n        let box = Box { items: a }\n'
      '        box.items[0] = 0\n    }\n    print("{rows[0][0]} {rows[1][0]}")\n}\n', '1 3\n'),
+    ('let-alias-take-field-later-write', 'store',
+     'struct Row { left: List[int], right: List[int] }\n'
+     'fn zap(take xs: List[int], n: int) { xs[0] = n }\nfn main() {\n'
+     '    let rows = [Row { left: [1, 2], right: [5, 6] }, Row { left: [3, 4], right: [7, 8] }]\n'
+     '    for row in rows {\n        let a = row\n        let b = a.left\n        let c = a.right\n'
+     '        zap(take b, { c[0] = 9; 0 })\n    }\n'
+     '    print("{rows[0].left[0]} {rows[0].right[0]} {rows[1].left[0]} {rows[1].right[0]}")\n}\n',
+     '1 5 3 7\n'),
 ]
 
 
