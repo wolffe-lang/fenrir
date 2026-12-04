@@ -198,6 +198,24 @@ rules make a moved-from place unusable (E1001); this compiler does not check
 them yet, so it keeps the value semantics only for programs the reference
 accepts.
 
+A simple immutable `let` path alias counts as a read of its initializer only
+when every use of the new declaration reads it. For example, `let ys = xs;
+ys.len` does not force an entry copy of `xs`; returning `ys`, writing through
+it, or lending it `mut` or `take` still does. Alias chains are keyed by
+declaration identity, so a shadowed name cannot inherit another declaration's
+proof. Type annotations and grouping preserve the proof; destructuring, `var`
+and unknown initializers remain conservative. This does not remove a required
+copy from a list-read result or a destination that retains a value.
+
+The additional alias plan in `src/lower/let_reads.lu` is built once per typed
+unit. It visits bodies once, records reverse alias dependencies and propagates
+non-read uses once per declaration and edge: O(nodes + declarations + aliases)
+time and storage. Only edges from an earlier declaration to a later one are
+eligible, so a possible cycle fails closed. Units without a relevant alias
+skip the graph. Path walks visit their indices and base once, including a
+call-rooted path unrelated to the binding under examination; they do not
+rescan every prefix. The existing per-binding read query consumes this plan.
+
 A tagged copy selects the active variant with `case`, copies only that
 payload's fields and rebuilds the tag, zeroing inactive padding. The same
 helper handles a result's ok record, error payloads and a caught row. Ordinary

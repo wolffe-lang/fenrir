@@ -350,7 +350,7 @@ states its cost; a `str` or flat element is the value read.
 
 | case | copies |
 |---|---|
-| a binding that only reads | none, and no FIR text changes |
+| a binding that only reads | none; sealed direct-read rows stay unchanged |
 | a binding stored through, moved, lent `mut`, returned or kept | one deep copy of the bound value a binding |
 | a `get`/`first`/`last` hit on an element holding a list or map | one deep copy, as `copy` charges |
 | a hit on a `str` or flat element | none |
@@ -395,6 +395,29 @@ exact, and the earlier check reads it as further allowed changes for the 60 of i
 own rows. `read-argument`'s record
 (`tests/memory/own-values-stage9-seal.json`) starts from the earlier seal, and the row
 must lose exactly one `call`, the caller's copy of `total(row)`, and nothing else.
+
+Simple immutable path aliases are read positions only when all uses of the new
+binding are reads, including further supported aliases. A return, indexed
+write, `mut` or `take` use or unknown retention propagates back through the
+alias chain and preserves the original boundary copy. `var`, destructuring
+and unknown initializer forms do not gain a read position. This is a lowering
+proof, not new move or escape checking: the six read-parameter escape rows
+above keep their named differences and copy-based answers.
+
+The later `tests/backend/own-value-let-alias-baseline.json` seals all 519 core
+rows at its own base. Its companion `own-value-let-alias-changes.json` lists
+exactly two: `memory/ctl_slice_try_once` and `memory/read_param_indexed_caller`.
+Each loses one user-function entry-copy call and the now-unused copy helpers;
+all other rows retain identical FIR and assembly. The new exact check owns
+these rows' opcode and per-function call deltas; earlier checks defer those
+two overlapping records to it without editing either historical seal or list.
+No sealed direct-read own-value fixture changes. The alias rows also hold
+source-function call counts, the reference answers for writes and escapes,
+and the existing read positions exercised through aliases. The argument
+ledger bounds 32 read-only-alias calls over 4,096 ints below 80,000 charged
+bytes, beside a direct-reader twin and an explicit-copy control above
+1,000,000. Analysis scaling separately checks chains, sibling aliases and
+unrelated call-rooted paths, with a quadratic checker control.
 
 A run row fenrir refuses while the reference accepts it is a `named-refusal`
 only by name: `tests/types/core-refusals.json` lists the row, the exact code
