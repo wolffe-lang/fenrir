@@ -51,7 +51,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/memory'))
 sys.path.insert(0, str(ROOT / 'tests/backend'))
-from let_cases import READ_CASES
+from let_cases import READ_CASES, read_twins
 from own_value_delta import calls_by_function
 
 SEAL = ROOT / 'tests/memory/own-values-seal.json'
@@ -173,7 +173,7 @@ CASES = [
      dict(lupin='exit(0) 5\n')),  # lupin 0.1.63 accepts and prints 5: it does not enforce this clause
 ]
 
-CASES += READ_CASES
+CASES += READ_CASES + read_twins(CASES)
 
 # The cost rows (wolf-lang#1169: a loop that only reads its binding costs nothing new; one that stores through it pays
 # one deep copy of the bound part an iteration), in the interpreter's logical byte ledger: the least `--bytes` that

@@ -47,7 +47,36 @@ READ_CASES = [
      'fn main() {\n    let rows = [[1, 2], [3, 4]]\n    for row in rows {\n'
      '        let a = row\n        defer { a[0] = 0 }\n    }\n'
      '    print("{rows[0][0]} {rows[1][0]}")\n}\n', '1 3\n'),
+    ('let-alias-mut-receiver', 'store',
+     'fn main() {\n    let rows = [[1, 2], [3, 4]]\n    for row in rows {\n'
+     '        let a = row\n        (mut a).push(9)\n    }\n'
+     '    print("{rows[0].len} {rows[1].len}")\n}\n', '2 2\n'),
+    ('let-alias-struct-escape', 'store',
+     'struct Box { items: List[int] }\nfn main() {\n    let rows = [[1, 2], [3, 4]]\n'
+     '    for row in rows {\n        let a = row\n        let box = Box { items: a }\n'
+     '        box.items[0] = 0\n    }\n    print("{rows[0][0]} {rows[1][0]}")\n}\n', '1 3\n'),
 ]
+
+
+def read_twins(cases):
+    # These read positions already have sealed rows. Through an extra path alias, they must keep exactly those
+    # rows' source-function calls, not introduce a second boundary copy. No earlier source or seal is changed.
+    calls = {'read-method-receiver': [1, 2], 'read-nested-for': [1, 2], 'read-nested-match': [1, 2],
+             'read-argument': [1, 0, 3], 'read-copy-operand': [1, 3],
+             'read-push-argument': [1, 3], 'read-list-literal': [1, 3]}
+    out = []
+    for case in cases:
+        name, kind, source, answer = case[:4]
+        if name not in calls:
+            continue
+        old = 'for b in boxes {\n' if name == 'read-nested-match' else 'for row in rows {\n'
+        binder = 'b' if name == 'read-nested-match' else 'row'
+        collection = 'boxes' if name == 'read-nested-match' else 'rows'
+        assert source.count(old) == 1, name
+        twin = source.replace(old, f'for original in {collection} {{\n        let {binder} = original\n')
+        out.append(('let-alias-' + name, 'alias-read', twin, answer, {'calls': calls[name]}))
+    assert len(out) == len(calls)
+    return out
 
 
 def cost_source(body):
