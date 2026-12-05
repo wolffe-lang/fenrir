@@ -48,7 +48,7 @@ fn reads_in(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int, readin
         return ours || kind_of(s, p) == "Name" || reads_in(s, t, l, d, p, false)
     }
     if k == "Call" { return call_reads(s, t, l, d, n) }
-    if k == "Binder" && n < l.let_reads.len && l.let_reads[n] == 1 { return reads_in(s, t, l, d, last_of(s, n), true) }
+    if k == "Binder" && n < l.let_reads.len && l.let_reads[n] >= 0 { return reads_in(s, t, l, d, last_of(s, n), true) }
     var c = first_of(s, n)
     var i: int = 0
     while c >= 0 {
