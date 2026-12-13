@@ -1,4 +1,4 @@
-# fn16: the first native host-read slice, `env_args` and `fs_read_text` (contract)
+# The first native host-read slice: `env_args` and `fs_read_text` (contract)
 
 This is a contract, not an implementation. It pins what the two builtins mean,
 records what the released tools answer, commits the acceptance rows red, and
