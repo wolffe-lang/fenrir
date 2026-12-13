@@ -1,0 +1,4 @@
+{
+  "about": "The runtime entries fenrir's native code may call for the host read builtins, one per builtin, each with the published specification anchor and revision that give its C prototype, its result layout and its failure convention (notes/fn16-native-host-reads.md). tests/host_read_native.py's `entries` row fails while this table does not list exactly env_args and fs_read_text, and fails on any host-read entry the emitted assembly calls that it does not list. Empty until wolf-lang#1273 publishes the prototypes: an entry is never added from a symbol table, a disassembly or a probe.",
+  "entries": []
+}
