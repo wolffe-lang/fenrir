@@ -82,7 +82,62 @@ empty) and `still-refused` green.
 
 ## Measured
 
-Pending: filled from the measurement before anything else changes.
+On macOS arm64 (Apple M2, macOS 15.5), 2026-12-13, with the pinned wolf
+0.2.42 and lupin 0.1.63 and, for drift, the released wolf 0.2.46, each row's
+program run four ways: `wolf run`, `wolf build` then the program itself,
+`lupin conform-run --json`, and wolf 0.2.46's `wolf run`. Log digests:
+measurement and first rows take `3aa9c0b084c4036f`, outcomes
+`e22046df1c503b1f`, rows at the head `9e388803287d7941`.
+
+| Case | wolf 0.2.42 run and built | lupin 0.1.63 | wolf 0.2.46 |
+|---|---|---|---|
+| `data.txt` | 0, `12 [héllo\nwolf\n]` | `exit(0)`, same | same |
+| `empty.txt` | 0, `0 []` | same | same |
+| `missing.txt` | 0, `error not_found` | same | same |
+| `bad.txt` (ff fe 41 0a) | 0, `error utf8` | same | same |
+| `tree` (a directory) | 0, `error io` | same | same |
+| mode 000 file (not a row) | 0, `error denied` | same | same |
+| `data.txt\0x` (a NUL in the path; not a row) | 0, `error io` | same | same |
+| `data.txt/x` (through a file; not a row) | 0, `error io` | same | same |
+| `one`, `two words` | 0, `start 2 [one] [two words]` | same | same |
+| no arguments | 0, `start 0` | same | same |
+| ``, `é` | 0, `start 2 [] [é]` | same | same |
+| ff | 134, `start`, then the trap | `trap(argument-utf8)`, `start` | same |
+| `ok`, 61 ff 62 | 134, `start`, the trap naming argument 2 | same | same |
+
+Every row with an exit 0 writes nothing to standard error. The argument
+trap's whole standard error, run or built, both wolf releases, is two lines
+and no site line:
+
+```
+wolf-trap: argument-utf8
+  argument 1 is not UTF-8; read it with env_args_bytes()
+```
+
+lupin's record carries the same message in `trap_message`, the clause
+`os.env.argv`, and the call's span. The denied, NUL and not-a-directory
+cases are not rows: a run as root reads a mode 000 file, and the other two
+are recorded for wolf-lang#1273's item 5 below.
+
+fenrir at the contract's head, built from it on the same machine, answers all
+eleven rows on the `fir` engine. The two trap rows there write the same two
+lines naming fenrir's own index (10 for `interpret main.fir --steps N --bytes
+N --report FILE -- ARG`), with no program output and no outcome report. On the
+`native` engine all eleven rows fail at the build, each with
+`error[F0001]: not yet in fenrir: host builtin `NAME` on the native backend
+(wolf-lang#1273)` at the call, `entries` fails (refused, and the table is
+empty), and `still-refused` passes. tests/host_read.py's interpreter, reference
+and native-refusal rows stay green.
+
+**One prediction missed, in the rows.** The first take checked for the trap's
+message on the trap's first standard error line; it is on the second, two
+spaces in. The two reference trap rows and the two `fir` trap rows read red
+for that reason alone (the first take's log, above). The rows now compare the
+whole standard error with the measured two lines and lupin's `trap_message`;
+every other prediction held, wolf 0.2.46 included. Linux x86-64 was not
+measured here: the overlapping cases are tests/host_read.py's, green on Linux
+in the hosted gate, and the empty file and the two trap rows wait for the
+first Linux take.
 
 ## The acceptance rows
 
@@ -156,8 +211,11 @@ names), at a released runtime whose archive fenrir pins by digest:
    caller's module (`[abi.native.enum]` makes a row's tag the module's own
    interned id, which the runtime cannot know).
 5. **Which cause gives which tag** for `fs_read_text`: at least a missing
-   path, a permission refusal, a directory, bytes that are not UTF-8, and a
-   path holding a NUL byte; and the error word `os_error()` reads after each.
+   path, a permission refusal, a directory, bytes that are not UTF-8, a path
+   holding a NUL byte and a path through a file; and the error word
+   `os_error()` reads after each. The released tools answer `not_found`,
+   `denied`, `io`, `utf8`, `io` and `io` (measured above); the contract must
+   say whether those are the entry's or a caller's mapping.
 6. **Ownership and memory.** Where the answer's bytes and list storage live
    (process root or the ambient region), who frees them and when, whether a
    second call answers fresh storage, whether the entry charges the ambient
@@ -165,7 +223,8 @@ names), at a released runtime whose archive fenrir pins by digest:
    site).
 7. **The argument trap.** That `env_args`'s entry raises
    `trap(argument-utf8)` itself, with status 134 and the message above, and
-   what site, if any, it reports and whether the caller passes one.
+   what site, if any, it reports and whether the caller passes one (the
+   released tools print no site line).
 8. **Preconditions.** That `__wolf_rt_main_start` must have run, and any
    other start-up, task or thread state the entries need in a program
    fenrir emits.
