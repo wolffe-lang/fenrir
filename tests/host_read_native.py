@@ -3,14 +3,14 @@
 
 The acceptance rows of notes/fn16-native-host-reads.md. Each row is one small program run in its own directory beside
 the same fixture files: `data.txt` (`héllo\\nwolf\\n`, 12 bytes), `empty.txt` (no bytes), `bad.txt` (the bytes
-ff fe 41 0a, not UTF-8) and the directory `tree/`. A row's answer is its exit status, its standard output and, for a
-trap, the trap's first standard error line; every answer is what wolf 0.2.42 (`wolf run`) and lupin 0.1.63
+ff fe 41 0a, not UTF-8) and the directory `tree/`. A row's answer is its exit status, its standard output and its whole
+standard error, empty but for a trap; every answer is what wolf 0.2.42 (`wolf run`) and lupin 0.1.63
 (`conform-run --json`, argv as `--argv-hex`) both give, which `--reference` checks.
 
 - `--engine fir` (any host): fenrir's `--emit=fir`, then `fenrir interpret` with the program's arguments after `--`.
   A non-UTF-8 argument is trapped by fenrir's own `env_args` before the program runs (docs/DRIVER.md), so that row's
-  answer on this engine names fenrir's own argv index: the row checks the trap's kind, status and text, and the
-  index fenrir's own argv gives it.
+  answer on this engine names fenrir's own argv index: the row checks that whole trap, with the index fenrir's own
+  argv gives it, no program output and no outcome report.
 - `--engine native` (Linux x86-64): `fenrir build` through clef and ligature, then the program itself, which must
   give the reference's answer exactly, the argument index included. Every native row is red until fenrir calls the
   runtime's entries for the two builtins: today the build refuses F0001 at the first host call.
@@ -99,14 +99,16 @@ def trap_line(stderr):
     return lines[0] if lines else ''
 
 
+def trap_text(index):
+    """The whole standard error of the argument trap, as both wolf releases measured write it: the kind, then the
+    message two spaces in, and no site line."""
+    return f'wolf-trap: argument-utf8\n  {UTF8_TRAP.format(n=index)}\n'.encode()
+
+
 def answer_ok(status, stdout, stderr, row, index):
-    """The program's own answer: its status, its output and, for a trap, its first standard error line."""
+    """The program's own answer: its status, its output and its whole standard error (empty unless it trapped)."""
     _, _, _, _, want_status, want_out, _ = row
-    if status != want_status or stdout != want_out.encode():
-        return False
-    if index is None:
-        return True
-    return UTF8_TRAP.format(n=index) in trap_line(stderr) and 'argument-utf8' in trap_line(stderr)
+    return (status, stdout, stderr) == (want_status, want_out.encode(), b'' if index is None else trap_text(index))
 
 
 def reference(out, rows):
@@ -123,8 +125,9 @@ def reference(out, rows):
             seen = {}
         said = (seen.get('stdout_inline') or '').encode()
         want = 'exit(0)' if index is None else 'trap(argument-utf8)'
+        message = None if index is None else UTF8_TRAP.format(n=index)
         ok = answer_ok(wolf.returncode, wolf.stdout, wolf.stderr, row, index) and seen.get('verdict') == want \
-            and said == row[5].encode()
+            and said == row[5].encode() and seen.get('trap_message') == message
         failures += verdict(f'reference-{name}', ok, f'wolf {wolf.returncode} {wolf.stdout[:120]!r} '
                             f'{trap_line(wolf.stderr)[:160]!r}; lupin {seen.get("verdict")} {said[:120]!r}')
     return failures
@@ -151,7 +154,7 @@ def fir(fenrir, out, rows):
             # fenrir's own env_args traps first, naming the argument's index in fenrir's own argv; the program's
             # output before the call is not reached, so the program writes nothing.
             own = len(argv) + [i for i, a in enumerate(args) if not utf8(a)][0]
-            ok = r.returncode == 134 and r.stdout == b'' and UTF8_TRAP.format(n=own) in trap_line(r.stderr)
+            ok = (r.returncode, r.stdout, r.stderr) == (134, b'', trap_text(own)) and outcome is None
         failures += verdict(f'fir-{name}', ok, f'exit {r.returncode} {outcome!r} {r.stdout[:120]!r} '
                             f'{trap_line(r.stderr)[:160]!r}')
     return failures
