@@ -509,6 +509,28 @@ class SourcePins(unittest.TestCase):
             else:
                 self.assertEqual(old, new)
 
+    def test_repin_clef_oracle_preserves_the_assembler_and_other_pins(self):
+        from unittest.mock import patch
+        original = (ROOT / 'wolf-toolchain.toml').read_text()
+        entries = self.tool.tomllib.loads(original)['artifact']
+        revision = 'd7e1891' + '0' * 33
+        before = [p for p in entries if p['name'] != 'clef-oracle']
+        existing = dict(name='clef-oracle', kind='source', rev='0' * 40, url='old', sha256='0' * 64)
+        for pins in (before, before + [existing]):
+            with self.subTest(count=len(pins)):
+                with patch.object(self.tool, 'stable', return_value={'sha': revision}) as api, \
+                     patch.object(self.tool, 'download', return_value=Path('sealed.tar.gz')) as download, \
+                     patch.object(self.tool, 'twice', return_value='1' * 64) as digest:
+                    changed = self.tool.repin_source(self.tool.render(pins), 'clef-oracle', 'd7e1891')
+                api.assert_called_once_with('repos/wolffe-lang/clef/commits/d7e1891')
+                url = f'https://codeload.github.com/wolffe-lang/clef/tar.gz/{revision}'
+                download.assert_called_once_with(url, self.tool.STAGE / 'downloads' / f'clef-oracle-{revision}.tar.gz')
+                digest.assert_called_once_with(Path('sealed.tar.gz'))
+                after = self.tool.tomllib.loads(changed)['artifact']
+                self.assertEqual([p for p in after if p['name'] != 'clef-oracle'], before)
+                self.assertEqual([p for p in after if p['name'] == 'clef-oracle'], [
+                    dict(name='clef-oracle', kind='source', rev=revision, url=url, sha256='1' * 64)])
+
     def test_repin_refuses_non_backend_sources(self):
         from unittest.mock import patch
         original = (ROOT / 'wolf-toolchain.toml').read_text()
