@@ -63,7 +63,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .wolf-bin/downloads
-          key: fenrir-backend-proof-${{ hashFiles('wolf-toolchain.toml') }}
+          # Use a separate key so a sibling job cannot save it without the debs.
+          # The toolchain lock includes the Clef oracle transport pin.
+          key: fenrir-backend-proof-gas-${{ hashFiles('wolf-toolchain.toml') }}
       - name: Capped scaling, backend rows and the linked-program proof
         # The existing 6 GiB soft / 10 GiB hard envelope covers the whole job.
         # Each link independently lowers both limits to 2 GiB; link-budget
@@ -79,6 +81,7 @@ jobs:
             target/interpreter-bounded
             target/interpreter-scaling
             target/backend-scaling/scaling.json
+            target/backend-gas/gas.json
             target/backend-forms-after/results.json
             target/backend-linux/**/results.json
             target/backend-linux/**/*.json
