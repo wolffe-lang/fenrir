@@ -246,6 +246,20 @@ builds; use it before a full take. It catches missing source twins and stale
 successful fixtures without spending a native batch. The full executable
 proof is not implied by a passing Mac core gate.
 
+To run `proof-1` without network access, warm both caches on Linux first:
+
+```sh
+tools/fetch-toolchain
+python3 -I tests/backend/fetch-gas.py --download-only
+# With networking disabled and a fresh target directory:
+FENRIR_GAS_OFFLINE=1 bash tests/backend/run-linux proof-1
+```
+
+The five GNU as debs are stored by SHA-256 in `.wolf-bin/downloads/`, alongside
+but separate from the toolchain archives. Warm runs recheck the digests without
+calling curl; offline misses and corrupt debs fail by package filename. Use a
+fresh `target/` to rerun the proof, keeping `.wolf-bin/` to preserve the caches.
+
 The [harness](docs/HARNESS.md) records native Wolf and lupin as black boxes
 against an immutable specification/corpus pin. Two complete oracle captures are
 committed; their disagreements are listed, not counted as compiler coverage.
