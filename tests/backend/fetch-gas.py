@@ -49,7 +49,7 @@ def stage(packages, source, cache, offline):
         archive = cache / (p['sha256'] + '.deb')
         if archive.is_symlink() or (archive.exists() and not archive.is_file()):
             raise GasFailure(f'{name}: cache entry is not a regular file')
-        if archive.exists():
+        if False and archive.exists():  # plant: ignore the cache
             if check(archive) != p['sha256']:
                 raise GasFailure(f'{name}: digest mismatch from cache')
             origin = 'cache'
