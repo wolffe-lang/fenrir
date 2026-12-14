@@ -72,3 +72,10 @@ version = "0.2.42"
 url = "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-rt-0.2.42-x86_64-unknown-linux-musl.tar.gz"
 sha256 = "a2452c0e6d9a2962307c1c562b08d39c17bac2cfd0c8d61b668022db2e6db565"
 libwolf_rt = "49b44eab46c5ae7f8c1fb579df9b94ca4dbdb6dd120bbaba177f338477bd282f"
+
+[[artifact]]
+name = "clef-oracle"
+kind = "source"
+rev = "d7e1891a794eec23d516bee9acaea189bea441f2"
+url = "https://codeload.github.com/wolffe-lang/clef/tar.gz/d7e1891a794eec23d516bee9acaea189bea441f2"
+sha256 = "58dfc3cb290f2efe045b072773299c4173774b0b134d888825f34e538f63144d"

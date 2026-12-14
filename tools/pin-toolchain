@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from frame import ROOT, STAGE, download, extract, twice
 
 PLATFORMS = ('aarch64-apple-darwin', 'x86_64-unknown-linux-gnu')
+CLEF_ORACLE_REV = 'd7e1891a794eec23d516bee9acaea189bea441f2'
 
 
 def api(path):
@@ -59,7 +60,7 @@ def generate():
     entries.append(dict(name='runtime', kind='runtime', version='0.2.36',
                         url=asset['browser_download_url'], sha256=twice(archive, asset['digest'].removeprefix('sha256:')),
                         libwolf_rt=runtime_digest(archive)))
-    return render(entries)
+    return repin_source(render(entries), 'clef-oracle', CLEF_ORACLE_REV)
 
 
 def render(entries):
@@ -70,18 +71,23 @@ def render(entries):
 
 
 def repin_source(text, name, revision):
-    """Move one backend source without changing the oracle or other tools."""
-    if name not in ('clef', 'ligature'):
-        raise ValueError('select clef or ligature for a targeted source update')
+    """Move one backend source without changing the other tools."""
+    repos = {'clef': 'clef', 'clef-oracle': 'clef', 'ligature': 'ligature'}
+    if name not in repos:
+        raise ValueError('select clef, clef-oracle or ligature for a targeted source update')
     data = tomllib.loads(text)
     entries = data['artifact']
-    selected = [entry for entry in entries if entry['name'] == name and entry['kind'] == 'source']
-    if data['format'] != 1 or len(selected) != 1:
+    selected = [entry for entry in entries if entry['name'] == name]
+    if not selected and name == 'clef-oracle':
+        selected = [dict(name=name, kind='source')]
+        entries.extend(selected)
+    if data['format'] != 1 or len(selected) != 1 or selected[0]['kind'] != 'source':
         raise ValueError('expected exactly one source pin in format 1')
-    rev = stable(f'repos/wolffe-lang/{name}/commits/{revision}')['sha']
+    repo = repos[name]
+    rev = stable(f'repos/wolffe-lang/{repo}/commits/{revision}')['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', rev):
         raise ValueError('source revision did not resolve to an immutable commit')
-    url = f'https://codeload.github.com/wolffe-lang/{name}/tar.gz/{rev}'
+    url = f'https://codeload.github.com/wolffe-lang/{repo}/tar.gz/{rev}'
     archive = download(url, STAGE / 'downloads' / f'{name}-{rev}.tar.gz')
     selected[0].update(rev=rev, url=url, sha256=twice(archive))
     return render(entries)
@@ -137,7 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true', help='verify all recorded archives without moving any pin')
-    mode.add_argument('--source', metavar='NAME=REV', help='move only clef or ligature to an explicit revision')
+    mode.add_argument('--source', metavar='NAME=REV', help='move only clef, clef-oracle or ligature to an explicit revision')
     mode.add_argument('--reference', metavar='WOLF=LUPIN', help='move only reference releases, their spec/corpus and musl runtime')
     args = parser.parse_args()
     dest = ROOT / 'wolf-toolchain.toml'
