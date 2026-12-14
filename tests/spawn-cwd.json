@@ -9,6 +9,10 @@
       "how": "resolves its output root",
       "evidence": "a.out = a.out.resolve()"
     },
+    "tests/backend/fetch_gas_unit.py": {
+      "how": "names the fixture entry point, locked source tree and output absolutely inside its isolated working directory",
+      "evidence": "cwd=self.work"
+    },
     "tests/backend/interpreter_costs.py": {
       "how": "resolves its output root and writes the program inside it",
       "evidence": "work = a.out.resolve() / 'costs'"

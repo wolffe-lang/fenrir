@@ -320,11 +320,12 @@ class GateOrder(unittest.TestCase):
         self.assertLess(text.index('step build tools/build'), text.index('step subset tools/check-subset'))
 
     def test_the_proof_fetches_before_it_builds(self):
-        # A pinned package URL that resets or vanishes must cost seconds, not the proof's hour: every
-        # network fetch comes before the first build, and a reset connection is retried.
+        # Check the order here; fetch_gas_unit.py exercises the real bounded retry path.
         text = (ROOT / 'tests/backend/run-linux').read_text()
-        self.assertLess(text.index('step fetch-gas '), text.index('step build tools/build'))
-        self.assertIn('"--retry-all-errors"', (ROOT / 'tests/backend/fetch-gas.py').read_text())
+        steps = ('step fetch tools/fetch-toolchain', 'step fetch-gas-unit ',
+                 'step fetch-gas ', 'step build tools/build')
+        offsets = [text.index(step) for step in steps]
+        self.assertEqual(offsets, sorted(offsets))
 
     def test_a_record_sees_every_red_ci_step(self):
         # A record sets FENRIR_CI_KEEP_GOING so one take names every red step, not only the first;
@@ -578,7 +579,7 @@ class SourcePins(unittest.TestCase):
         self.assertEqual(len(before['artifact']), len(after['artifact']))
         for old, new in zip(before['artifact'], after['artifact'], strict=True):
             name = old['name']
-            if name in ('clef', 'ligature', 'bundle'):
+            if name in ('clef', 'clef-oracle', 'ligature', 'bundle'):
                 self.assertEqual(old, new)
             elif name == 'reference':
                 self.assertEqual(new['rev'], revision)
