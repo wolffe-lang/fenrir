@@ -30,6 +30,7 @@ def stage(packages, source, cache, offline):
     # This is a verified, pinned source archive, not code from the package cache.
     policy = runpy.run_path(str(source / 'tools/in-container'))
     check, download = policy['digest'], policy['download']
+    download.__globals__['RETRY_PAUSES'] = (policy['FETCH_SECONDS'],) * 2  # plant: no retry fits
     transport = {p['name']: p for p in selected(source)}
     for p in packages:
         row = transport[p['name']]
