@@ -11,7 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 COMPILER = ROOT / 'target/fenrir'
 COUNTERS = 'runs instructions blocks visits queries hits answers leaves edits commits caps'.split()
-SIZES = (16, 32, 64)
+SIZES = (64, 128, 256)
 
 
 def program(directory, row, size):
@@ -35,7 +35,7 @@ def program(directory, row, size):
         text = ''.join(f'fn f{i}() -> bool {{ true }}\n' for i in range(size))
         main = ''.join(f'print("{{!f{i}()}}")\n' for i in range(size))
     else:
-        # Exactly 64 loop functions and one shared helper at every module count.
+        # Exactly 256 loop functions and one shared helper at every module count.
         (directory / 'libh').mkdir()
         (directory / 'libh/h.lu').write_text('pub ' + helper)
         text = ''.join(f'use unit{i}\n' for i in range(size))
@@ -96,6 +96,11 @@ def scaling(base):
                 for key, value in work.items():
                     assert 20 * abs(other[key]-value) <= max(other[key], value), (row, size, key, other, work)
             previous = results[row, size] = work
+        if row != 'S6':
+            # The non-scaling component of total work, extrapolated from
+            # the first doubling, must be below a tenth at the first size.
+            small, medium = (sum(results[row, n].values()) for n in SIZES[:2])
+            assert 10 * (2 * small - medium) < small, (row, 'fixed overhead', small, medium)
     print('PASS optimizer scaling S1-S7')
 
 
