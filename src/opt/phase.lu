@@ -62,6 +62,8 @@ fn resolve_calls(mut a: Manager, m: fir.Module, d: Contract, f: int) -> List[int
 pub fn optimize(mut m: fir.Module, mode: str, report: bool) -> () ! {Bad(str)} {
     let d = fold_contract()
     var a = manager(m.functions.len, mode, d.name)
+    check_scope(mut a, d, "function", 1)
+    if a.failure != "" { return Bad(a.failure) }
     var f = 0
     while f < m.functions.len {
         let start = copy a.work
