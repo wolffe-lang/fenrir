@@ -21,6 +21,10 @@ pub fn probes() -> int {
     if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 1 || a.work.leaves != 1 { return 1 }
     if answer(mut a, m, returned_key(), 3) != 0 || answer(mut a, m, returned_key(), 4) != -1 { return 2 }
     if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 3 { return 3 }
+    if answer(mut a, m, count_key(), m.functions.len) != 5 { return 15 }
+    // A site-only change cannot change a returned boolean.
+    invalidate(mut a, d, 2, sites())
+    if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 3 { return 16 }
     // The wrapper reads its own body and the leaf's literal result. A change
     // to the wrapper must not evict that result or the unrelated answer.
     invalidate(mut a, d, 2, 0)
