@@ -11,13 +11,15 @@ fn size_key() -> int { 0 }
 fn literal_key() -> int { 1 }
 fn returned_key() -> int { 2 }
 fn count_key() -> int { 3 }
+fn census_key() -> int { 4 }
 
 fn analyses() -> List[Analysis] {
     let computation = values() | calls() | control()
     [Analysis { name: "size", whole: false, local: true, sensitivity: computation, dependencies: List[int]() },
      Analysis { name: "literal", whole: false, local: true, sensitivity: computation, dependencies: List[int]() },
      Analysis { name: "returned-bool", whole: false, local: false, sensitivity: computation, dependencies: [literal_key()] },
-     Analysis { name: "function-count", whole: true, local: false, sensitivity: 0, dependencies: List[int]() }]
+     Analysis { name: "function-count", whole: true, local: false, sensitivity: 0, dependencies: List[int]() },
+     Analysis { name: "direct-calls", whole: true, local: false, sensitivity: calls(), dependencies: List[int]() }]
 }
 
 // A direct literal or exactly one forwarding step. Never recurse through a
@@ -31,6 +33,7 @@ fn boolean_shape(body: fir.Function) -> bool {
 // the live cache. It neither changes the footprint nor charges a pass counter.
 fn evaluate(mut a: Manager, m: fir.Module, key: int, subject: int, reader: int, oracle: bool) -> int {
     if key == count_key() { return m.functions.len }
+    if key == census_key() { return direct_calls(mut a, m, oracle) }
     observe(mut a, reader, subject)
     if key == size_key() {
         var n = 0
