@@ -1,0 +1,85 @@
+//! member: true
+
+use fir
+
+struct Edit { block: int, at: int, bit: int }
+
+// The only optimizer write to FIR. Validate the entire ordered patch before
+// applying any of it. The target function is chosen by the driver, not by
+// the pass. A replacement inherits the source site, type and SSA number.
+fn commit(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Edit]) {
+    if edits.len == 0 || a.failure != "" { return }
+    if d.kind != "function" || d.writes.len != 1 || d.writes[0] != "not" ||
+        (d.invalidates != 0 && (d.invalidates & values()) == 0) {
+        fail(mut a, "undeclared write function={f}")
+        return
+    }
+    var previous = -1
+    var at = -1
+    for e in edits {
+        if e.block < 0 || e.block >= m.functions[f].blocks.len || e.at < 0 || e.at >= m.functions[f].blocks[e.block].code.len ||
+            e.block < previous || (e.block == previous && e.at <= at) || e.bit < 0 || e.bit > 1 ||
+            m.functions[f].blocks[e.block].code[e.at].op != "not" || m.functions[f].blocks[e.block].code[e.at].ty != 2 {
+            fail(mut a, "invalid edit function={f}")
+            return
+        }
+        previous = e.block
+        at = e.at
+    }
+    for e in edits {
+        let site = m.functions[f].blocks[e.block].code[e.at].site
+        m.functions[f].blocks[e.block].code[e.at] = fir.Inst { op: "const", ty: 2, site: site, data: [e.bit], uses: List[int]() }
+    }
+    a.work.commits += 1
+    if a.verify { check_preserved(mut a, m, d, f) }
+    invalidate(mut a, d, f, d.invalidates)
+}
+
+// Bind analysis requests to direct calls in this body. Even the callee ID
+// comes from verified FIR, not a name search or a pass-supplied index.
+fn resolve_calls(mut a: Manager, m: fir.Module, d: Contract, f: int) -> List[int] {
+    var facts = List[int]()
+    var b = 0
+    while b < m.functions[f].blocks.len {
+        var i = 0
+        while i < m.functions[f].blocks[b].code.len {
+            a.work.visits += 1
+            var bit = -1
+            if m.functions[f].blocks[b].code[i].ty == 2 {
+                let op = m.functions[f].blocks[b].code[i].op
+                if op == "call" { bit = callee_read(mut a, m, d, f, b, i, returned_key()) }
+                else if op == "const" { bit = m.functions[f].blocks[b].code[i].data[0] }
+            }
+            (mut facts).push(bit)
+            i += 1
+        }
+        b += 1
+    }
+    facts
+}
+
+/// Optimize a verified module in one fixed phase and verify the result.
+pub fn optimize(mut m: fir.Module, mode: str, report: bool) -> () ! {Bad(str)} {
+    let d = fold_contract()
+    var a = manager(m.functions.len, mode, d.name)
+    var f = 0
+    while f < m.functions.len {
+        let start = copy a.work
+        var before = List[int]()
+        if a.verify { before = hashes(m) }
+        let n = local_read(mut a, m, d, f, size_key())
+        a.work.runs += 1
+        a.work.instructions += n
+        let facts = resolve_calls(mut a, m, d, f)
+        let edits = fold(m.functions[f], facts, d.cap, mut a.work)
+        commit(mut a, mut m, d, f, edits)
+        if a.verify {
+            check_others(mut a, m, f, before)
+            check_budget(mut a, d, f, n, start)
+        }
+        if a.failure != "" { return Bad(a.failure) }
+        f += 1
+    }
+    fir.verify(m)?
+    if report { statistics(d, a.work) }
+}
