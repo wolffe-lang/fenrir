@@ -1,0 +1,110 @@
+//! member: true
+
+use fir
+
+// Keys are dense indices into the registry in analyses.lu. A result may be a
+// scalar or an index into a phase-owned arena. A whole-program key has just
+// one legal subject (the sentinel after the last function).
+struct Analysis { name: str, whole: bool, local: bool, sensitivity: int, dependencies: List[int] }
+struct Edge { reader: int, generation: int }
+struct Slot { live: bool, generation: int, value: int, users: List[Edge] }
+struct Footprint { users: List[Edge] }
+struct Manager {
+    name: str, verify: bool, fresh: bool, failure: str, work: Work,
+    keys: List[Analysis], slots: List[Slot], bodies: List[Footprint],
+}
+
+fn manager(count: int, mode: str, name: str) -> Manager {
+    let keys = analyses()
+    var slots = List[Slot]()
+    var bodies = List[Footprint]()
+    var i = 0
+    while i < count { (mut bodies).push(Footprint { users: List[Edge]() }); i += 1 }
+    i = 0
+    while i < keys.len * (count + 1) {
+        (mut slots).push(Slot { live: false, generation: 0, value: 0, users: List[Edge]() })
+        i += 1
+    }
+    Manager { name: name, verify: mode == "verify", fresh: mode == "fresh", failure: "", work: zero_work(),
+              keys: keys, slots: move slots, bodies: move bodies }
+}
+
+fn index(a: Manager, key: int, subject: int) -> int { key * (a.bodies.len + 1) + subject }
+fn key_of(a: Manager, slot: int) -> int { slot / (a.bodies.len + 1) }
+fn listed(ids: List[int], key: int) -> bool {
+    for id in ids { if key == id { return true } }
+    false
+}
+
+fn fail(mut a: Manager, message: str) {
+    if a.failure == "" { a.failure = "{a.name}: {message}" }
+}
+
+// Reverse footprints are written only for real misses, never for the oracle.
+fn observe(mut a: Manager, reader: int, f: int) {
+    if reader < 0 { return }
+    let edge = Edge { reader: reader, generation: a.slots[reader].generation }
+    (mut a.bodies[f].users).push(edge)
+}
+
+fn dependency(mut a: Manager, m: fir.Module, reader: int, key: int, subject: int, oracle: bool) -> int {
+    if reader >= 0 {
+        let parent = key_of(a, reader)
+        if !listed(a.keys[parent].dependencies, key) { fail(mut a, "undeclared dependency {key}"); return -1 }
+        let edge = Edge { reader: reader, generation: a.slots[reader].generation }
+        let child = index(a, key, subject)
+        (mut a.slots[child].users).push(edge)
+    }
+    if oracle { return evaluate(mut a, m, key, subject, -1, true) }
+    answer(mut a, m, key, subject)
+}
+
+fn answer(mut a: Manager, m: fir.Module, key: int, subject: int) -> int {
+    if key < 0 || key >= a.keys.len || subject < 0 || subject > a.bodies.len || a.keys[key].whole != (subject == a.bodies.len) {
+        fail(mut a, "invalid analysis {key} subject={subject}")
+        return -1
+    }
+    if a.fresh { return evaluate(mut a, m, key, subject, -1, false) }
+    let id = index(a, key, subject)
+    if a.slots[id].live {
+        let cached = a.slots[id].value
+        if a.verify && evaluate(mut a, m, key, subject, -1, true) != cached {
+            fail(mut a, "oracle {a.keys[key].name} subject={subject}")
+        }
+        return cached
+    }
+    let result = evaluate(mut a, m, key, subject, id, false)
+    a.slots[id].value = result
+    a.slots[id].live = true
+    result
+}
+
+// A commit starts with only the keys reading this body. Propagate drops
+// through actual result dependencies, not the transitive call graph. A stale
+// edge from an earlier computation must not evict a newer generation.
+fn current(a: Manager, edge: Edge) -> bool {
+    a.slots[edge.reader].live && a.slots[edge.reader].generation == edge.generation
+}
+
+fn invalidate(mut a: Manager, d: Contract, f: int, classes: int) {
+    var pending = List[int]()
+    var keep = List[Edge]()
+    for edge in a.bodies[f].users {
+        if current(a, edge) {
+            let key = key_of(a, edge.reader)
+            let drop = if a.keys[key].local then !listed(d.preserves, key) else classes == 0 || (classes & a.keys[key].sensitivity) != 0
+            if drop { (mut pending).push(edge.reader) } else { (mut keep).push(copy edge) }
+        }
+    }
+    a.bodies[f].users = move keep
+    while pending.len > 0 {
+        let id = (mut pending).pop() else -1
+        if !a.slots[id].live { continue }
+        a.slots[id].live = false
+        a.slots[id].generation += 1
+        for edge in a.slots[id].users {
+            if current(a, edge) { (mut pending).push(edge.reader) }
+        }
+        a.slots[id].users = List[Edge]()
+    }
+}
