@@ -11,6 +11,7 @@ struct Slot { live: bool, generation: int, value: int, users: List[Edge] }
 struct Footprint { users: List[Edge] }
 struct Manager {
     name: str, verify: bool, fresh: bool, failure: str, work: Work,
+    graph: Graph, census_work: CensusWork,
     keys: List[Analysis], slots: List[Slot], bodies: List[Footprint],
 }
 
@@ -26,7 +27,7 @@ fn manager(count: int, mode: str, name: str) -> Manager {
         i += 1
     }
     Manager { name: name, verify: mode == "verify", fresh: mode == "fresh", failure: "", work: zero_work(),
-              keys: keys, slots: move slots, bodies: move bodies }
+              graph: empty_graph(), census_work: no_scans(), keys: keys, slots: move slots, bodies: move bodies }
 }
 
 fn index(a: Manager, key: int, subject: int) -> int { key * (a.bodies.len + 1) + subject }
@@ -97,6 +98,10 @@ fn invalidate(mut a: Manager, d: Contract, f: int, classes: int) {
         }
     }
     a.bodies[f].users = move keep
+    evict(mut a, mut pending)
+}
+
+fn evict(mut a: Manager, mut pending: List[int]) {
     while pending.len > 0 {
         let id = (mut pending).pop() else -1
         if !a.slots[id].live { continue }
