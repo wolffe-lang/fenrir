@@ -1,0 +1,120 @@
+//! member: true
+
+// Internal probes in a test-only copy of opt. Callers are dense FIR IDs.
+use fir
+
+fn graph_contract() -> Contract {
+    var d = fold_contract()
+    d.name = "graph-test"
+    d.program = [census_key()]
+    d.writes = ["body"]
+    d.invalidates = 0
+    d.preserves = List[int]()
+    d
+}
+
+fn sequence(targets: List[int]) -> fir.Function {
+    var code = List[fir.Inst]()
+    for target in targets {
+        (mut code).push(fir.Inst { op: "call", ty: 2, site: 0, data: [target], uses: List[int]() })
+    }
+    (mut code).push(fir.Inst { op: "return", ty: 0, site: 0, data: List[int](), uses: [0] })
+    fir.Function { result: 2, params: List[int](), slots: List[int](), blocks: [fir.Block { params: List[int](), code: move code }] }
+}
+
+fn graph_edits(mode: str, reverse: bool) -> int {
+    var m = fir.Module { blobs: ["graph"], sites: [fir.Site { file: 0, line: 1, column: 1 }], shapes: List[fir.Shape](),
+        functions: [tiny("const", 0, 1), tiny("const", 1, 2), tiny("const", 0, 2), tiny("const", 1, 2), tiny("call", 4, 2)] }
+    let d = graph_contract()
+    var a = manager(m.functions.len, mode, d.name)
+    var add = tiny("call", 1, 2)
+    replace_body(mut a, mut m, d, 3, take add)
+    if a.census_work.builds != 0 || a.census_work.updates != 0 { return 31 }
+    // Query different subjects and views first. A self-call contributes once.
+    if reverse {
+        if edge_target(mut a, m, d, 4, 0) != 4 || incoming(mut a, m, d, 1) != 1 { return 32 }
+    } else {
+        if incoming(mut a, m, d, 1) != 1 || edge_target(mut a, m, d, 4, 0) != 4 { return 33 }
+    }
+    if incoming(mut a, m, d, 4) != 1 || incoming(mut a, m, d, 0) != 0 { return 34 }
+    var redirect = tiny("call", 2, 2)
+    replace_body(mut a, mut m, d, 3, take redirect)
+    if incoming(mut a, m, d, 1) != 0 || incoming(mut a, m, d, 2) != 1 || edge_target(mut a, m, d, 3, 0) != 2 { return 35 }
+    var duplicate = sequence([2, 1, 2, 3])
+    replace_body(mut a, mut m, d, 3, take duplicate)
+    if whole_read(mut a, m, d, census_key()) != 5 || incoming(mut a, m, d, 2) != 2 || incoming(mut a, m, d, 3) != 1 { return 36 }
+    if edge_target(mut a, m, d, 3, 0) != 2 || edge_target(mut a, m, d, 3, 1) != 1 || edge_target(mut a, m, d, 3, 2) != 3 { return 37 }
+    if edge_target(mut a, m, d, 3, 3) != -1 || a.graph.edges != 4 { return 38 }
+    var remove = tiny("const", 1, 2)
+    replace_body(mut a, mut m, d, 3, take remove)
+    if incoming(mut a, m, d, 2) != 0 || incoming(mut a, m, d, 1) != 0 || edge_target(mut a, m, d, 3, 0) != -1 { return 39 }
+    var recursive = tiny("call", 3, 2)
+    replace_body(mut a, mut m, d, 3, take recursive)
+    if incoming(mut a, m, d, 3) != 1 || incoming(mut a, m, d, 4) != 1 || a.graph.edges != 2 { return 40 }
+    if a.failure != "" { return 41 }
+    if mode == "fresh" {
+        if a.census_work.builds != a.work.queries || a.census_work.updates != 0 { return 42 }
+    } else if a.census_work.builds != 1 || a.census_work.updates != 4 || a.census_work.subtracted != 6 || a.census_work.rescanned != 11 { return 43 }
+    fir.verify(m) else |_| { return 44 }
+    0
+}
+
+fn corrupt_graph(which: int) -> int {
+    var m = fir.Module { blobs: ["graph"], sites: [fir.Site { file: 0, line: 1, column: 1 }], shapes: List[fir.Shape](),
+        functions: [tiny("const", 0, 1), tiny("call", 1, 2)] }
+    let d = graph_contract()
+    var a = manager(m.functions.len, "verify", d.name)
+    if incoming(mut a, m, d, 1) != 1 { return 45 }
+    if which == 0 { a.graph.counts[1] = 0 }
+    if which == 1 { a.graph.outgoing[1].targets[0] = 0 }
+    if which == 2 { a.graph.outgoing[1].distinct[0] = 0 }
+    let _ = incoming(mut a, m, d, 0)
+    if a.failure != "graph-test: oracle direct-calls subject=2" { return 46 }
+    a = manager(m.functions.len, "verify", d.name)
+    var wrong = tiny("const", 0, 1)
+    replace_body(mut a, mut m, d, 1, take wrong)
+    if a.failure == "" || m.functions[1].result != 2 { return 47 }
+    0
+}
+
+/// Exercise lazy reads, ordered edges, all edits and independent oracle hits.
+pub fn graph_probes() -> int {
+    for mode in ["on", "verify", "fresh"] {
+        for reverse in [false, true] {
+            let r = graph_edits(mode, reverse)
+            if r != 0 { return r }
+        }
+    }
+    for which in [0, 1, 2] {
+        let r = corrupt_graph(which)
+        if r != 0 { return r }
+    }
+    0
+}
+
+/// For every generated program, replace each body by a trap then restore it.
+/// Read after every commit; a lazy full rebuild per change must fail the gate.
+pub fn replay(path: str) -> int {
+    let text = fs_read_text(path) else |_| { return 51 }
+    var m = fir.parse(text) else |_| { return 52 }
+    let d = graph_contract()
+    var a = manager(m.functions.len, "on", d.name)
+    let total = whole_read(mut a, m, d, census_key())
+    var f = 0
+    while f < m.functions.len {
+        var body = copy m.functions[f]
+        let old = a.graph.outgoing[f].targets.len
+        var trap = fir.Function { result: body.result, params: copy body.params, slots: List[int](), blocks: [fir.Block {
+            params: copy body.params, code: [fir.Inst { op: "trap", ty: 0, site: 0, data: [4], uses: List[int]() }],
+        }] }
+        replace_body(mut a, mut m, d, f, take trap)
+        if whole_read(mut a, m, d, census_key()) != total - old { return 53 }
+        replace_body(mut a, mut m, d, f, take body)
+        if whole_read(mut a, m, d, census_key()) != total { return 54 }
+        f += 1
+    }
+    if a.failure != "" { return 55 }
+    let w = copy a.census_work
+    print("{w.builds} {w.visits} {w.updates} {w.rescanned} {w.subtracted}")
+    0
+}
