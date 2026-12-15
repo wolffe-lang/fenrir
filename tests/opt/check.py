@@ -108,6 +108,10 @@ def scaling(base):
             work.update(zip(('replay_scans', 'replay_visits', 'replay_updates', 'replay_rescanned', 'replay_subtracted'), changes))
             print('fold-not', row, size, json.dumps(work), f'wall={elapsed:.6f}', flush=True)
             if previous:
+                # Keep the compiler's own gate independent of the stress
+                # replay: a cheap replay cannot mask a costly optimizer.
+                for group in (COUNTERS, tuple(k for k in work if k.startswith('replay_'))):
+                    assert 2 * sum(work[k] for k in group) <= 5 * sum(previous[k] for k in group), (row, size, group)
                 for key, value in work.items():
                     assert value * 4 <= 9 * previous[key], (row, size, 'fold-not', key, previous, work)
                 assert 2*sum(work.values()) <= 5*sum(previous.values()), (row, size, 'total')
@@ -121,7 +125,7 @@ def scaling(base):
         if row != 'S6':
             # The non-scaling component of total work, extrapolated from
             # the first doubling, must be below a tenth at the first size.
-            small, medium = (sum(results[row, n].values()) for n in SIZES[:2])
+            small, medium = (sum(results[row, n][k] for k in COUNTERS) for n in SIZES[:2])
             assert 10 * (2 * small - medium) < small, (row, 'fixed overhead', small, medium)
     print('PASS optimizer scaling S1-S7')
     return exe
