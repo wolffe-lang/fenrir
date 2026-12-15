@@ -67,7 +67,7 @@ fn corrupt_graph(which: int) -> int {
     if incoming(mut a, m, d, 1) != 1 { return 45 }
     if which == 0 { a.graph.counts[1] = 0 }
     if which == 1 { a.graph.outgoing[1].targets[0] = 0 }
-    if which == 2 { a.graph.outgoing[1].distinct[0] = 0 }
+    if which == 2 { a.graph.outgoing[1].unique[0] = 0 }
     let _ = incoming(mut a, m, d, 0)
     if a.failure != "graph-test: oracle direct-calls subject=2" { return 46 }
     a = manager(m.functions.len, "verify", d.name)
