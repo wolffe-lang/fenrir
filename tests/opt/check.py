@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPILER = ROOT / 'target/fenrir'
-COUNTERS = 'runs instructions blocks visits queries hits answers leaves edits commits caps'.split()
+COUNTERS = 'runs instructions blocks visits queries hits answers leaves edits commits caps scans bodies scanned sites edges updates rescanned subtracted'.split()
 SIZES = (64, 128, 256)
 
 
@@ -63,6 +63,7 @@ def invoke(source, mode):
     words = p.stderr.decode().split()
     assert words[:3] == ['OPT', 'phase=1', 'pass=fold-not'], f'{source} missing optimizer statistics: {p.stderr!r}'
     work = {k: int(v) for k, v in (item.split('=') for item in words[3:])}
+    assert 'scans' in work, f'{source}: missing direct-call census counters'
     assert list(work) == COUNTERS and len(words) == 3 + len(COUNTERS), words
     assert all(x >= 0 for x in work.values()), work
     n = work['instructions']
@@ -72,11 +73,22 @@ def invoke(source, mode):
     assert work['queries'] == work['runs'] + p.stdout.count(b'\ncall 2 '), work
     assert work['answers'] + work['hits'] == work['queries'] - work['runs'], work
     assert work['leaves'] <= work['answers'] and work['edits'] <= n and work['commits'] <= work['runs'], work
+    # Independent census from canonical FIR. A value edit cannot refresh it.
+    caller, edges = -1, set()
+    for line in p.stdout.splitlines():
+        if line.startswith(b'function '):
+            caller += 1
+        elif line.startswith(b'call '):
+            edges.add((caller, int(line.split()[4])))
+    assert (work['scans'], work['bodies'], work['scanned']) == (1, caller + 1, n), work
+    assert (work['sites'], work['edges']) == (p.stdout.count(b'\ncall '), len(edges)), work
+    assert work['updates'] == work['rescanned'] == work['subtracted'] == 0, work
     return p.stdout, work, elapsed
 
 
 def scaling(base):
     results = {}
+    exe = None
     for row in ('S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'):
         previous = None
         for size in SIZES:
@@ -85,6 +97,15 @@ def scaling(base):
             assert invoke(source, 'fresh')[0] == fir, (row, size, 'fresh')
             if row not in ('S2', 'S3'):
                 assert work['edits'] >= size, (row, size, work)
+            if exe is None:
+                exe = probes(base)
+            snapshot = source.with_suffix('.fir')
+            snapshot.write_bytes(fir)
+            replay = subprocess.run([exe, snapshot], capture_output=True, check=True, timeout=30)
+            changes = tuple(map(int, replay.stdout.split()))
+            f, n, c = work['runs'], work['instructions'], work['sites']
+            assert changes == (1, n, 2*f, n + f, c), (row, size, 'census replay', changes, work)
+            work.update(zip(('replay_scans', 'replay_visits', 'replay_updates', 'replay_rescanned', 'replay_subtracted'), changes))
             print('fold-not', row, size, json.dumps(work), f'wall={elapsed:.6f}', flush=True)
             if previous:
                 for key, value in work.items():
@@ -147,13 +168,23 @@ def probes(base):
     for name in ('opt', 'fir', 'sem'):
         shutil.copytree(ROOT / 'src' / name, src / name)
     shutil.copyfile(ROOT / 'tests/opt/probes.lu', src / 'opt/probes.lu')
-    (src / 'main.lu').write_text('use opt\nfn main() -> int { opt.probes() }\n')
+    shutil.copyfile(ROOT / 'tests/opt/census.lu', src / 'opt/census_probes.lu')
+    (src / 'main.lu').write_text('''use opt
+fn main() -> int {
+    let args = env_args()
+    if args.len == 1 { return opt.replay(args[0]) }
+    let result = opt.probes()
+    if result != 0 { return result }
+    opt.graph_probes()
+}
+''')
     exe = base / 'probes'
     env = dict(os.environ, WOLF_STD=str(ROOT / '.wolf-bin/std'), WOLF_RT_LIB=str(ROOT / '.wolf-bin/libwolf_rt.a'))
     subprocess.run([ROOT / '.wolf-bin/wolf', 'build', '--no-cache', '--deny-warnings', src / 'main.lu', '-o', exe],
                    check=True, env=env, timeout=120)
     subprocess.run([exe], check=True, timeout=10)
-    print('PASS optimizer manager probes')
+    print('PASS optimizer manager probes and direct-call edits')
+    return exe
 
 
 if __name__ == '__main__':
@@ -161,4 +192,3 @@ if __name__ == '__main__':
         workdir = Path(workdir)
         scaling(workdir)
         behavior(workdir)
-        probes(workdir)
