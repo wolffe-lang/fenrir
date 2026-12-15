@@ -4,8 +4,8 @@ use fir
 
 struct Edit { block: int, at: int, bit: int }
 
-// Validate the entire ordered patch before
-// applying any of it. The target function is chosen by the driver, not by
+// Validate the entire ordered patch before applying any of it.
+// The target function is chosen by the driver, not by
 // the pass. A replacement inherits the source site, type and SSA number.
 fn commit(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Edit]) {
     if edits.len == 0 || a.failure != "" { return }
@@ -38,6 +38,17 @@ fn replace_body(mut a: Manager, mut m: fir.Module, d: Contract, f: int, take nex
         f < 0 || f >= m.functions.len || next.result != m.functions[f].result || !same_ids(next.params, m.functions[f].params) {
         fail(mut a, "invalid body replacement function={f}")
         return
+    }
+    // Even before final FIR verification, a census refresh must be safe.
+    // Validate without touching either the old body or its contribution.
+    for block in next.blocks {
+        for ins in block.code {
+            a.census_work.checked += 1
+            if ins.op == "call" && (ins.data.len != 1 || ins.data[0] < 0 || ins.data[0] >= m.functions.len) {
+                fail(mut a, "invalid call target function={f}")
+                return
+            }
+        }
     }
     var replacement = List[fir.Function]()
     (mut replacement).push(move next)
@@ -110,5 +121,16 @@ pub fn optimize(mut m: fir.Module, mode: str, report: bool) -> () ! {Bad(str)} {
         f += 1
     }
     fir.verify(m)?
-    if report { statistics(d, a.work, a.census_work, a.graph) }
+    if report {
+        if a.verify {
+            // Re-read after all commits. Value-only patches must have left
+            // the same graph live without scanning any replacement bodies.
+            let _ = answer(mut a, m, census_key(), m.functions.len)
+            if a.failure != "" { return Bad(a.failure) }
+            if a.census_work.builds != 1 || a.census_work.bodies != a.work.runs || a.census_work.visits != a.work.instructions || a.census_work.updates != 0 {
+                return Bad("{d.name}: direct-calls expected one scan of {a.work.runs} bodies and {a.work.instructions} instructions, no updates")
+            }
+        }
+        statistics(d, a.work, a.census_work, a.graph)
+    }
 }
