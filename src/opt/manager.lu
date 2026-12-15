@@ -103,7 +103,7 @@ fn invalidate(mut a: Manager, d: Contract, f: int, classes: int) {
         a.slots[id].live = false
         a.slots[id].generation += 1
         for edge in a.slots[id].users {
-            if current(a, edge) { (mut pending).push(edge.reader) }
+            if current(a, edge) { (mut pending).push(edge.generation) }
         }
         a.slots[id].users = List[Edge]()
     }
