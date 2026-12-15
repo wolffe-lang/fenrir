@@ -28,12 +28,12 @@ reverse edges, recorded at actual reads, say what this particular answer
 * Follow the dropped answers' reverse edges. An edge names a generation of a
   reader, so an old dependency cannot evict a newer answer.
 
-The first program analysis asks whether a particular function returns a known
+One program analysis asks whether a particular function returns a known
 boolean. It recognizes exactly two single-block, no-argument forms: a boolean
 constant followed by a return of that value, or a call followed by a return of
 its result where the callee has the first form. The second form asks for the
 callee's local literal fact. Other shapes, including recursive wrappers, yield
-unknown. There is no recursive summary, whole-program scan or call index.
+unknown. This question needs neither a recursive summary nor a call index.
 
 `FENRIR_OPT=fresh` bypasses reuse. `FENRIR_OPT=verify` checks each hit against
 a fresh evaluation, including any dependencies. It also compares the content
@@ -41,6 +41,41 @@ hashes of other functions across each run, checks declared reads and writes,
 recomputes cached facts claimed preserved, and checks per-run counter deltas.
 A violation is an internal error (70). Verification-only work, including the
 whole-program hash comparison, isn't part of ordinary optimization.
+
+## Direct calls
+
+`direct-calls` is one whole-program answer. The first request scans the
+verified module. The statistics switch asks for it at the start of the phase;
+`fold-not` itself does not. With no request there is no scan and no index to
+maintain. Like any other whole-program fact it must appear in a requesting
+pass's declared program reads.
+
+`incoming` counts every call site, including repeated calls and self-calls.
+`edge_target` enumerates each caller's distinct callees once, in order of
+first appearance by block and instruction. For example, calls to 2, 1, 2, 3
+add two to the count for 2 and one each to the counts for 1 and 3. The edge
+list is 2, 1, 3. A stamp per scanned body avoids clearing a function-sized
+set for each caller.
+
+A body replacement must preserve its signature. The manager checks call
+targets before publishing the replacement. When a commit can change calls,
+the manager subtracts each saved site of the old caller, scans the new body,
+and replaces that caller's edge list. It evicts readers of the previous
+answer before publishing the updated result. A value-only patch costs no
+census work. Verification compares incoming counts, ordered edges, saved
+site sequences and totals with a new scan on every census hit.
+
+For *F* functions, *N* instructions, *C* direct call sites and *E* distinct
+caller-callee pairs, the first scan visits *F* bodies and *N* instructions
+and stores *C* targets and *E* edges. The counters are `scans`, `bodies`,
+`scanned`, `sites` and `edges`. Each full replacement checks the new body
+once (`checked`). A live census update (`updates`) visits the old caller's
+sites (`subtracted`) and the new body's instructions (`rescanned`). The
+scaling gate replaces every generated body with a trap and then restores it,
+querying after each commit without executing the temporary code. It requires
+one build, 2*F* updates, *C* subtractions and *N* + *F* instructions each for
+validation and refresh. This replay has its own doubling gate, separate from
+the compiler's counters.
 
 ## The first pass and its budget
 
