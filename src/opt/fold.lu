@@ -1,0 +1,40 @@
+//! member: true
+
+use fir
+
+// One resolution walk and one rewrite walk; at most one query per call,
+// plus the size query. Leave later candidates intact after the edit cap.
+fn fold_contract() -> Contract {
+    Contract { name: "fold-not", kind: "function", phase: 1, local: [size_key()], program: [returned_key()],
+               writes: ["not"], preserves: [size_key()], invalidates: values(),
+               visits_per_inst: 2, queries_per_inst: 1, answers_per_inst: 1, cap: 4096 }
+}
+
+// Parallel to the body's instructions, not SSA numbers: block parameters
+// have no producer in code. A call is never removed, even for a known result.
+fn fold(body: fir.Function, facts: List[int], cap: int, mut work: Work) -> List[Edit] {
+    var edits = List[Edit]()
+    var capped = false
+    var base = 0
+    var b = 0
+    for block in body.blocks {
+        var i = 0
+        for ins in block.code {
+            work.visits += 1
+            if ins.op == "not" && ins.ty == 2 && ins.uses[0] >= block.params.len {
+                let operand = ins.uses[0] - block.params.len
+                let bit = facts[base + operand]
+                if bit >= 0 {
+                    if edits.len < cap {
+                        (mut edits).push(Edit { block: b, at: i, bit: 1 - bit })
+                        work.edits += 1
+                    } else if !capped { work.caps += 1; capped = true }
+                }
+            }
+            i += 1
+        }
+        base += block.code.len
+        b += 1
+    }
+    edits
+}
