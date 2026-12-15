@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -116,6 +117,17 @@ def behavior(base):
     assert invoke(source, 'on')[:2] == (optimized, work)
     assert invoke(source, 'verify')[:2] == (optimized, work)
     assert invoke(source, 'fresh')[0] == optimized
+    assemblies = []
+    for mode in ('', 'on', 'fresh', 'verify'):
+        env = dict(os.environ, FENRIR_OPT=mode, FENRIR_OPT_STATS='', FENRIR_TOOLCHAIN=str(ROOT / '.wolf-bin'))
+        asm = subprocess.run([COMPILER, '--emit=asm', source], capture_output=True, env=env, timeout=20, check=True)
+        assert not asm.stderr, asm.stderr
+        assemblies.append(asm.stdout)
+        if sys.platform == 'linux' and mode in ('', 'verify'):
+            run = subprocess.run([COMPILER, 'run', source], capture_output=True, env=env, timeout=120, check=True)
+            assert (run.stdout, run.stderr) == (b'true\nfalse\nfalse\n7\ntrue\n', b''), run
+            print('PASS optimizer native execution', mode or 'off')
+    assert assemblies[0] != assemblies[1] == assemblies[2] == assemblies[3]
     for code in (plain, optimized):
         path = base / 'fixture.fir'
         path.write_bytes(code)
