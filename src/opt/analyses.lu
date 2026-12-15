@@ -1,0 +1,54 @@
+//! member: true
+
+use fir
+
+fn values() -> int { 1 }
+fn calls() -> int { 2 }
+fn control() -> int { 4 }
+fn sites() -> int { 8 }
+
+fn size_key() -> int { 0 }
+fn literal_key() -> int { 1 }
+fn returned_key() -> int { 2 }
+fn count_key() -> int { 3 }
+
+fn analyses() -> List[Analysis] {
+    let computation = values() | calls() | control()
+    [Analysis { name: "size", whole: false, local: true, sensitivity: computation, dependencies: List[int]() },
+     Analysis { name: "literal", whole: false, local: true, sensitivity: computation, dependencies: List[int]() },
+     Analysis { name: "returned-bool", whole: false, local: false, sensitivity: computation, dependencies: [literal_key()] },
+     Analysis { name: "function-count", whole: true, local: false, sensitivity: 0, dependencies: List[int]() }]
+}
+
+// A direct literal or exactly one forwarding step. Never recurse through a
+// call chain: a cycle, like any other nonliteral leaf, answers unknown.
+fn boolean_shape(body: fir.Function) -> bool {
+    body.params.len == 0 && body.result == 2 && body.blocks.len == 1 && body.blocks[0].code.len == 2 &&
+        body.blocks[0].code[1].op == "return" && body.blocks[0].code[1].uses[0] == 0
+}
+
+// The oracle passes reader=-1 all the way down, so a child never goes through
+// the live cache. It neither changes the footprint nor charges a pass counter.
+fn evaluate(mut a: Manager, m: fir.Module, key: int, subject: int, reader: int, oracle: bool) -> int {
+    if key == count_key() { return m.functions.len }
+    observe(mut a, reader, subject)
+    if key == size_key() {
+        var n = 0
+        for block in m.functions[subject].blocks {
+            if !oracle { a.work.blocks += 1 }
+            n += block.code.len
+        }
+        return n
+    }
+    if !oracle {
+        if key == returned_key() { a.work.answers += 1 } else { a.work.leaves += 1 }
+    }
+    if !boolean_shape(m.functions[subject]) { return -1 }
+    let op = m.functions[subject].blocks[0].code[0].op
+    if op == "const" { return m.functions[subject].blocks[0].code[0].data[0] }
+    if key == returned_key() && op == "call" {
+        let callee = m.functions[subject].blocks[0].code[0].data[0]
+        return dependency(mut a, m, reader, literal_key(), callee, oracle)
+    }
+    -1
+}
