@@ -21,7 +21,8 @@ pub fn probes() -> int {
     if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 1 || a.work.leaves != 1 { return 1 }
     if answer(mut a, m, returned_key(), 3) != 0 || answer(mut a, m, returned_key(), 4) != -1 { return 2 }
     if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 3 { return 3 }
-    if answer(mut a, m, count_key(), m.functions.len) != 5 { return 15 }
+    (mut d.program).push(count_key())
+    if whole_read(mut a, m, d, count_key()) != 5 { return 15 }
     // A site-only change cannot change a returned boolean.
     invalidate(mut a, d, 2, sites())
     if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 3 { return 16 }
@@ -67,5 +68,26 @@ pub fn probes() -> int {
     d.writes = List[str]()
     commit(mut a, mut m, d, 2, [Edit { block: 0, at: 0, bit: 1 }])
     if a.failure == "" || m.functions[2].blocks[0].code[0].op != "call" { return 14 }
+    a.failure = ""
+    let _ = whole_read(mut a, m, d, count_key())
+    if a.failure == "" { return 17 }
+    a = manager(m.functions.len, "verify", d.name)
+    a.keys[returned_key()].dependencies = List[int]()
+    let _ = answer(mut a, m, returned_key(), 2)
+    if a.failure == "" { return 18 }
+    a = manager(m.functions.len, "verify", d.name)
+    d = fold_contract()
+    d.phase = 2
+    check_scope(mut a, d, "function", 1)
+    if a.failure == "" { return 19 }
+    // An edge from a previous generation of the wrapper must not evict a
+    // later answer that reads a different leaf.
+    a = manager(m.functions.len, "verify", d.name)
+    if answer(mut a, m, returned_key(), 2) != 0 { return 20 }
+    m.functions[2] = tiny("call", 3, 2)
+    invalidate(mut a, d, 2, calls())
+    if answer(mut a, m, returned_key(), 2) != 1 { return 21 }
+    invalidate(mut a, d, 1, values())
+    if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 2 || a.failure != "" { return 22 }
     0
 }
