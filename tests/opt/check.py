@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""The FIR optimizer: deterministic work, output parity and manager fault probes."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+COMPILER = ROOT / 'target/fenrir'
+COUNTERS = 'runs instructions blocks visits queries hits answers leaves edits commits caps'.split()
+SIZES = (16, 32, 64)
+
+
+def program(directory, row, size):
+    directory.mkdir()
+    path = directory / 'main.lu'
+    helper = 'fn helper() -> bool { true }\n'
+    loop = 'var k = 0\nwhile k < 2 {\n' + 'print(!helper())\n' * 12 + 'k += 1\n}\n'
+    if row in ('S1', 'S7'):
+        text = helper + ''.join(f'fn f{i}() {{\n{loop}}}\n' for i in range(size))
+        main = ''.join(f'f{i}()\n' for i in range(size))
+    elif row in ('S2', 'S3'):
+        chain = [f'fn f{i}() -> bool {{ f{i+1}() }}\n' for i in range(size-1)]
+        chain.append(f'fn f{size-1}() -> bool {{ true }}\n')
+        text = ''.join(chain if row == 'S2' else reversed(chain))
+        main = 'print(!f0())\n'
+    elif row == 'S4':
+        text = helper
+        main = ''.join(f'var k{i} = 0\nwhile k{i} < 2 {{\nif !helper() {{ break }}\nk{i} += 1\n}}\n'
+                       for i in range(size))
+    elif row == 'S5':
+        text = ''.join(f'fn f{i}() -> bool {{ true }}\n' for i in range(size))
+        main = ''.join(f'print(!f{i}())\n' for i in range(size))
+    else:
+        # Exactly 64 loop functions and one shared helper at every module count.
+        (directory / 'shared').mkdir()
+        (directory / 'shared/h.lu').write_text('pub ' + helper)
+        text = ''.join(f'use unit{i}\n' for i in range(size))
+        body = loop.replace('helper()', 'shared.helper()')
+        for i in range(size):
+            unit = directory / f'unit{i}'
+            unit.mkdir()
+            (unit / 'f.lu').write_text('use shared\n' + ''.join(
+                f'pub fn f{j}() {{\n{body}}}\n' for j in range(i, SIZES[-1], size)))
+        main = ''.join(f'unit{i % size}.f{i}()\n' for i in range(SIZES[-1]))
+    path.write_text(text + 'fn main() {\n' + main + '}\n')
+    return path
+
+
+def invoke(source, mode):
+    env = dict(os.environ, FENRIR_OPT=mode, FENRIR_OPT_STATS='1' if mode else '')
+    started = time.monotonic()
+    p = subprocess.run([COMPILER, '--emit=fir', source], capture_output=True, env=env, timeout=45)
+    elapsed = time.monotonic() - started
+    assert p.returncode == 0, (source, mode, p.returncode, p.stderr[:1000])
+    if not mode:
+        assert not p.stderr, p.stderr
+        return p.stdout, {}, elapsed
+    words = p.stderr.decode().split()
+    assert words[:3] == ['OPT', 'phase=1', 'pass=fold-not'], f'{source} missing optimizer statistics: {p.stderr!r}'
+    work = {k: int(v) for k, v in (item.split('=') for item in words[3:])}
+    assert list(work) == COUNTERS and len(words) == 3 + len(COUNTERS), words
+    assert all(x >= 0 for x in work.values()), work
+    n = work['instructions']
+    assert n == sum(1 for line in p.stdout.splitlines() if line.startswith(b'block ') for _ in range(int(line.split()[-1])))
+    assert work['runs'] == p.stdout.count(b'\nfunction ') and work['visits'] == 2*n, work
+    assert work['blocks'] == p.stdout.count(b'\nblock '), work
+    assert work['queries'] == work['runs'] + p.stdout.count(b'\ncall 2 '), work
+    assert work['answers'] + work['hits'] == work['queries'] - work['runs'], work
+    assert work['leaves'] <= work['answers'] and work['edits'] <= n and work['commits'] <= work['runs'], work
+    return p.stdout, work, elapsed
+
+
+def scaling(base):
+    results = {}
+    for row in ('S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'):
+        previous = None
+        for size in SIZES:
+            source = program(base / f'{row}-{size}', row, size)
+            fir, work, elapsed = invoke(source, 'on')
+            assert invoke(source, 'fresh')[0] == fir, (row, size, 'fresh')
+            if row not in ('S2', 'S3'):
+                assert work['edits'] >= size, (row, size, work)
+            print('fold-not', row, size, json.dumps(work), f'wall={elapsed:.6f}', flush=True)
+            if previous:
+                for key, value in work.items():
+                    assert value * 4 <= 9 * previous[key], (row, size, 'fold-not', key, previous, work)
+                assert 2*sum(work.values()) <= 5*sum(previous.values()), (row, size, 'total')
+                if row == 'S6':
+                    assert work['instructions'] == previous['instructions'], (row, size, 'N moved')
+            if row == 'S3':
+                other = results['S2', size]
+                for key, value in work.items():
+                    assert 20 * abs(other[key]-value) <= max(other[key], value), (row, size, key, other, work)
+            previous = results[row, size] = work
+    print('PASS optimizer scaling S1-S7')
+
+
+def behavior(base):
+    source = base / 'fixture.lu'
+    source.write_text('fn leaf() -> bool { true }\nfn forward() -> bool { leaf() }\n'
+                      'fn effect() -> bool { print(7)\nfalse }\n'
+                      'fn main() {\nprint(!false)\nprint(!forward())\nprint(!forward())\nprint(!effect())\n}\n')
+    plain = invoke(source, '')[0]
+    optimized, work, _ = invoke(source, 'on')
+    assert work['edits'] == 3 and work['hits'] and work['commits'] == 1, work
+    assert plain.count(b'\nnot 2 ') == 4 and optimized.count(b'\nnot 2 ') == 1
+    assert invoke(source, 'on')[:2] == (optimized, work)
+    assert invoke(source, 'verify')[:2] == (optimized, work)
+    assert invoke(source, 'fresh')[0] == optimized
+    for code in (plain, optimized):
+        path = base / 'fixture.fir'
+        path.write_bytes(code)
+        report = base / 'outcome'
+        run = subprocess.run([COMPILER, 'interpret', path, '--steps', '1000', '--bytes', '1048576', '--report', report],
+                             capture_output=True, timeout=10)
+        assert (run.returncode, run.stdout, run.stderr) == (0, b'true\nfalse\nfalse\n7\ntrue\n', b''), run
+        assert report.read_text() == 'exit 0\n'
+    source.write_text('fn main() {\n' + 'print(!true)\n' * 4097 + '}\n')
+    capped, work, _ = invoke(source, 'verify')
+    assert work['edits'] == 4096 and work['caps'] == 1 and capped.count(b'\nnot 2 ') == 1, work
+    print('PASS optimizer behavior, oracle, cap')
+
+
+def probes(base):
+    src = base / 'probe'
+    for name in ('opt', 'fir', 'sem'):
+        shutil.copytree(ROOT / 'src' / name, src / name)
+    shutil.copyfile(ROOT / 'tests/opt/probes.lu', src / 'opt/probes.lu')
+    (src / 'main.lu').write_text('use opt\nfn main() -> int { opt.probes() }\n')
+    exe = base / 'probes'
+    env = dict(os.environ, WOLF_STD=str(ROOT / '.wolf-bin/std'), WOLF_RT_LIB=str(ROOT / '.wolf-bin/libwolf_rt.a'))
+    subprocess.run([ROOT / '.wolf-bin/wolf', 'build', '--no-cache', '--deny-warnings', src / 'main.lu', '-o', exe],
+                   check=True, env=env, timeout=120)
+    subprocess.run([exe], check=True, timeout=10)
+    print('PASS optimizer manager probes')
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='optimizer-') as workdir:
+        workdir = Path(workdir)
+        scaling(workdir)
+        behavior(workdir)
+        probes(workdir)
