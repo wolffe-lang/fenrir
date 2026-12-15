@@ -1,0 +1,67 @@
+//! member: true
+
+// This file is added only to a test copy of the optimizer module.
+use fir
+
+fn tiny(op: str, immediate: int, ty: int) -> fir.Function {
+    fir.Function { result: ty, params: List[int](), slots: List[int](), blocks: [fir.Block {
+        params: List[int](), code: [
+            fir.Inst { op: op, ty: ty, site: 0, data: [immediate], uses: List[int]() },
+            fir.Inst { op: "return", ty: 0, site: 0, data: List[int](), uses: [0] },
+        ],
+    }] }
+}
+
+/// Require exact cache lifetimes, and make every verification failure observable.
+pub fn probes() -> int {
+    var m = fir.Module { blobs: ["probe"], sites: [fir.Site { file: 0, line: 1, column: 1 }], shapes: List[fir.Shape](),
+        functions: [tiny("const", 0, 1), tiny("const", 1, 2), tiny("call", 1, 2), tiny("const", 0, 2), tiny("call", 4, 2)] }
+    var d = fold_contract()
+    var a = manager(m.functions.len, "verify", d.name)
+    if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 1 || a.work.leaves != 1 { return 1 }
+    if answer(mut a, m, returned_key(), 3) != 0 || answer(mut a, m, returned_key(), 4) != -1 { return 2 }
+    if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 3 { return 3 }
+    // The wrapper reads its own body and the leaf's literal result. A change
+    // to the wrapper must not evict that result or the unrelated answer.
+    invalidate(mut a, d, 2, 0)
+    if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 4 || a.work.leaves != 2 { return 4 }
+    invalidate(mut a, d, 1, values())
+    if answer(mut a, m, returned_key(), 3) != 0 || a.work.answers != 4 { return 5 }
+    if answer(mut a, m, returned_key(), 2) != 1 || a.work.answers != 5 || a.work.leaves != 3 { return 6 }
+    if a.failure != "" { return 7 }
+    // Change the cached answer without invalidating it: a hit must compare
+    // against an independent computation, not the cached leaf below it.
+    m.functions[1] = tiny("const", 0, 2)
+    let _ = answer(mut a, m, returned_key(), 2)
+    if a.failure != "fold-not: oracle returned-bool subject=2" { return 8 }
+    a = manager(m.functions.len, "verify", d.name)
+    d.local = List[int]()
+    let _ = local_read(mut a, m, d, 1, size_key())
+    if a.failure == "" { return 9 }
+    a.failure = ""
+    d.program = List[int]()
+    let _ = callee_read(mut a, m, d, 2, 0, 0, returned_key())
+    if a.failure == "" { return 10 }
+    a.failure = ""
+    d = fold_contract()
+    let before = hashes(m)
+    m.functions[3] = tiny("const", 1, 2)
+    check_others(mut a, m, 2, before)
+    if a.failure == "" { return 11 }
+    a.failure = ""
+    let _ = local_read(mut a, m, d, 2, size_key())
+    // A body changed under a false preservation claim.
+    a.slots[index(a, size_key(), 2)].value = 9
+    check_preserved(mut a, m, d, 2)
+    if a.failure != "fold-not: false preserves size subject=2" { return 12 }
+    a.failure = ""
+    let start = copy a.work
+    a.work.visits += 5
+    check_budget(mut a, d, 2, 2, start)
+    if a.failure != "fold-not: function=2 visits=5 budget=4 n=2" { return 13 }
+    a.failure = ""
+    d.writes = List[str]()
+    commit(mut a, mut m, d, 2, [Edit { block: 0, at: 0, bit: 1 }])
+    if a.failure == "" || m.functions[2].blocks[0].code[0].op != "call" { return 14 }
+    0
+}
