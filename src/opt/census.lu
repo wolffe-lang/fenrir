@@ -3,8 +3,8 @@
 use fir
 
 // A caller contributes once per direct call site, not once per edge. Retain
-// both the site sequence and the distinct targets in first-occurrence order.
-struct Outgoing { targets: List[int], distinct: List[int] }
+// both the site sequence and the unique targets in first-occurrence order.
+struct Outgoing { targets: List[int], unique: List[int] }
 struct Graph {
     counts: List[int], outgoing: List[Outgoing], total: int, edges: int,
     seen: List[int], stamp: int,
@@ -23,7 +23,7 @@ fn no_scans() -> CensusWork {
 fn contribute(mut g: Graph, body: fir.Function, f: int) -> int {
     var visits = 0
     var targets = List[int]()
-    var distinct = List[int]()
+    var unique = List[int]()
     g.stamp += 1
     for block in body.blocks {
         for ins in block.code {
@@ -35,13 +35,13 @@ fn contribute(mut g: Graph, body: fir.Function, f: int) -> int {
                 g.total += 1
                 if g.seen[to] != g.stamp {
                     g.seen[to] = g.stamp
-                    (mut distinct).push(to)
+                    (mut unique).push(to)
                     g.edges += 1
                 }
             }
         }
     }
-    g.outgoing[f] = Outgoing { targets: move targets, distinct: move distinct }
+    g.outgoing[f] = Outgoing { targets: move targets, unique: move unique }
     visits
 }
 
@@ -51,7 +51,7 @@ fn scan_calls(m: fir.Module, mut w: CensusWork) -> Graph {
     while g.counts.len < m.functions.len {
         (mut g.counts).push(0)
         (mut g.seen).push(0)
-        (mut g.outgoing).push(Outgoing { targets: List[int](), distinct: List[int]() })
+        (mut g.outgoing).push(Outgoing { targets: List[int](), unique: List[int]() })
     }
     var f = 0
     while f < m.functions.len {
@@ -74,7 +74,7 @@ fn same_graph(g: Graph, fresh: Graph) -> bool {
     if g.total != fresh.total || g.edges != fresh.edges || !same_ids(g.counts, fresh.counts) || g.outgoing.len != fresh.outgoing.len { return false }
     var f = 0
     while f < g.outgoing.len {
-        if !same_ids(g.outgoing[f].targets, fresh.outgoing[f].targets) || !same_ids(g.outgoing[f].distinct, fresh.outgoing[f].distinct) { return false }
+        if !same_ids(g.outgoing[f].targets, fresh.outgoing[f].targets) || !same_ids(g.outgoing[f].unique, fresh.outgoing[f].unique) { return false }
         f += 1
     }
     true
@@ -102,8 +102,8 @@ fn incoming(mut a: Manager, m: fir.Module, d: Contract, callee: int) -> int {
 
 fn edge_target(mut a: Manager, m: fir.Module, d: Contract, caller: int, ordinal: int) -> int {
     let _ = whole_read(mut a, m, d, census_key())
-    if a.failure != "" || caller < 0 || caller >= m.functions.len || ordinal < 0 || ordinal >= a.graph.outgoing[caller].distinct.len { return -1 }
-    a.graph.outgoing[caller].distinct[ordinal]
+    if a.failure != "" || caller < 0 || caller >= m.functions.len || ordinal < 0 || ordinal >= a.graph.outgoing[caller].unique.len { return -1 }
+    a.graph.outgoing[caller].unique[ordinal]
 }
 
 // Only the changed caller is charged: old call sites plus new instructions.
@@ -119,7 +119,7 @@ fn update_calls(mut a: Manager, body: fir.Function, f: int, classes: int) {
         a.graph.counts[to] -= 1
         a.graph.total -= 1
     }
-    a.graph.edges -= a.graph.outgoing[f].distinct.len
+    a.graph.edges -= a.graph.outgoing[f].unique.len
     a.census_work.rescanned += contribute(mut a.graph, body, f)
     var pending = [id]
     evict(mut a, mut pending)
