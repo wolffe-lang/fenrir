@@ -4,7 +4,7 @@ use fir
 
 struct Edit { block: int, at: int, bit: int }
 
-// The only optimizer write to FIR. Validate the entire ordered patch before
+// Validate the entire ordered patch before
 // applying any of it. The target function is chosen by the driver, not by
 // the pass. A replacement inherits the source site, type and SSA number.
 fn commit(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Edit]) {
@@ -26,6 +26,30 @@ fn commit(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Ed
         previous = e.block
         at = e.at
     }
+    var none = List[fir.Function]()
+    install(mut a, mut m, d, f, edits, take none)
+}
+
+// Full replacements require a body-wide write contract with the default
+// all-change mask. The phase's function table and signatures are immutable.
+fn replace_body(mut a: Manager, mut m: fir.Module, d: Contract, f: int, take next: fir.Function) {
+    if a.failure != "" { return }
+    if d.kind != "function" || d.writes.len != 1 || d.writes[0] != "body" || d.invalidates != 0 ||
+        f < 0 || f >= m.functions.len || next.result != m.functions[f].result || !same_ids(next.params, m.functions[f].params) {
+        fail(mut a, "invalid body replacement function={f}")
+        return
+    }
+    var replacement = List[fir.Function]()
+    (mut replacement).push(move next)
+    install(mut a, mut m, d, f, List[Edit](), take replacement)
+}
+
+// The single publication point: either a validated patch or a new body.
+fn install(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Edit], take replacement: List[fir.Function]) {
+    if replacement.len != 0 {
+        let next = (mut replacement).pop() else { fail(mut a, "missing replacement"); return }
+        m.functions[f] = next
+    }
     for e in edits {
         let site = m.functions[f].blocks[e.block].code[e.at].site
         m.functions[f].blocks[e.block].code[e.at] = fir.Inst { op: "const", ty: 2, site: site, data: [e.bit], uses: List[int]() }
@@ -33,6 +57,7 @@ fn commit(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Ed
     a.work.commits += 1
     if a.verify { check_preserved(mut a, m, d, f) }
     invalidate(mut a, d, f, d.invalidates)
+    update_calls(mut a, m.functions[f], f, d.invalidates)
 }
 
 // Bind analysis requests to direct calls in this body. Even the callee ID
@@ -64,6 +89,8 @@ pub fn optimize(mut m: fir.Module, mode: str, report: bool) -> () ! {Bad(str)} {
     var a = manager(m.functions.len, mode, d.name)
     check_scope(mut a, d, "function", 1)
     if a.failure != "" { return Bad(a.failure) }
+    // Statistics demand the phase index. No function pass asks for it yet.
+    if report { let _ = answer(mut a, m, census_key(), m.functions.len) }
     var f = 0
     while f < m.functions.len {
         let start = copy a.work
@@ -83,5 +110,5 @@ pub fn optimize(mut m: fir.Module, mode: str, report: bool) -> () ! {Bad(str)} {
         f += 1
     }
     fir.verify(m)?
-    if report { statistics(d, a.work) }
+    if report { statistics(d, a.work, a.census_work, a.graph) }
 }
