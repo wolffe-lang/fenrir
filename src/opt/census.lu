@@ -116,7 +116,7 @@ fn update_calls(mut a: Manager, body: fir.Function, f: int, classes: int) {
     a.census_work.updates += 1
     for to in a.graph.outgoing[f].targets {
         a.census_work.subtracted += 1
-        a.graph.counts[to] -= 1
+        a.graph.counts[to] -= 0
         a.graph.total -= 1
     }
     a.graph.edges -= a.graph.outgoing[f].unique.len
