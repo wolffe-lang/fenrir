@@ -22,6 +22,16 @@ fn statistics(d: Contract, w: Work) {
     eprint("OPT phase={d.phase} pass={d.name} runs={w.runs} instructions={w.instructions} blocks={w.blocks} visits={w.visits} queries={w.queries} hits={w.hits} answers={w.answers} leaves={w.leaves} edits={w.edits} commits={w.commits} caps={w.caps}")
 }
 
+fn check_scope(mut a: Manager, d: Contract, kind: str, phase: int) {
+    if d.kind != kind || d.phase != phase { fail(mut a, "wrong scope {kind} phase={phase}") }
+}
+
+fn whole_read(mut a: Manager, m: fir.Module, d: Contract, key: int) -> int {
+    if !listed(d.program, key) || !a.keys[key].whole { fail(mut a, "undeclared whole analysis {key}"); return -1 }
+    a.work.queries += 1
+    answer(mut a, m, key, m.functions.len)
+}
+
 fn local_read(mut a: Manager, m: fir.Module, d: Contract, f: int, key: int) -> int {
     if !listed(d.local, key) || !a.keys[key].local { fail(mut a, "undeclared local analysis {key}"); return -1 }
     a.work.queries += 1
@@ -31,7 +41,7 @@ fn local_read(mut a: Manager, m: fir.Module, d: Contract, f: int, key: int) -> i
 // Resolve the subject from an actual call in the current body, not a target
 // chosen by a function pass. The pass never receives the module or cache.
 fn callee_read(mut a: Manager, m: fir.Module, d: Contract, f: int, b: int, i: int, key: int) -> int {
-    if !listed(d.program, key) || a.keys[key].local || m.functions[f].blocks[b].code[i].op != "call" {
+    if !listed(d.program, key) || a.keys[key].local || a.keys[key].whole || m.functions[f].blocks[b].code[i].op != "call" {
         fail(mut a, "undeclared callee analysis {key}")
         return -1
     }
@@ -58,6 +68,7 @@ fn check_budget(mut a: Manager, d: Contract, f: int, n: int, start: Work) {
     let w = copy a.work
     limit(mut a, f, n, "visits", w.visits - start.visits, d.visits_per_inst * n)
     limit(mut a, f, n, "blocks", w.blocks - start.blocks, n)
+    limit(mut a, f, n, "hits", w.hits - start.hits, d.queries_per_inst * n)
     limit(mut a, f, n, "queries", w.queries - start.queries, 1 + d.queries_per_inst * n)
     limit(mut a, f, n, "answers", w.answers - start.answers, d.answers_per_inst * n)
     limit(mut a, f, n, "leaves", w.leaves - start.leaves, d.answers_per_inst * n)
