@@ -124,6 +124,7 @@ def scaling(base):
             small, medium = (sum(results[row, n].values()) for n in SIZES[:2])
             assert 10 * (2 * small - medium) < small, (row, 'fixed overhead', small, medium)
     print('PASS optimizer scaling S1-S7')
+    return exe
 
 
 def behavior(base):
@@ -173,9 +174,8 @@ def probes(base):
 fn main() -> int {
     let args = env_args()
     if args.len == 1 { return opt.replay(args[0]) }
-    let result = opt.probes()
-    if result != 0 { return result }
-    opt.graph_probes()
+    if args.len == 2 { return opt.graph_probes() }
+    opt.probes()
 }
 ''')
     exe = base / 'probes'
@@ -183,12 +183,17 @@ fn main() -> int {
     subprocess.run([ROOT / '.wolf-bin/wolf', 'build', '--no-cache', '--deny-warnings', src / 'main.lu', '-o', exe],
                    check=True, env=env, timeout=120)
     subprocess.run([exe], check=True, timeout=10)
-    print('PASS optimizer manager probes and direct-call edits')
+    print('PASS optimizer manager probes')
     return exe
 
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='optimizer-') as workdir:
         workdir = Path(workdir)
-        scaling(workdir)
+        exe = scaling(workdir)
         behavior(workdir)
+        graph = subprocess.run([exe, 'graph', 'edits'], timeout=10)
+        if graph.returncode == 35:
+            sys.exit('FAIL census-redirect: wrong incoming count or outgoing edge after redirect 1 -> 2')
+        graph.check_returncode()
+        print('PASS census-redirect, duplicates, recursive calls, additions, removals and oracle faults')
