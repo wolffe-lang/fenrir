@@ -4,7 +4,7 @@
 source and return 2 for syntax or I/O errors. The typed view returns 2 for a
 syntax, resolution or type rejection and 4 for a program outside the core.
 Every command that compiles source enters through `types.load`, which reads,
-parses, refuses a program of several files and checks, and returns the status
+parses and checks the source modules, and returns the status
 those refusals carry. The backend implements `fir`, `asm` and `link FILE.fir -o
 OUTPUT`. A source file inside the core is compiled by `build`, `run` and
 `--emit=fir|asm`: `types.load`, then lower, verify, emit, and for `build` and
@@ -37,7 +37,8 @@ always-on verifier; `src/x86/` owns assembly emission and backend driver entries
 `src/lower/` owns the lowering and the source commands. `src/interp/` owns
 bounded FIR execution and its outcome protocol. `src/sem/` defines the shared
 integer kinds (width, signedness, range), literal rules, string decoding,
-checked evaluation and integer-operation classification. No optimizer is enabled. `build` writes a
+checked evaluation and integer-operation classification. The [FIR optimizer](OPTIMIZER.md) runs only when requested (`FENRIR_OPT=on`,
+`verify` or `fresh`); `FENRIR_OPT_STATS=1` prints its counters to stderr. `build` writes a
 static Linux x86-64 executable and preserves an existing output on any failure;
 `run` builds into a private directory under `TMPDIR`, runs the program with
 fenrir's stdout and stderr, removes the directory, and exits with the program's
