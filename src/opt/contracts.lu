@@ -18,8 +18,8 @@ fn zero_work() -> Work {
     Work { runs: 0, instructions: 0, blocks: 0, visits: 0, queries: 0, hits: 0, answers: 0, leaves: 0, edits: 0, commits: 0, caps: 0 }
 }
 
-fn statistics(d: Contract, w: Work) {
-    eprint("OPT phase={d.phase} pass={d.name} runs={w.runs} instructions={w.instructions} blocks={w.blocks} visits={w.visits} queries={w.queries} hits={w.hits} answers={w.answers} leaves={w.leaves} edits={w.edits} commits={w.commits} caps={w.caps}")
+fn statistics(d: Contract, w: Work, c: CensusWork, g: Graph) {
+    eprint("OPT phase={d.phase} pass={d.name} runs={w.runs} instructions={w.instructions} blocks={w.blocks} visits={w.visits} queries={w.queries} hits={w.hits} answers={w.answers} leaves={w.leaves} edits={w.edits} commits={w.commits} caps={w.caps} scans={c.builds} bodies={c.bodies} scanned={c.visits} sites={g.total} edges={g.edges} updates={c.updates} rescanned={c.rescanned} subtracted={c.subtracted}")
 }
 
 fn check_scope(mut a: Manager, d: Contract, kind: str, phase: int) {
