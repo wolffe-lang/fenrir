@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPILER = ROOT / 'target/fenrir'
-COUNTERS = 'runs instructions blocks visits queries hits answers leaves edits commits caps scans bodies scanned sites edges updates rescanned subtracted'.split()
+COUNTERS = 'runs instructions blocks visits queries hits answers leaves edits commits caps scans bodies scanned sites edges checked updates rescanned subtracted'.split()
 SIZES = (64, 128, 256)
 
 
@@ -82,7 +82,7 @@ def invoke(source, mode):
             edges.add((caller, int(line.split()[4])))
     assert (work['scans'], work['bodies'], work['scanned']) == (1, caller + 1, n), work
     assert (work['sites'], work['edges']) == (p.stdout.count(b'\ncall '), len(edges)), work
-    assert work['updates'] == work['rescanned'] == work['subtracted'] == 0, work
+    assert work['checked'] == work['updates'] == work['rescanned'] == work['subtracted'] == 0, work
     return p.stdout, work, elapsed
 
 
@@ -104,8 +104,8 @@ def scaling(base):
             replay = subprocess.run([exe, snapshot], capture_output=True, check=True, timeout=30)
             changes = tuple(map(int, replay.stdout.split()))
             f, n, c = work['runs'], work['instructions'], work['sites']
-            assert changes == (1, n, 2*f, n + f, c), (row, size, 'census replay', changes, work)
-            work.update(zip(('replay_scans', 'replay_visits', 'replay_updates', 'replay_rescanned', 'replay_subtracted'), changes))
+            assert changes == (1, n, 2*f, n + f, c, n + f), (row, size, 'census replay', changes, work)
+            work.update(zip(('replay_scans', 'replay_visits', 'replay_updates', 'replay_rescanned', 'replay_subtracted', 'replay_checked'), changes))
             print('fold-not', row, size, json.dumps(work), f'wall={elapsed:.6f}', flush=True)
             if previous:
                 # Keep the compiler's own gate independent of the stress
