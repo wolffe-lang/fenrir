@@ -79,7 +79,7 @@ fn corrupt_graph(which: int) -> int {
     if incoming(mut a, m, d, 1) != 1 { return 48 }
     var invalid = tiny("call", m.functions.len, 2)
     replace_body(mut a, mut m, d, 1, take invalid)
-    if a.failure == "" || a.census_work.updates != 0 { return 49 }
+    if a.failure != "graph-test: invalid call target function=1" || a.census_work.updates != 0 || m.functions[1].blocks[0].code[0].data[0] != 1 { return 49 }
     0
 }
 
@@ -121,6 +121,6 @@ pub fn replay(path: str) -> int {
     }
     if a.failure != "" { return 55 }
     let w = copy a.census_work
-    print("{w.builds} {w.visits} {w.updates} {w.rescanned} {w.subtracted}")
+    print("{w.builds} {w.visits} {w.updates} {w.rescanned} {w.subtracted} {w.checked}")
     0
 }
