@@ -1,0 +1,128 @@
+//! member: true
+
+use fir
+
+// A caller contributes once per direct call site, not once per edge. Retain
+// both the site sequence and the distinct targets in first-occurrence order.
+struct Outgoing { targets: List[int], distinct: List[int] }
+struct Graph {
+    counts: List[int], outgoing: List[Outgoing], total: int, edges: int,
+    seen: List[int], stamp: int,
+}
+struct CensusWork { builds: int, bodies: int, visits: int, updates: int, rescanned: int, subtracted: int }
+
+fn empty_graph() -> Graph {
+    Graph { counts: List[int](), outgoing: List[Outgoing](), total: 0, edges: 0, seen: List[int](), stamp: 0 }
+}
+fn no_scans() -> CensusWork {
+    CensusWork { builds: 0, bodies: 0, visits: 0, updates: 0, rescanned: 0, subtracted: 0 }
+}
+
+// One stamp per scanned body, including replacements. Clearing a dense set
+// for every caller would make a chain quadratic even with only one scan.
+fn contribute(mut g: Graph, body: fir.Function, f: int) -> int {
+    var visits = 0
+    var targets = List[int]()
+    var distinct = List[int]()
+    g.stamp += 1
+    for block in body.blocks {
+        for ins in block.code {
+            visits += 1
+            if ins.op == "call" {
+                let to = ins.data[0]
+                (mut targets).push(to)
+                g.counts[to] += 1
+                g.total += 1
+                if g.seen[to] != g.stamp {
+                    g.seen[to] = g.stamp
+                    (mut distinct).push(to)
+                    g.edges += 1
+                }
+            }
+        }
+    }
+    g.outgoing[f] = Outgoing { targets: move targets, distinct: move distinct }
+    visits
+}
+
+fn scan_calls(m: fir.Module, mut w: CensusWork) -> Graph {
+    var g = empty_graph()
+    w.builds += 1
+    while g.counts.len < m.functions.len {
+        (mut g.counts).push(0)
+        (mut g.seen).push(0)
+        (mut g.outgoing).push(Outgoing { targets: List[int](), distinct: List[int]() })
+    }
+    var f = 0
+    while f < m.functions.len {
+        w.bodies += 1
+        w.visits += contribute(mut g, m.functions[f], f)
+        f += 1
+    }
+    g
+}
+
+fn same_ids(left: List[int], right: List[int]) -> bool {
+    if left.len != right.len { return false }
+    var i = 0
+    while i < left.len { if left[i] != right[i] { return false }; i += 1 }
+    true
+}
+
+// Compare observable facts and saved contributions, not scratch stamps.
+fn same_graph(g: Graph, fresh: Graph) -> bool {
+    if g.total != fresh.total || g.edges != fresh.edges || !same_ids(g.counts, fresh.counts) || g.outgoing.len != fresh.outgoing.len { return false }
+    var f = 0
+    while f < g.outgoing.len {
+        if !same_ids(g.outgoing[f].targets, fresh.outgoing[f].targets) || !same_ids(g.outgoing[f].distinct, fresh.outgoing[f].distinct) { return false }
+        f += 1
+    }
+    true
+}
+
+// The scalar cached by the manager is the site count. The companion tables
+// belong to that same whole-program result. A negative count is impossible,
+// so a mismatching table takes the usual named oracle error path.
+fn direct_calls(mut a: Manager, m: fir.Module, oracle: bool) -> int {
+    if oracle {
+        var w = no_scans()
+        let fresh = scan_calls(m, mut w)
+        if !same_graph(a.graph, fresh) { return -1 }
+        return fresh.total
+    }
+    a.graph = scan_calls(m, mut a.census_work)
+    a.graph.total
+}
+
+fn incoming(mut a: Manager, m: fir.Module, d: Contract, callee: int) -> int {
+    let _ = whole_read(mut a, m, d, census_key())
+    if a.failure != "" || callee < 0 || callee >= m.functions.len { return -1 }
+    a.graph.counts[callee]
+}
+
+fn edge_target(mut a: Manager, m: fir.Module, d: Contract, caller: int, ordinal: int) -> int {
+    let _ = whole_read(mut a, m, d, census_key())
+    if a.failure != "" || caller < 0 || caller >= m.functions.len || ordinal < 0 || ordinal >= a.graph.outgoing[caller].distinct.len { return -1 }
+    a.graph.outgoing[caller].distinct[ordinal]
+}
+
+// Only the changed caller is charged: old call sites plus new instructions.
+// Drop users of the old answer through the ordinary reverse footprints, then
+// publish the incrementally repaired answer in that slot's new generation.
+fn update_calls(mut a: Manager, body: fir.Function, f: int, classes: int) {
+    let key = census_key()
+    let id = index(a, key, a.bodies.len)
+    if !a.slots[id].live || (classes != 0 && (classes & a.keys[key].sensitivity) == 0) { return }
+    a.census_work.updates += 1
+    for to in a.graph.outgoing[f].targets {
+        a.census_work.subtracted += 1
+        a.graph.counts[to] -= 1
+        a.graph.total -= 1
+    }
+    a.graph.edges -= a.graph.outgoing[f].distinct.len
+    a.census_work.rescanned += contribute(mut a.graph, body, f)
+    var pending = [id]
+    evict(mut a, mut pending)
+    a.slots[id].value = a.graph.total
+    a.slots[id].live = true
+}
