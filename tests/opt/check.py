@@ -36,14 +36,14 @@ def program(directory, row, size):
         main = ''.join(f'print("{{!f{i}()}}")\n' for i in range(size))
     else:
         # Exactly 64 loop functions and one shared helper at every module count.
-        (directory / 'shared').mkdir()
-        (directory / 'shared/h.lu').write_text('pub ' + helper)
+        (directory / 'libh').mkdir()
+        (directory / 'libh/h.lu').write_text('pub ' + helper)
         text = ''.join(f'use unit{i}\n' for i in range(size))
-        body = loop.replace('helper()', 'shared.helper()')
+        body = loop.replace('helper()', 'libh.helper()')
         for i in range(size):
             unit = directory / f'unit{i}'
             unit.mkdir()
-            (unit / 'f.lu').write_text('use shared\n' + ''.join(
+            (unit / 'f.lu').write_text('use libh\n' + ''.join(
                 f'pub fn f{j}() {{\n{body}}}\n' for j in range(i, SIZES[-1], size)))
         main = ''.join(f'unit{i % size}.f{i}()\n' for i in range(SIZES[-1]))
     path.write_text(text + 'fn main() {\n' + main + '}\n')
