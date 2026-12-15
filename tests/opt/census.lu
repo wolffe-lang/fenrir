@@ -74,6 +74,12 @@ fn corrupt_graph(which: int) -> int {
     var wrong = tiny("const", 0, 1)
     replace_body(mut a, mut m, d, 1, take wrong)
     if a.failure == "" || m.functions[1].result != 2 { return 47 }
+    // A broken call cannot be allowed to index the per-callee table.
+    a = manager(m.functions.len, "verify", d.name)
+    if incoming(mut a, m, d, 1) != 1 { return 48 }
+    var invalid = tiny("call", m.functions.len, 2)
+    replace_body(mut a, mut m, d, 1, take invalid)
+    if a.failure == "" || a.census_work.updates != 0 { return 49 }
     0
 }
 
