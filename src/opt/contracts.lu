@@ -1,0 +1,101 @@
+//! member: true
+
+use fir
+
+// Read sets distinguish the current body from answers for direct callees.
+// A zero change mask means all changes; no preserves means no exceptions.
+struct Contract {
+    name: str, kind: str, phase: int, local: List[int], program: List[int],
+    writes: List[str], preserves: List[int], invalidates: int,
+    visits_per_inst: int, queries_per_inst: int, answers_per_inst: int, cap: int,
+}
+struct Work {
+    runs: int, instructions: int, blocks: int, visits: int, queries: int, hits: int,
+    answers: int, leaves: int, edits: int, commits: int, caps: int,
+}
+
+fn zero_work() -> Work {
+    Work { runs: 0, instructions: 0, blocks: 0, visits: 0, queries: 0, hits: 0, answers: 0, leaves: 0, edits: 0, commits: 0, caps: 0 }
+}
+
+fn statistics(d: Contract, w: Work) {
+    eprint("OPT phase={d.phase} pass={d.name} runs={w.runs} instructions={w.instructions} blocks={w.blocks} visits={w.visits} queries={w.queries} hits={w.hits} answers={w.answers} leaves={w.leaves} edits={w.edits} commits={w.commits} caps={w.caps}")
+}
+
+fn local_read(mut a: Manager, m: fir.Module, d: Contract, f: int, key: int) -> int {
+    if !listed(d.local, key) || !a.keys[key].local { fail(mut a, "undeclared local analysis {key}"); return -1 }
+    a.work.queries += 1
+    answer(mut a, m, key, f)
+}
+
+// Resolve the subject from an actual call in the current body, not a target
+// chosen by a function pass. The pass never receives the module or cache.
+fn callee_read(mut a: Manager, m: fir.Module, d: Contract, f: int, b: int, i: int, key: int) -> int {
+    if !listed(d.program, key) || a.keys[key].local || m.functions[f].blocks[b].code[i].op != "call" {
+        fail(mut a, "undeclared callee analysis {key}")
+        return -1
+    }
+    let g = m.functions[f].blocks[b].code[i].data[0]
+    a.work.queries += 1
+    if !a.fresh && a.slots[index(a, key, g)].live { a.work.hits += 1 }
+    answer(mut a, m, key, g)
+}
+
+fn check_preserved(mut a: Manager, m: fir.Module, d: Contract, f: int) {
+    for key in d.preserves {
+        let id = index(a, key, f)
+        if a.slots[id].live && evaluate(mut a, m, key, f, -1, true) != a.slots[id].value {
+            fail(mut a, "false preserves {a.keys[key].name} subject={f}")
+        }
+    }
+}
+
+fn limit(mut a: Manager, f: int, n: int, counter: str, delta: int, bound: int) {
+    if delta > bound { fail(mut a, "function={f} {counter}={delta} budget={bound} n={n}") }
+}
+
+fn check_budget(mut a: Manager, d: Contract, f: int, n: int, start: Work) {
+    let w = copy a.work
+    limit(mut a, f, n, "visits", w.visits - start.visits, d.visits_per_inst * n)
+    limit(mut a, f, n, "blocks", w.blocks - start.blocks, n)
+    limit(mut a, f, n, "queries", w.queries - start.queries, 1 + d.queries_per_inst * n)
+    limit(mut a, f, n, "answers", w.answers - start.answers, d.answers_per_inst * n)
+    limit(mut a, f, n, "leaves", w.leaves - start.leaves, d.answers_per_inst * n)
+    limit(mut a, f, n, "edits", w.edits - start.edits, if n < d.cap then n else d.cap)
+    limit(mut a, f, n, "commits", w.commits - start.commits, 1)
+    limit(mut a, f, n, "caps", w.caps - start.caps, 1)
+}
+
+// Hash every field, including list lengths, sites and block parameters. Reduce
+// the signed immediate before mixing so even MIN and MAX cannot overflow.
+fn mix(h: int, v: int) -> int { (h * 40503 + v % 2147483629) % 2147483629 }
+fn numbers(h: int, xs: List[int]) -> int {
+    var result = mix(h, xs.len)
+    for v in xs { result = mix(result, v) }
+    result
+}
+fn body_hash(body: fir.Function) -> int {
+    var h = mix(numbers(numbers(body.result, body.params), body.slots), body.blocks.len)
+    for b in body.blocks {
+        h = mix(numbers(h, b.params), b.code.len)
+        for ins in b.code {
+            h = mix(h, ins.op.len)
+            for octet in ins.op.bytes() { h = mix(h, octet as int) }
+            h = numbers(numbers(mix(mix(h, ins.ty), ins.site), ins.data), ins.uses)
+        }
+    }
+    h
+}
+fn hashes(m: fir.Module) -> List[int] {
+    var out = List[int]()
+    for body in m.functions { (mut out).push(body_hash(body)) }
+    out
+}
+fn check_others(mut a: Manager, m: fir.Module, f: int, before: List[int]) {
+    if m.functions.len != before.len { fail(mut a, "function set changed"); return }
+    var i = 0
+    while i < before.len {
+        if i != f && body_hash(m.functions[i]) != before[i] { fail(mut a, "function={f} changed function={i}"); return }
+        i += 1
+    }
+}
