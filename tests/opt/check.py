@@ -18,7 +18,7 @@ def program(directory, row, size):
     directory.mkdir()
     path = directory / 'main.lu'
     helper = 'fn helper() -> bool { true }\n'
-    loop = 'var k = 0\nwhile k < 2 {\n' + 'print(!helper())\n' * 12 + 'k += 1\n}\n'
+    loop = 'var k = 0\nwhile k < 2 {\n' + 'print("{!helper()}")\n' * 12 + 'k += 1\n}\n'
     if row in ('S1', 'S7'):
         text = helper + ''.join(f'fn f{i}() {{\n{loop}}}\n' for i in range(size))
         main = ''.join(f'f{i}()\n' for i in range(size))
@@ -26,14 +26,14 @@ def program(directory, row, size):
         chain = [f'fn f{i}() -> bool {{ f{i+1}() }}\n' for i in range(size-1)]
         chain.append(f'fn f{size-1}() -> bool {{ true }}\n')
         text = ''.join(chain if row == 'S2' else reversed(chain))
-        main = 'print(!f0())\n'
+        main = 'print("{!f0()}")\n'
     elif row == 'S4':
         text = helper
         main = ''.join(f'var k{i} = 0\nwhile k{i} < 2 {{\nif !helper() {{ break }}\nk{i} += 1\n}}\n'
                        for i in range(size))
     elif row == 'S5':
         text = ''.join(f'fn f{i}() -> bool {{ true }}\n' for i in range(size))
-        main = ''.join(f'print(!f{i}())\n' for i in range(size))
+        main = ''.join(f'print("{{!f{i}()}}")\n' for i in range(size))
     else:
         # Exactly 64 loop functions and one shared helper at every module count.
         (directory / 'shared').mkdir()
@@ -65,7 +65,7 @@ def invoke(source, mode):
     assert list(work) == COUNTERS and len(words) == 3 + len(COUNTERS), words
     assert all(x >= 0 for x in work.values()), work
     n = work['instructions']
-    assert n == sum(1 for line in p.stdout.splitlines() if line.startswith(b'block ') for _ in range(int(line.split()[-1])))
+    assert n == sum(int(line.split()[-1]) for line in p.stdout.splitlines() if line.startswith(b'block '))
     assert work['runs'] == p.stdout.count(b'\nfunction ') and work['visits'] == 2*n, work
     assert work['blocks'] == p.stdout.count(b'\nblock '), work
     assert work['queries'] == work['runs'] + p.stdout.count(b'\ncall 2 '), work
@@ -102,8 +102,8 @@ def scaling(base):
 def behavior(base):
     source = base / 'fixture.lu'
     source.write_text('fn leaf() -> bool { true }\nfn forward() -> bool { leaf() }\n'
-                      'fn effect() -> bool { print(7)\nfalse }\n'
-                      'fn main() {\nprint(!false)\nprint(!forward())\nprint(!forward())\nprint(!effect())\n}\n')
+                      'fn effect() -> bool { print("7")\nfalse }\n'
+                      'fn main() {\nprint("{!false}")\nprint("{!forward()}")\nprint("{!forward()}")\nprint("{!effect()}")\n}\n')
     plain = invoke(source, '')[0]
     optimized, work, _ = invoke(source, 'on')
     assert work['edits'] == 3 and work['hits'] and work['commits'] == 1, work
@@ -119,7 +119,7 @@ def behavior(base):
                              capture_output=True, timeout=10)
         assert (run.returncode, run.stdout, run.stderr) == (0, b'true\nfalse\nfalse\n7\ntrue\n', b''), run
         assert report.read_text() == 'exit 0\n'
-    source.write_text('fn main() {\n' + 'print(!true)\n' * 4097 + '}\n')
+    source.write_text('fn main() {\n' + 'print("{!true}")\n' * 4097 + '}\n')
     capped, work, _ = invoke(source, 'verify')
     assert work['edits'] == 4096 and work['caps'] == 1 and capped.count(b'\nnot 2 ') == 1, work
     print('PASS optimizer behavior, oracle, cap')
