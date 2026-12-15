@@ -9,6 +9,7 @@
 use front
 use types
 use fir
+use opt
 use x86
 
 fn report(code: str, message: str, span: front.Span) {
@@ -51,7 +52,12 @@ fn compile(path: str, native: bool) -> fir.Module ! {Status(int)} {
         report("F0001", plan.message, copy src.syntax.nodes[plan.refused].span)
         return Status(4)
     }
-    let m = lower(src.syntax, src.typed, take plan) else |e| match e { Bad(message) => { return Status(internal(message)) } }
+    var m = lower(src.syntax, src.typed, take plan) else |e| match e { Bad(message) => { return Status(internal(message)) } }
+    let mode = env_get("FENRIR_OPT") else |_| { "" }
+    if mode == "on" || mode == "verify" || mode == "fresh" {
+        let stats = env_get("FENRIR_OPT_STATS") else |_| { "" }
+        opt.optimize(mut m, mode, stats == "1") else |e| match e { Bad(message) => { return Status(internal(message)) } }
+    }
     m
 }
 
