@@ -9,13 +9,13 @@ struct Graph {
     counts: List[int], outgoing: List[Outgoing], total: int, edges: int,
     seen: List[int], stamp: int,
 }
-struct CensusWork { builds: int, bodies: int, visits: int, updates: int, rescanned: int, subtracted: int }
+struct CensusWork { builds: int, bodies: int, visits: int, checked: int, updates: int, rescanned: int, subtracted: int }
 
 fn empty_graph() -> Graph {
     Graph { counts: List[int](), outgoing: List[Outgoing](), total: 0, edges: 0, seen: List[int](), stamp: 0 }
 }
 fn no_scans() -> CensusWork {
-    CensusWork { builds: 0, bodies: 0, visits: 0, updates: 0, rescanned: 0, subtracted: 0 }
+    CensusWork { builds: 0, bodies: 0, visits: 0, checked: 0, updates: 0, rescanned: 0, subtracted: 0 }
 }
 
 // One stamp per scanned body, including replacements. Clearing a dense set
