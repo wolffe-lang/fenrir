@@ -58,24 +58,28 @@ list is 2, 1, 3. A stamp per scanned body avoids clearing a function-sized
 set for each caller.
 
 A body replacement must preserve its signature. The manager checks call
-targets before publishing the replacement. When a commit can change calls,
-the manager subtracts each saved site of the old caller, scans the new body,
-and replaces that caller's edge list. It evicts readers of the previous
-answer before publishing the updated result. A value-only patch costs no
-census work. Verification compares incoming counts, ordered edges, saved
-site sequences and totals with a new scan on every census hit.
+targets before publishing the replacement. If the census is live, this same
+walk saves the new targets in order. A bad target leaves both the old body
+and its contribution intact. At commit the manager subtracts the caller's
+old sites and adds only the saved new sites, without another walk over the
+instructions. It evicts readers of the previous answer before publishing the
+updated result. A value-only patch costs no census work. Verification checks
+incoming counts, ordered edges, saved site sequences and totals against a
+fresh scan on every census hit and immediately after each update, even if
+no pass asks for the result again.
 
 For *F* functions, *N* instructions, *C* direct call sites and *E* distinct
 caller-callee pairs, the first scan visits *F* bodies and *N* instructions
 and stores *C* targets and *E* edges. The counters are `scans`, `bodies`,
 `scanned`, `sites` and `edges`. Each full replacement checks the new body
-once (`checked`). A live census update (`updates`) visits the old caller's
-sites (`subtracted`) and the new body's instructions (`rescanned`). The
-scaling gate replaces every generated body with a trap and then restores it,
-querying after each commit without executing the temporary code. It requires
-one build, 2*F* updates, *C* subtractions and *N* + *F* instructions each for
-validation and refresh. This replay has its own doubling gate, separate from
-the compiler's counters.
+once (`checked`). A live census update (`updates`) visits each old site once
+(`subtracted`) and each staged new site once (`rescanned`, previously all new
+instructions). Verification checks these bounds at each commit and allows
+no index rebuild. The scaling gate replaces each generated body with a trap
+and then restores it, querying after each commit without executing the
+temporary code. It requires one build, 2*F* updates, *N* + *F* instructions
+checked, *C* sites subtracted and *C* sites added. This replay has its own
+doubling gate, separate from the compiler's counters.
 
 ## The first pass and its budget
 
