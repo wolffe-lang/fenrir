@@ -68,6 +68,7 @@ fn install(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[E
     invalidate(mut a, d, f, d.invalidates)
     let new_sites = targets.len
     if refresh { update_calls(mut a, f, take targets) }
+    if refresh { a.graph = scan_calls(m, mut a.census_work) }
     if a.verify {
         let n = if replacing then evaluate(mut a, m, size_key(), f, -1, true) else 0
         // A later query may never come. Check the newly published answer now.
