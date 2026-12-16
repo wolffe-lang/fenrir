@@ -64,6 +64,19 @@ fn limit(mut a: Manager, f: int, n: int, counter: str, delta: int, bound: int) {
     if delta > bound { fail(mut a, "function={f} {counter}={delta} budget={bound} n={n}") }
 }
 
+// A commit never builds a whole-program index. Validation reads the new
+// instructions once. Only the old and new sites may be revisited after it.
+fn check_census_budget(mut a: Manager, f: int, n: int, old_sites: int, new_sites: int, refresh: bool, start: CensusWork) {
+    let w = copy a.census_work
+    limit(mut a, f, n, "scans", w.builds - start.builds, 0)
+    limit(mut a, f, n, "bodies", w.bodies - start.bodies, 0)
+    limit(mut a, f, n, "scanned", w.visits - start.visits, 0)
+    limit(mut a, f, n, "checked", w.checked - start.checked, n)
+    limit(mut a, f, n, "updates", w.updates - start.updates, if refresh then 1 else 0)
+    limit(mut a, f, n, "subtracted", w.subtracted - start.subtracted, old_sites)
+    limit(mut a, f, n, "rescanned", w.rescanned - start.rescanned, new_sites)
+}
+
 fn check_budget(mut a: Manager, d: Contract, f: int, n: int, start: Work) {
     let w = copy a.work
     limit(mut a, f, n, "visits", w.visits - start.visits, d.visits_per_inst * n)

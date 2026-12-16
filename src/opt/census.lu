@@ -18,6 +18,16 @@ fn no_scans() -> CensusWork {
     CensusWork { builds: 0, bodies: 0, visits: 0, checked: 0, updates: 0, rescanned: 0, subtracted: 0 }
 }
 
+fn add_site(mut g: Graph, mut unique: List[int], to: int) {
+    g.counts[to] += 1
+    g.total += 1
+    if g.seen[to] != g.stamp {
+        g.seen[to] = g.stamp
+        (mut unique).push(to)
+        g.edges += 1
+    }
+}
+
 // One stamp per scanned body, including replacements. Clearing a dense set
 // for every caller would make a chain quadratic even with only one scan.
 fn contribute(mut g: Graph, body: fir.Function, f: int) -> int {
@@ -31,13 +41,7 @@ fn contribute(mut g: Graph, body: fir.Function, f: int) -> int {
             if ins.op == "call" {
                 let to = ins.data[0]
                 (mut targets).push(to)
-                g.counts[to] += 1
-                g.total += 1
-                if g.seen[to] != g.stamp {
-                    g.seen[to] = g.stamp
-                    (mut unique).push(to)
-                    g.edges += 1
-                }
+                add_site(mut g, mut unique, to)
             }
         }
     }
@@ -106,13 +110,30 @@ fn edge_target(mut a: Manager, m: fir.Module, d: Contract, caller: int, ordinal:
     a.graph.outgoing[caller].unique[ordinal]
 }
 
-// Only the changed caller is charged: old call sites plus new instructions.
+// Validate even when the census is cold. A live census also needs the new
+// sites, but a bad suffix must not publish the valid prefix.
+fn checked_sites(mut a: Manager, body: fir.Function, f: int, live: bool) -> List[int] {
+    var targets = List[int]()
+    for block in body.blocks {
+        for ins in block.code {
+            a.census_work.checked += 1
+            if ins.op == "call" {
+                if ins.data.len != 1 || ins.data[0] < 0 || ins.data[0] >= a.bodies.len {
+                    fail(mut a, "invalid call target function={f}")
+                    return List[int]()
+                }
+                if live { (mut targets).push(ins.data[0]) }
+            }
+        }
+    }
+    targets
+}
+
+// Only the changed caller is charged: old sites plus staged new sites.
 // Drop users of the old answer through the ordinary reverse footprints, then
 // publish the incrementally repaired answer in that slot's new generation.
-fn update_calls(mut a: Manager, body: fir.Function, f: int, classes: int) {
-    let key = census_key()
-    let id = index(a, key, a.bodies.len)
-    if !a.slots[id].live || (classes != 0 && (classes & a.keys[key].sensitivity) == 0) { return }
+fn update_calls(mut a: Manager, f: int, take targets: List[int]) {
+    let id = index(a, census_key(), a.bodies.len)
     a.census_work.updates += 1
     for to in a.graph.outgoing[f].targets {
         a.census_work.subtracted += 1
@@ -120,7 +141,13 @@ fn update_calls(mut a: Manager, body: fir.Function, f: int, classes: int) {
         a.graph.total -= 1
     }
     a.graph.edges -= a.graph.outgoing[f].unique.len
-    a.census_work.rescanned += contribute(mut a.graph, body, f)
+    var unique = List[int]()
+    a.graph.stamp += 1
+    for to in targets {
+        a.census_work.rescanned += 1
+        add_site(mut a.graph, mut unique, to)
+    }
+    a.graph.outgoing[f] = Outgoing { targets: move targets, unique: move unique }
     var pending = [id]
     evict(mut a, mut pending)
     a.slots[id].value = a.graph.total

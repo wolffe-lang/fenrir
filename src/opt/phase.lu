@@ -39,17 +39,6 @@ fn replace_body(mut a: Manager, mut m: fir.Module, d: Contract, f: int, take nex
         fail(mut a, "invalid body replacement function={f}")
         return
     }
-    // Even before final FIR verification, a census refresh must be safe.
-    // Validate without touching either the old body or its contribution.
-    for block in next.blocks {
-        for ins in block.code {
-            a.census_work.checked += 1
-            if ins.op == "call" && (ins.data.len != 1 || ins.data[0] < 0 || ins.data[0] >= m.functions.len) {
-                fail(mut a, "invalid call target function={f}")
-                return
-            }
-        }
-    }
     var replacement = List[fir.Function]()
     (mut replacement).push(move next)
     install(mut a, mut m, d, f, List[Edit](), take replacement)
@@ -57,8 +46,17 @@ fn replace_body(mut a: Manager, mut m: fir.Module, d: Contract, f: int, take nex
 
 // The single publication point: either a validated patch or a new body.
 fn install(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[Edit], take replacement: List[fir.Function]) {
-    if replacement.len != 0 {
+    // The only patch form is not -> const, so even a conservative change
+    // mask cannot require a call update. Full replacements may change calls.
+    let replacing = replacement.len != 0
+    let refresh = replacing && a.slots[index(a, census_key(), a.bodies.len)].live
+    let start = copy a.census_work
+    let old_sites = if refresh then a.graph.outgoing[f].targets.len else 0
+    var targets = List[int]()
+    if replacing {
         let next = (mut replacement).pop() else { fail(mut a, "missing replacement"); return }
+        targets = checked_sites(mut a, next, f, refresh)
+        if a.failure != "" { return }
         m.functions[f] = next
     }
     for e in edits {
@@ -68,7 +66,14 @@ fn install(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[E
     a.work.commits += 1
     if a.verify { check_preserved(mut a, m, d, f) }
     invalidate(mut a, d, f, d.invalidates)
-    update_calls(mut a, m.functions[f], f, d.invalidates)
+    let new_sites = targets.len
+    if refresh { update_calls(mut a, f, take targets) }
+    if a.verify {
+        let n = if replacing then evaluate(mut a, m, size_key(), f, -1, true) else 0
+        check_census_budget(mut a, f, n, old_sites, new_sites, refresh, start)
+        // A later query may never come. Check the newly published answer now.
+        if refresh { let _ = answer(mut a, m, census_key(), m.functions.len) }
+    }
 }
 
 // Bind analysis requests to direct calls in this body. Even the callee ID
