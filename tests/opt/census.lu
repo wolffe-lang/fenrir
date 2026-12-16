@@ -136,7 +136,7 @@ pub fn commit_probe(oracle: bool) -> int {
     var next = sequence([2, 1, 2, 2])
     replace_body(mut a, mut m, d, 2, take next)
     if oracle {
-        if a.failure != "graph-test: oracle direct-calls subject=3" { return 62 }
+        if a.failure != "graph-test: oracle direct-calls subject=3" { print("unexpected result: {a.failure}"); return 62 }
         return 0
     }
     let w = copy a.census_work

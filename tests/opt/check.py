@@ -193,9 +193,9 @@ fn main() -> int {
         name = f'census-commit-{case}'
         if result.returncode:
             failures.append(name)
-            print(f'FAIL {name}: exit={result.returncode} {result.stdout.strip()} {result.stderr.strip()}', flush=True)
+            print(f'FAIL {name} exit={result.returncode} {result.stdout.strip()} {result.stderr.strip()}'.rstrip(), flush=True)
         else:
-            print(f'PASS {name} {result.stdout.strip()}', flush=True)
+            print(f'PASS {name} {result.stdout.strip()}'.rstrip(), flush=True)
     if failures:
         sys.exit(1)
     return exe

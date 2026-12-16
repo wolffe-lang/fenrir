@@ -70,9 +70,9 @@ fn install(mut a: Manager, mut m: fir.Module, d: Contract, f: int, edits: List[E
     if refresh { update_calls(mut a, f, take targets) }
     if a.verify {
         let n = if replacing then evaluate(mut a, m, size_key(), f, -1, true) else 0
-        check_census_budget(mut a, f, n, old_sites, new_sites, refresh, start)
         // A later query may never come. Check the newly published answer now.
         if refresh { let _ = answer(mut a, m, census_key(), m.functions.len) }
+        check_census_budget(mut a, f, n, old_sites, new_sites, refresh, start)
     }
 }
 
