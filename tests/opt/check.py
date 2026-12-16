@@ -88,7 +88,7 @@ def invoke(source, mode):
 
 def scaling(base):
     results = {}
-    exe = None
+    exe = probes(base)
     for row in ('S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'):
         previous = None
         for size in SIZES:
@@ -97,14 +97,12 @@ def scaling(base):
             assert invoke(source, 'fresh')[0] == fir, (row, size, 'fresh')
             if row not in ('S2', 'S3'):
                 assert work['edits'] >= size, (row, size, work)
-            if exe is None:
-                exe = probes(base)
             snapshot = source.with_suffix('.fir')
             snapshot.write_bytes(fir)
             replay = subprocess.run([exe, snapshot], capture_output=True, check=True, timeout=30)
             changes = tuple(map(int, replay.stdout.split()))
             f, n, c = work['runs'], work['instructions'], work['sites']
-            assert changes == (1, n, 2*f, n + f, c, n + f), (row, size, 'census replay', changes, work)
+            assert changes == (1, n, 2*f, c, c, n + f), (row, size, 'census replay', changes, work)
             work.update(zip(('replay_scans', 'replay_visits', 'replay_updates', 'replay_rescanned', 'replay_subtracted', 'replay_checked'), changes))
             print('fold-not', row, size, json.dumps(work), f'wall={elapsed:.6f}', flush=True)
             if previous:
@@ -178,6 +176,7 @@ def probes(base):
 fn main() -> int {
     let args = env_args()
     if args.len == 1 { return opt.replay(args[0]) }
+    if args.len == 2 && args[0] == "commit" { return opt.commit_probe(args[1] == "oracle") }
     if args.len == 2 { return opt.graph_probes() }
     opt.probes()
 }
@@ -188,6 +187,17 @@ fn main() -> int {
                    check=True, env=env, timeout=120)
     subprocess.run([exe], check=True, timeout=10)
     print('PASS optimizer manager probes')
+    failures = []
+    for case in ('work', 'oracle'):
+        result = subprocess.run([exe, 'commit', case], text=True, capture_output=True, timeout=10)
+        name = f'census-commit-{case}'
+        if result.returncode:
+            failures.append(name)
+            print(f'FAIL {name}: exit={result.returncode} {result.stdout.strip()} {result.stderr.strip()}', flush=True)
+        else:
+            print(f'PASS {name} {result.stdout.strip()}', flush=True)
+    if failures:
+        sys.exit(1)
     return exe
 
 

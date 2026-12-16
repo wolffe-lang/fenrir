@@ -54,7 +54,7 @@ fn graph_edits(mode: str, reverse: bool) -> int {
     if a.failure != "" { return 41 }
     if mode == "fresh" {
         if a.census_work.builds != a.work.queries || a.census_work.updates != 0 { return 42 }
-    } else if a.census_work.builds != 1 || a.census_work.updates != 4 || a.census_work.subtracted != 6 || a.census_work.rescanned != 11 { return 43 }
+    } else if a.census_work.builds != 1 || a.census_work.updates != 4 || a.census_work.subtracted != 6 || a.census_work.rescanned != 6 { return 43 }
     fir.verify(m) else |_| { return 44 }
     0
 }
@@ -122,5 +122,35 @@ pub fn replay(path: str) -> int {
     if a.failure != "" { return 55 }
     let w = copy a.census_work
     print("{w.builds} {w.visits} {w.updates} {w.rescanned} {w.subtracted} {w.checked}")
+    0
+}
+
+/// Inspect publication itself, before a later read could repair the result.
+pub fn commit_probe(oracle: bool) -> int {
+    var m = fir.Module { blobs: ["graph"], sites: [fir.Site { file: 0, line: 1, column: 1 }], shapes: List[fir.Shape](),
+        functions: [tiny("const", 0, 1), tiny("call", 1, 2), tiny("call", 1, 2)] }
+    let d = graph_contract()
+    var a = manager(m.functions.len, if oracle then "verify" else "on", d.name)
+    if whole_read(mut a, m, d, census_key()) != 2 { return 61 }
+    if oracle { a.graph.outgoing[1].unique[0] = 2 }
+    var next = sequence([2, 1, 2, 2])
+    replace_body(mut a, mut m, d, 2, take next)
+    if oracle {
+        if a.failure != "graph-test: oracle direct-calls subject=3" { return 62 }
+        return 0
+    }
+    let w = copy a.census_work
+    print("builds={w.builds} bodies={w.bodies} visits={w.visits} updates={w.updates} checked={w.checked} subtracted={w.subtracted} rescanned={w.rescanned}")
+    if a.failure != "" || w.builds != 1 || w.bodies != 3 || w.visits != 6 || w.updates != 1 ||
+        w.checked != 5 || w.subtracted != 1 || w.rescanned != 4 { return 63 }
+    let id = index(a, census_key(), 3)
+    if !a.slots[id].live || a.slots[id].value != 5 || !same_ids(a.graph.counts, [0, 2, 3]) ||
+        !same_ids(a.graph.outgoing[2].unique, [2, 1]) || !same_ids(a.graph.outgoing[2].targets, [2, 1, 2, 2]) { return 64 }
+    // A rejected suffix cannot publish even the valid prefix.
+    var bad = sequence([1, 3])
+    replace_body(mut a, mut m, d, 2, take bad)
+    if a.failure != "graph-test: invalid call target function=2" || a.census_work.updates != 1 ||
+        !same_ids(a.graph.counts, [0, 2, 3]) || !same_ids(a.graph.outgoing[2].targets, [2, 1, 2, 2]) ||
+        m.functions[2].blocks[0].code.len != 5 { return 65 }
     0
 }
