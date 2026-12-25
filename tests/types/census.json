@@ -61,10 +61,6 @@
    9
   ],
   [
-   "prelude `env_args`",
-   9
-  ],
-  [
    "`scope`",
    8
   ],
@@ -133,7 +129,15 @@
    3
   ],
   [
+   "prelude `os_cwd`",
+   3
+  ],
+  [
    "prelude `os_random`",
+   3
+  ],
+  [
+   "prelude `worker`",
    3
   ],
   [
@@ -157,7 +161,7 @@
    2
   ],
   [
-   "prelude `os_cwd`",
+   "prelude `net_adopt_listener`",
    2
   ],
   [
@@ -237,6 +241,10 @@
    1
   ],
   [
+   "method `main`",
+   1
+  ],
+  [
    "method `starts_with`",
    1
   ],
@@ -254,6 +262,10 @@
   ],
   [
    "prelude `env_arg0`",
+   1
+  ],
+  [
+   "prelude `env_args_bytes`",
    1
   ],
   [
@@ -294,10 +306,6 @@
   ],
   [
    "prelude `fs_read_at`",
-   1
-  ],
-  [
-   "prelude `fs_read_text`",
    1
   ],
   [
@@ -441,10 +449,6 @@
    1
   ],
   [
-   "prelude `worker`",
-   1
-  ],
-  [
    "std.list `frob`",
    1
   ],
@@ -478,18 +482,18 @@
   ]
  ],
  "counts": {
-  "core": 519,
+  "core": 521,
   "files": 1409,
-  "named-difference": 0,
+  "named-difference": 1,
   "named-refusal": 2,
   "oracle-refused": 257,
   "oracle-refused-fenrir-accepts": 112,
   "oracle-refused-same-code": 145,
-  "out-of-core": 591,
+  "out-of-core": 588,
   "out-of-core-classified-by-node": 517,
   "out-of-core-f0001": 544,
   "out-of-core-refused-like-oracle": 15,
-  "out-of-core-same-construct-and-site": 464,
+  "out-of-core-same-construct-and-site": 470,
   "syntax-refused": 40
  },
  "format": 1,
@@ -7223,27 +7227,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    15,
-    13
-   ],
-   "blockers": [
-    [
-     "other:prelude `env_args`",
-     15,
-     13
-    ],
-    [
-     "unknown:`len`",
-     15,
-     24
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "prelude `env_args`",
+   "construct": null,
    "file": "corpus/faults/cast_narrow_width_trap.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -7682,37 +7671,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    23,
-    16
-   ],
-   "blockers": [
-    [
-     "other:prelude `env_args`",
-     23,
-     16
-    ],
-    [
-     "unknown:index",
-     24,
-     13
-    ],
-    [
-     "unknown:method `to_int`",
-     24,
-     13
-    ],
-    [
-     "unknown:rendering",
-     33,
-     18
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "named-difference",
    "code": null,
-   "construct": "prelude `env_args`",
+   "construct": null,
    "file": "corpus/faults/stack_overflow.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -8040,24 +8004,19 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     35,
-     19
-    ],
-    [
      "other:prelude `fs_read_bytes`",
      36,
      16
     ],
     [
-     "unknown:rendering",
-     37,
-     12
-    ],
-    [
      "unknown:`len`",
      37,
      30
+    ],
+    [
+     "unknown:rendering",
+     37,
+     49
     ],
     [
      "unknown:index",
@@ -8251,11 +8210,6 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     50,
-     16
-    ],
-    [
      "other:prelude `fs_remove`",
      67,
      5
@@ -8412,11 +8366,6 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     40,
-     16
-    ],
-    [
      "other:prelude `fs_remove`",
      44,
      5
@@ -8444,27 +8393,12 @@
   },
   {
    "ast": 0,
-   "at": [
-    16,
-    16
-   ],
-   "blockers": [
-    [
-     "other:prelude `fs_read_text`",
-     16,
-     16
-    ],
-    [
-     "unknown:rendering",
-     17,
-     21
-    ]
-   ],
-   "cls": "out-of-core",
+   "at": null,
+   "blockers": [],
+   "cls": "core",
    "code": null,
-   "construct": "prelude `fs_read_text`",
+   "construct": null,
    "file": "corpus/fs/error_row.lu",
-   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
@@ -8572,16 +8506,6 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     41,
-     15
-    ],
-    [
-     "unknown:rendering",
-     42,
-     42
-    ],
-    [
      "other:prelude `os_error`",
      44,
      39
@@ -8600,6 +8524,11 @@
      "unknown:index",
      51,
      19
+    ],
+    [
+     "unknown:rendering",
+     54,
+     20
     ],
     [
      "other:prelude `fs_exists`",
@@ -8663,11 +8592,6 @@
      "other:prelude `fs_rename`",
      54,
      5
-    ],
-    [
-     "other:prelude `fs_read_text`",
-     61,
-     62
     ],
     [
      "other:prelude `fs_stat`",
@@ -8871,11 +8795,6 @@
      17
     ],
     [
-     "other:prelude `fs_read_text`",
-     50,
-     23
-    ],
-    [
      "other:prelude `fs_close`",
      58,
      5
@@ -8982,11 +8901,6 @@
      "other:prelude `fs_lstat`",
      132,
      19
-    ],
-    [
-     "other:prelude `fs_read_text`",
-     133,
-     23
     ],
     [
      "unknown:rendering",
@@ -9377,24 +9291,14 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     15,
-     16
-    ],
-    [
-     "unknown:rendering",
-     16,
-     18
-    ],
-    [
-     "unknown:method `trim`",
-     16,
-     19
-    ],
-    [
      "other:prelude `fs_remove`",
      17,
      5
+    ],
+    [
+     "unknown:rendering",
+     18,
+     18
     ],
     [
      "other:prelude `fs_exists`",
@@ -28335,20 +28239,10 @@
   {
    "ast": 0,
    "at": [
-    41,
-    16
+    49,
+    17
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     41,
-     16
-    ],
-    [
-     "unknown:`for` iteration",
-     43,
-     5
-    ],
     [
      "other:prelude `net_adopt_listener`",
      49,
@@ -28432,7 +28326,7 @@
     17,
     "prelude `net_adopt_listener`"
    ],
-   "construct": "prelude `env_args`",
+   "construct": "prelude `net_adopt_listener`",
    "file": "corpus/net/accept_race.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -28831,20 +28725,10 @@
   {
    "ast": 0,
    "at": [
-    29,
-    16
+    37,
+    17
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     29,
-     16
-    ],
-    [
-     "unknown:`for` iteration",
-     31,
-     5
-    ],
     [
      "other:prelude `net_adopt_listener`",
      37,
@@ -28918,7 +28802,7 @@
     17,
     "prelude `net_adopt_listener`"
    ],
-   "construct": "prelude `env_args`",
+   "construct": "prelude `net_adopt_listener`",
    "file": "corpus/net/inherit_listener.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -29833,15 +29717,10 @@
   {
    "ast": 0,
    "at": [
-    10,
+    11,
     16
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     10,
-     16
-    ],
     [
      "other:prelude `env_args_bytes`",
      11,
@@ -29860,7 +29739,7 @@
     16,
     "prelude `env_args_bytes`"
    ],
-   "construct": "prelude `env_args`",
+   "construct": "prelude `env_args_bytes`",
    "file": "corpus/os/args_bytes.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -29871,24 +29750,19 @@
   {
    "ast": 0,
    "at": [
-    14,
-    16
+    16,
+    13
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     14,
-     16
-    ],
-    [
-     "unknown:`len`",
-     15,
-     24
-    ],
     [
      "other:prelude `os_cwd`",
      16,
      13
+    ],
+    [
+     "unknown:`len`",
+     17,
+     16
     ]
    ],
    "cls": "out-of-core",
@@ -29898,7 +29772,7 @@
     13,
     "prelude `os_cwd`"
    ],
-   "construct": "prelude `env_args`",
+   "construct": "prelude `os_cwd`",
    "file": "corpus/os/args_cwd.lu",
    "oracle": "accepted",
    "oracle_at": null,
@@ -29934,19 +29808,14 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     31,
+     "unknown:method `ends_with`",
+     34,
      16
     ],
     [
      "unknown:rendering",
-     32,
-     26
-    ],
-    [
-     "unknown:method `ends_with`",
-     34,
-     16
+     35,
+     27
     ],
     [
      "other:prelude `fs_exists`",
@@ -31120,51 +30989,6 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     59,
-     16
-    ],
-    [
-     "unknown:`for` iteration",
-     62,
-     5
-    ],
-    [
-     "unknown:method `split`",
-     62,
-     17
-    ],
-    [
-     "unknown:method `starts_with`",
-     63,
-     12
-    ],
-    [
-     "unknown:method `bytes`",
-     64,
-     23
-    ],
-    [
-     "unknown:method `replace`",
-     64,
-     23
-    ],
-    [
-     "unknown:method `trim`",
-     64,
-     23
-    ],
-    [
-     "unknown:`len`",
-     68,
-     28
-    ],
-    [
-     "unknown:index",
-     69,
-     29
-    ],
-    [
      "other:prelude `os_signal_realtime`",
      88,
      14
@@ -31173,6 +30997,11 @@
      "other:prelude `os_signal_text`",
      98,
      21
+    ],
+    [
+     "unknown:`len`",
+     99,
+     32
     ]
    ],
    "cls": "out-of-core",
@@ -31651,19 +31480,9 @@
      5
     ],
     [
-     "other:prelude `fs_read_text`",
-     23,
-     16
-    ],
-    [
      "other:prelude `fs_remove`",
      24,
      5
-    ],
-    [
-     "unknown:`len`",
-     25,
-     38
     ]
    ],
    "cls": "out-of-core",
@@ -31707,11 +31526,6 @@
      "other:prelude `fs_read_dir`",
      32,
      17
-    ],
-    [
-     "other:prelude `fs_read_text`",
-     33,
-     20
     ],
     [
      "unknown:rendering",
@@ -32241,15 +32055,10 @@
   {
    "ast": 0,
    "at": [
-    13,
-    16
+    14,
+    12
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     13,
-     16
-    ],
     [
      "unknown:method `main`",
      14,
@@ -32267,7 +32076,7 @@
     14,
     12
    ],
-   "construct": "prelude `env_args`",
+   "construct": "method `main`",
    "file": "corpus/resolve/module_unimported/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -32515,15 +32324,10 @@
   {
    "ast": 0,
    "at": [
-    16,
-    16
+    17,
+    12
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     16,
-     16
-    ],
     [
      "other:prelude `worker`",
      17,
@@ -32542,7 +32346,7 @@
     12,
     "prelude `worker`"
    ],
-   "construct": "prelude `env_args`",
+   "construct": "prelude `worker`",
    "file": "corpus/resolve/stand_in_unimported/main.lu",
    "oracle": "refused",
    "oracle_at": [
@@ -41551,15 +41355,10 @@
   {
    "ast": 0,
    "at": [
-    12,
-    16
+    13,
+    12
    ],
    "blockers": [
-    [
-     "other:prelude `env_args`",
-     12,
-     16
-    ],
     [
      "other:prelude `worker`",
      13,
@@ -41578,7 +41377,7 @@
     12,
     "prelude `worker`"
    ],
-   "construct": "prelude `env_args`",
+   "construct": "prelude `worker`",
    "file": "corpus/typecheck/stand_in_undefined_receiver.lu",
    "oracle": "refused",
    "oracle_at": [

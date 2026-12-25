@@ -2,13 +2,13 @@
  "counts": {
   "classified-by-node": 517,
   "fenrir-site-not-a-blocker": 7,
-  "listed": 53,
+  "listed": 47,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
   "name": 14,
-  "site": 39
+  "site": 33
  },
  "format": 1,
  "name_pairs": [
@@ -558,22 +558,6 @@
   },
   {
    "fenrir": [
-    "prelude `net_adopt_listener`",
-    49,
-    17
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/net/accept_race.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `env_args`",
-    41,
-    16
-   ]
-  },
-  {
-   "fenrir": [
     "`scope`",
     13,
     5
@@ -590,22 +574,6 @@
   },
   {
    "fenrir": [
-    "prelude `net_adopt_listener`",
-    37,
-    17
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/net/inherit_listener.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `env_args`",
-    29,
-    16
-   ]
-  },
-  {
-   "fenrir": [
     "`scope`",
     20,
     5
@@ -618,38 +586,6 @@
     "prelude `net_listen`",
     18,
     15
-   ]
-  },
-  {
-   "fenrir": [
-    "prelude `env_args_bytes`",
-    11,
-    16
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/os/args_bytes.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `env_args`",
-    10,
-    16
-   ]
-  },
-  {
-   "fenrir": [
-    "prelude `os_cwd`",
-    16,
-    13
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/os/args_cwd.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `env_args`",
-    14,
-    16
    ]
   },
   {
@@ -698,22 +634,6 @@
     "prelude `os_spawn_fds`",
     18,
     13
-   ]
-  },
-  {
-   "fenrir": [
-    "prelude `worker`",
-    17,
-    12
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/resolve/stand_in_unimported/main.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `env_args`",
-    16,
-    16
    ]
   },
   {
@@ -874,22 +794,6 @@
     "unresolved name",
     16,
     34
-   ]
-  },
-  {
-   "fenrir": [
-    "prelude `worker`",
-    13,
-    12
-   ],
-   "fenrir_site_is_a_blocker": true,
-   "file": "corpus/typecheck/stand_in_undefined_receiver.lu",
-   "kind": "site",
-   "member": false,
-   "model": [
-    "prelude `env_args`",
-    12,
-    16
    ]
   }
  ],
