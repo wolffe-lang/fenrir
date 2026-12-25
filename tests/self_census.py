@@ -22,16 +22,16 @@ spawning the assembler, its arguments). Everything else of its source is in the 
    Each equals the real fenrir's.
    Steps 1 and 2 keep all 20 stubbed, so the whole source still lowers and assembles.
 
-With --native (Linux, the backend's `self-native` part) each smoke but the file one gets its own copy with all 20
-names stubbed (native code refuses the host builtins until wolf-lang#1273), `env_args` answering the smoke's
-arguments and `fs_read_text` in front and types its program (for the sixth, 20 functions of 40 statements); each is built with `fenrir build`, so fenrir's
-whole source is assembled and linked, and each executable runs in place of the interpreter; steps 1 and 2 are
-ci/check's and are not repeated. Each smoke is three rows:
-- self-native-build-NAME: the build exits 0 (time and fenrir's own peak printed);
-- self-native-units-NAME: its unit report (FENRIR_UNIT_REPORT=1) holds 80 to 110 units of whole functions in
+With --native (Linux, the backend's `self-native` part) one copy keeps `env_args` and `fs_read_text` real, the two
+host builtins native code calls (`[abi.native.host]`), and stubs the other 18. `fenrir build` assembles and links it, so
+fenrir's whole source is built, and that one executable runs every smoke in place of the interpreter, with the smoke's
+own arguments, reading its input from disk (the sixth's program is 20 functions of 40 statements here); steps 1 and 2
+are ci/check's and are not repeated. The rows:
+- self-native-build: the build exits 0 (time and fenrir's own peak printed);
+- self-native-units: its unit report (FENRIR_UNIT_REPORT=1) holds 80 to 110 units of whole functions in
   order, none over 20,000 lines, and a unit whose functions pass the 10,000-line target holds one function alone;
-- self-native-smoke-NAME: the executable's exit, stdout and stderr equal the real fenrir's.
-A build that fails stops the leg: each later row is a FAIL that says it did not run.
+- self-native-smoke-NAME, one a smoke: the executable's exit, stdout and stderr equal the real fenrir's.
+A failed build stops the leg: each later row is a FAIL that says it did not run.
 
   self_census.py --compiler FENRIR --out DIR [--native]
 """
@@ -51,8 +51,9 @@ PROGRAM = 'fn main() {\n    let x = [1, 2, 3]\n    print("{x.len} \\u{e9}")\n}\n
 PLAIN = {'str': '""', 'int': '0', 'bool': 'false', '()': ''}
 STUB = 'zz_host_stubs.lu'
 # The host builtins the interpreter reads through its own runtime (FIR edition 9's `host`); every other host name,
-# and these too wherever a copy must build natively, is stubbed.
+# is stubbed, and so are the two of these native code cannot call wherever a copy must build natively.
 HOST_READ = ('env_args', 'fs_read_bytes', 'fs_read_dir', 'fs_read_text')
+HOST_NATIVE = ('env_args', 'fs_read_text')
 # The fifth smoke's input, fenrir's own source, pinned by digest so a later edit cannot change what it compares
 # without saying so; and the bound on the interpreter's charge for it, against the smokes' 1 GiB budget.
 CHECK_SOURCE = 'src/types/check.lu'
@@ -130,11 +131,7 @@ def plain(result):
     return None
 
 
-def literal(text):
-    return '"' + text.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('{', '{{').replace('}', '}}') + '"'
-
-
-def stubbed_copy(dest, args=None, program=None, real=()):
+def stubbed_copy(dest, real=()):
     """Copy src/ to dest and add the stub files, stubbing every host name a module calls but those in `real`;
     answers {module: [names]}."""
     if dest.exists():
@@ -153,10 +150,6 @@ def stubbed_copy(dest, args=None, program=None, real=()):
             body = plain(result)
             if body is None:
                 raise SystemExit(f'FAIL self-census no plain value for {n} -> {result}')
-            if n == 'env_args' and args is not None:
-                body = '[' + ', '.join(literal(a) for a in args) + ']'
-            if n == 'fs_read_text' and program is not None and d.name in ('front', 'types'):
-                body = literal(program)
             head = f'fn {n}(' + ', '.join(f'a{i}: {p}' for i, p in enumerate(params)) + f') -> {result} {{'
             lines += [head] + ([f'    {body}'] if body else []) + ['}']
         (d / STUB).write_text('\n'.join(lines) + '\n')
@@ -195,13 +188,10 @@ def measured(argv, cwd, stdout=subprocess.DEVNULL, env=None):
     return p.returncode, time.time() - t, peak, err.decode(errors='replace')
 
 
-def smoke_list(fenrir):
-    """(name, the copy's arguments, the copy's program text or None, the real fenrir's argv) for each smoke."""
-    smokes = [('version', ['--version'], None, [fenrir, '--version'])]
-    for view in ('tokens', 'ast', 'typed'):
-        smokes.append((view, [f'--emit={view}', 'probe.lu'], PROGRAM, [fenrir, f'--emit={view}', 'probe.lu']))
-    smokes.append(('lower', ['--emit=fir', 'fixture.lu'], LOWER, [fenrir, '--emit=fir', 'fixture.lu']))
-    return smokes
+def smoke_list():
+    """(name, the smoke's arguments) for each smoke but the file one."""
+    return ([('version', ['--version'])] + [(view, [f'--emit={view}', 'probe.lu']) for view in ('tokens', 'ast', 'typed')]
+            + [('lower', ['--emit=fir', 'fixture.lu'])])
 
 
 def units_problems(err):
@@ -232,39 +222,33 @@ def native(fenrir, out):
     (probe / 'lower' / 'fixture.lu').write_text(NATIVE_LOWER)
     env = {k: v for k, v in os.environ.items() if not k.startswith('FENRIR_UNIT_')}
     env['FENRIR_UNIT_REPORT'] = '1'
-    failures, stopped = 0, None
-    for name, args, program, real in smoke_list(fenrir):
-        rows = [f'self-native-{row}-{name}' for row in ('build', 'units', 'smoke')]
-        if stopped:
-            for row in rows:
-                print(f'FAIL {row}: not run, the {stopped} build failed', flush=True)
-            failures += len(rows)
-            continue
-        copy = out / name / 'src'
-        stubbed_copy(copy, args, NATIVE_LOWER if name == 'lower' else program)
-        if not checked(copy, name):
-            failures += 1
-            continue
-        built = out / name / f'fenrir-{name}'
-        code, secs, peak, err = measured([fenrir, 'build', 'main.lu', '-o', built], copy, env=env)
-        (out / name / 'build.stderr').write_text(err)
-        other = [line for line in err.splitlines() if not line.startswith('UNIT')]
-        print(('PASS' if code == 0 else 'FAIL') + f' {rows[0]} exit={code} secs={secs:.0f} peak_mb={peak}'
-              + ('' if code == 0 else f': {" | ".join(other[-3:])[:400]!r}'), flush=True)
-        if code != 0:
-            for row in rows[1:]:
-                print(f'FAIL {row}: not run, its build failed', flush=True)
-            failures += len(rows)
-            stopped = name
-            continue
-        found, big = units_problems(err)
-        print(('FAIL' if found else 'PASS') + f' {rows[1]} ' + (', '.join(found) if found else
-              f'{err.count("UNIT ")} units, the largest {big[2]} lines (functions {big[0]}-{big[1]})'), flush=True)
-        failures += bool(found)
+    smokes = smoke_list() + [('file', ['--emit=tokens', str(ROOT / CHECK_SOURCE)])]
+    copy, built, failures = out / 'copy' / 'src', out / 'copy' / 'fenrir-native', 0
+    stubs = stubbed_copy(copy, real=HOST_NATIVE)
+    print(f'self-native copy: {len({n for v in stubs.values() for n in v})} host names stubbed, '
+          f'{" ".join(HOST_NATIVE)} real', flush=True)
+    if not checked(copy, 'native'):
+        return 1
+    code, secs, peak, err = measured([fenrir, 'build', 'main.lu', '-o', built], copy, env=env)
+    (out / 'copy' / 'build.stderr').write_text(err)
+    other = [line for line in err.splitlines() if not line.startswith('UNIT')]
+    print(('PASS' if code == 0 else 'FAIL') + f' self-native-build exit={code} secs={secs:.0f} peak_mb={peak}'
+          + ('' if code == 0 else f': {" | ".join(other[-3:])[:400]!r}'), flush=True)
+    if code != 0:
+        rows = ['self-native-units'] + [f'self-native-smoke-{name}' for name, _ in smokes]
+        for row in rows:
+            print(f'FAIL {row}: not run, the build failed', flush=True)
+        print(f'self-native: {len(rows) + 1} failed', flush=True)
+        return 1
+    found, big = units_problems(err)
+    print(('FAIL' if found else 'PASS') + ' self-native-units ' + (', '.join(found) if found else
+          f'{err.count("UNIT ")} units, the largest {big[2]} lines (functions {big[0]}-{big[1]})'), flush=True)
+    failures += bool(found)
+    for name, args in smokes:
         t = time.time()
-        r = subprocess.run([str(built)], cwd=smoke_dir(probe, name), capture_output=True, timeout=600)
+        r = subprocess.run([str(built), *args], cwd=smoke_dir(probe, name), capture_output=True, timeout=600)
         took = time.time() - t
-        want = subprocess.run([str(a) for a in real], cwd=smoke_dir(probe, name), capture_output=True, timeout=300)
+        want = subprocess.run([str(fenrir), *args], cwd=smoke_dir(probe, name), capture_output=True, timeout=300)
         ok = want.returncode == 0 and (r.returncode, r.stdout, r.stderr) == (0, want.stdout, want.stderr)
         detail = f'({len(want.stdout.splitlines())} lines) secs={took:.1f}'
         if not ok:
@@ -273,7 +257,7 @@ def native(fenrir, out):
             detail += (f': exit {r.returncode}, wanted {want.returncode}; first difference at line {k + 1}: '
                        f'native {mine[k] if k < len(mine) else None!r}, real {theirs[k] if k < len(theirs) else None!r}; '
                        f'native stderr {r.stderr[-200:]!r}')
-        print(('PASS' if ok else 'FAIL') + f' {rows[2]} {detail}', flush=True)
+        print(('PASS' if ok else 'FAIL') + f' self-native-smoke-{name} {detail}', flush=True)
         failures += not ok
     print(f'self-native: {failures} failed', flush=True)
     return 1 if failures else 0
@@ -337,14 +321,12 @@ def main():
           + ('' if pinned else f', pinned {CHECK_SHA256}: check the file smoke against the change, then pin the new digest'),
           flush=True)
     failures += not pinned
-    smokes = [(name, args, real) for name, args, _, real in smoke_list(fenrir)]
-    smokes.append(('file', ['--emit=tokens', str(source)], [fenrir, '--emit=tokens', str(source)]))
-    for name, args, real in smokes:
+    for name, args in smoke_list() + [('file', ['--emit=tokens', str(source)])]:
         report, costs = out / 'smoke' / f'{name}.outcome', out / 'smoke' / f'{name}.costs'
         r = subprocess.run([str(fenrir), 'interpret', str(fir_path), '--steps', '400000000', '--bytes', str(SMOKE_BYTES),
                             '--report', str(report), '--costs', str(costs), '--', *args],
                            cwd=smoke_dir(probe, name), capture_output=True, timeout=600)
-        want = subprocess.run([str(a) for a in real], cwd=smoke_dir(probe, name), capture_output=True, timeout=300)
+        want = subprocess.run([str(fenrir), *args], cwd=smoke_dir(probe, name), capture_output=True, timeout=300)
         outcome = report.read_text() if report.is_file() else None
         record = costs.read_text() if costs.is_file() else ''
         charged, stepped = re.search(r'^bytes (\d+)$', record, re.M), re.search(r'^steps (\d+)$', record, re.M)
