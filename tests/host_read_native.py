@@ -21,7 +21,7 @@ standard error, empty but for a trap; every answer is what wolf 0.2.42 (`wolf ru
 
   host_read_native.py --compiler FENRIR --out DIR [--engine fir|asm|native] [--reference] [--only ROW]
 
-Cost: twelve small programs, each compiled once and run (or built and run) once; seconds.
+Cost: fourteen small programs, each compiled once and run (or built and run) once; seconds.
 """
 import argparse
 import json
@@ -59,6 +59,12 @@ REFUSED = {
     'fs_read_dir': 'fn main() {\n    print("{env_args().len}")\n    let n = fs_read_dir("tree") else |_| { return }\n'
                    '    print("{n.len}")\n}\n',
 }
+# The text's bytes are the process root's ([mem.region.create.3]'s host producers, [abi.native.host.fs_read_text]), so
+# they outlive the region the read stands in; the arguments' list is the ambient region's, so it leaves by a copy.
+TEXT_OUTWARD = ('fn main() {\n    var keep = ""\n    region r {\n        let t = fs_read_text("data.txt") else |_| { "" }\n'
+                '        keep = t\n    }\n    print("{keep.len} [{keep}]")\n}\n')
+ARGS_OUTWARD = ('fn main() {\n    var keep = List[str]()\n    region r {\n        let a = env_args()\n'
+                '        keep = copy a\n    }\n    print("{keep.len} [{keep[0]}]")\n}\n')
 UTF8_TRAP = 'argument {n} is not UTF-8; read it with env_args_bytes()'
 
 # (row, builtin, source, arguments as bytes, status, standard output, the argv index a trap names or None)
@@ -74,7 +80,11 @@ ROWS = [
     ('args-empty', 'env_args', ARGS, [b'', 'é'.encode()], 0, 'start\n2\n[]\n[é]\n', None),
     ('args-utf8', 'env_args', ARGS, [b'\xff'], 134, 'start\n', 1),
     ('args-utf8-second', 'env_args', ARGS, [b'ok', b'a\xffb'], 134, 'start\n', 2),
+    ('text-outward', 'fs_read_text', TEXT_OUTWARD, [], 0, '12 [héllo\nwolf\n]\n', None),
+    ('args-outward', 'env_args', ARGS_OUTWARD, [b'one', b'two'], 0, '2 [one]\n', None),
 ]
+# Where lupin 0.1.63 answers otherwise than the specification and wolf, its answer (verdict, output).
+LUPIN_DIFFERS = {'text-outward': ('trap(region-fault)', '')}
 # A write-only kernel setting: Linux refuses its read (EACCES) by its mode bits alone, whoever asks, where a mode 000
 # file is readable to root. Only a Linux host has it, so the row belongs to the native engine.
 NATIVE_ROWS = [
@@ -135,8 +145,10 @@ def reference(out, rows):
         said = (seen.get('stdout_inline') or '').encode()
         want = 'exit(0)' if index is None else 'trap(argument-utf8)'
         message = None if index is None else UTF8_TRAP.format(n=index)
-        ok = answer_ok(wolf.returncode, wolf.stdout, wolf.stderr, row, index) and seen.get('verdict') == want \
-            and said == row[5].encode() and seen.get('trap_message') == message
+        told = seen.get('trap_message') == message and (seen.get('verdict'), said) == (want, row[5].encode())
+        if name in LUPIN_DIFFERS:
+            told = (seen.get('verdict'), said.decode(errors='replace')) == LUPIN_DIFFERS[name]
+        ok = answer_ok(wolf.returncode, wolf.stdout, wolf.stderr, row, index) and told
         failures += verdict(f'reference-{name}', ok, f'wolf {wolf.returncode} {wolf.stdout[:120]!r} '
                             f'{trap_line(wolf.stderr)[:160]!r}; lupin {seen.get("verdict")} {said[:120]!r}')
     return failures
