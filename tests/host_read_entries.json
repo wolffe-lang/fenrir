@@ -1,4 +1,25 @@
 {
-  "about": "The runtime entries fenrir's native code may call for the host read builtins, one per builtin, each with the published specification anchor and revision that give its C prototype, its result layout and its failure convention (notes/fn16-native-host-reads.md). tests/host_read_native.py's `entries` row fails while this table does not list exactly env_args and fs_read_text, and fails on any host-read entry the emitted assembly calls that it does not list. Empty until wolf-lang#1273 publishes the prototypes: an entry is never added from a symbol table, a disassembly or a probe.",
-  "entries": []
+  "about": "The runtime entries fenrir's native code may call for the host read builtins, one per builtin, each with the published specification anchor and revision that give its C prototype, its result layout and its failure convention (spec/04-abi.md at that wolf-lang revision, the v0.2.48 release). tests/host_read_native.py's `entries` row fails while this table does not list exactly env_args and fs_read_text, and fails on any host-read entry the emitted assembly calls that it does not list. An entry is never added from a symbol table, a disassembly or a probe.",
+  "entries": [
+    {
+      "builtin": "env_args",
+      "symbol": "__wolf_rt_host1_env_args",
+      "anchor": "abi.native.host.env_args",
+      "revision": "0962f61a369908a77fffa76163e9b9538c5e3355",
+      "abi": "wolf-abi-3",
+      "contract": "host1",
+      "since": "0.2.47",
+      "prototype": "wolf_list32 *__wolf_rt_host1_env_args(void)"
+    },
+    {
+      "builtin": "fs_read_text",
+      "symbol": "__wolf_rt_host1_fs_read_text",
+      "anchor": "abi.native.host.fs_read_text",
+      "revision": "0962f61a369908a77fffa76163e9b9538c5e3355",
+      "abi": "wolf-abi-3",
+      "contract": "host1",
+      "since": "0.2.47",
+      "prototype": "wolf_host1_text __wolf_rt_host1_fs_read_text(const uint8_t *path, int64_t path_len)"
+    }
+  ]
 }
