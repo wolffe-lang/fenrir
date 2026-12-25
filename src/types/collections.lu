@@ -291,7 +291,8 @@ fn grows_of(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, ma
     }
     if k == "Jump" && spell_of(s, first_of(s, n)) == "return" {
         let operand = next_of(s, first_of(s, n))
-        if operand >= 0 { values(s, mut r, mut c, operand, marks, mut g) }
+        let named = operand >= 0 && kind_of(s, operand) == "Call" && r.node_decl[operand] >= 0 && r.decls[r.node_decl[operand]].kind == "function"
+        if operand >= 0 && !named { values(s, mut r, mut c, operand, marks, mut g) }
     }
     var child = first_of(s, n)
     while child >= 0 { grows_of(s, mut r, mut c, child, marks, mut g); child = next_of(s, child) }
