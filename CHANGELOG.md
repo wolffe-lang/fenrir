@@ -1,5 +1,12 @@
 ## Unreleased
 
+- A bare tag raises wherever an expected row reaches it: as a `match` arm's
+  value (`0 => io`), in an assignment to a variable of a row type, and in the
+  branches and arms of a `!T` function's returned value. A plain arm can stand
+  beside a fallible one, and arms can have different rows, where the expected
+  row holds them all. A tag also wins over a function, a type or a prelude name
+  of its spelling in every such place, not only in a `return` operand and a tail.
+
 - Inside an arm, the name its pattern tests means what it means outside the
   `match` (fenrir#72): `io => { return io }` raises `io` where the function's row
   declares it, `io()` calls a function of that name, and a `!T` function's row
