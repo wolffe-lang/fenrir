@@ -11,7 +11,8 @@ use types
 //   1. a path from the binding whose value holds no list or map (`row[0]`, `row.len`, a `str` field), anywhere;
 //   2. the receiver of a reading method (`get`, `first`, `last`, `contains`, the `str` readers, ...);
 //   3. the iterated value of a `for`, and 4. the scrutinee of a `match`: their own bindings decide for themselves;
-//   5. a plain argument of a call to a fenrir function: the callee copies any parameter it moves or stores;
+//   5. a plain argument of a call to a fenrir function: the callee copies any parameter it moves or stores; or of a
+//      host builtin, which reads its arguments during the call and keeps none;
 //   6. the operand of `copy`, 7. an argument of `push`, 8. an element of a list literal: each copies its value;
 //   9. an interpolation hole, and a comparison operand;
 //   10. a simple immutable path alias's initializer, only when every use of the new declaration reads it.
@@ -107,11 +108,12 @@ fn call_reads(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int) -> b
         return true
     }
     let own_function = (kind_of(s, head) == "Name" || kind_of(s, head) == "Member") && callee >= 0 && t.decls[callee].kind == "function" && l.fn_map[callee] >= 0
+    let reader = own_function || (kind_of(s, head) == "Name" && types.host_builtin(t.node_decl[head]))
     if !reads_in(s, t, l, d, head, false) { return false }
     for a in children(s, args) {
         // A `mut` or `take` argument that is a path from the binding writes it or gives it away.
         if !plain_argument(s, a) && rooted_at(s, t, argument_expression(s, a), d) { return false }
-        if !reads_in(s, t, l, d, argument_expression(s, a), own_function && plain_argument(s, a)) { return false }
+        if !reads_in(s, t, l, d, argument_expression(s, a), reader && plain_argument(s, a)) { return false }
     }
     true
 }
