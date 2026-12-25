@@ -905,7 +905,7 @@ fn check_if_expected(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n
     let ats = solved(mut c, a)
     var joined: int = 0
     // Two results of which neither row holds the other are the expected result, as a `match`'s arms are.
-    if expected >= 0 && kind_is(c, bs, "result") && kind_is(c, ats, "result") && !within(c, row_of(c, bs), row_of(c, ats)) {
+    if expected < -1 && kind_is(c, bs, "result") && kind_is(c, ats, "result") && !within(c, row_of(c, bs), row_of(c, ats)) {
         joined = join_arm(mut c, r.decls, b, a, expected, value_site(s, other), value_site(s, yes))
     } else if kind_is(c, bs, "result") && !kind_is(c, ats, "result") { joined = accept(mut c, r.decls, a, b, value_site(s, yes), "the other branch of this `if` is") }
     else { joined = accept(mut c, r.decls, b, a, value_site(s, other), "the other branch of this `if` is") }
