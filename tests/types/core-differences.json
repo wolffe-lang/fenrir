@@ -1,6 +1,14 @@
 {
- "count": 0,
- "differences": [],
+ "count": 1,
+ "differences": [
+  {
+   "file": "corpus/faults/stack_overflow.lu",
+   "interpreter": "differs by the record compared, not by the run: traps `bounds` at 24:5 with no output, as the reference's recorded native run does",
+   "must_land": "a comparison that holds a `check: pass` row that traps against its recorded native run; it reads the declared-phase record, which carries neither the trap's site nor the output. Then the row joins the core",
+   "native": "differs by the record compared, not by the run: traps `bounds` at 24:5 with no output, as the reference's recorded native run does",
+   "unit": "tools/differlib.py fenrir_verdict"
+  }
+ ],
  "format": 1,
  "scope": "census rows fenrir types that differ from the reference on an engine until a named step lands; each is outside the core and the corpus selection (tools/censuslib.py named_differences). The count is held: adding an entry is a visible change that requires review."
 }
