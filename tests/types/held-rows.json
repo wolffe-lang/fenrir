@@ -1,7 +1,7 @@
 {
  "format": 1,
  "scope": "out-of-core rows fenrir compiles that no stage has admitted (tools/census, censuslib.held_rows)",
- "count": 3,
+ "count": 5,
  "held": [
   {
    "file": "corpus/faults/cast_narrow_width_trap.lu",
@@ -19,6 +19,18 @@
    "file": "corpus/fs/error_row.lu",
    "issue": "fenrir#44",
    "why": "fenrir types it since the host read builtins entered the core, and native code compiles it since the runtime's entries for env_args and fs_read_text were published (wolf-lang#1273); no stage admits it yet, because its verdicts on both engines are not recorded",
+   "answer": "accepted"
+  },
+  {
+   "file": "corpus/memory/byte_producers_ledger.lu",
+   "issue": "fenrir#44",
+   "why": "fenrir types it since the host builtins its own drivers call entered the core, but native code refuses them until their runtime entries are published (wolf-lang#1273), so no stage admits it yet",
+   "answer": "accepted"
+  },
+  {
+   "file": "corpus/os/env_roundtrip.lu",
+   "issue": "fenrir#44",
+   "why": "fenrir types it since the host builtins its own drivers call entered the core, but native code refuses them until their runtime entries are published (wolf-lang#1273), so no stage admits it yet",
    "answer": "accepted"
   }
  ]
