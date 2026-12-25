@@ -290,15 +290,23 @@ def main():
             if issued:
                 ledgers = [json.loads(p.read_text()) for p in sorted((ROOT / 'tests/types').glob('fn*-pin-delta.json'))]
                 placed_elsewhere = sorted(frozen_placements(ledgers) - set().union(*(set(d.get('rows', [])) for d in deltas)))[0]
-                for label in ('language-delta-row-placed-elsewhere', 'language-delta-missing-row'):
+                placed = {(r.get('placement'), r['file']) for ledger in ledgers for r in ledger.get('new_rows', [])}
+                rows = [(i, f, (deltas[i]['issue'], f) in placed) for i in issued for f in deltas[i]['rows']]
+                for label in ('language-delta-row-placed-elsewhere', 'language-delta-missing-row',
+                              'language-delta-missing-unplaced-row'):
                     broken = copy.deepcopy(deltas)
-                    target = broken[issued[0]]
                     if label == 'language-delta-row-placed-elsewhere':
-                        target['rows'] = sorted(target['rows'] + [placed_elsewhere])
+                        broken[issued[0]]['rows'] = sorted(broken[issued[0]]['rows'] + [placed_elsewhere])
                     else:
-                        target['rows'] = target['rows'][1:]
+                        # A row a ledger places under the issue is missed by the delta itself; one no model places
+                        # leaves a core row nothing admits.
+                        at, gone = next((i, f) for i, f, by_ledger in rows if by_ledger == (label == 'language-delta-missing-row'))
+                        broken[at]['rows'].remove(gone)
                     try:
-                        language_gains(ledgers, broken)
+                        if label == 'language-delta-missing-unplaced-row':
+                            validate(census, None, None, broken)
+                        else:
+                            language_gains(ledgers, broken)
                     except AssertionError:
                         print('PASS numeric-membership-rejects-' + label)
                     else:
