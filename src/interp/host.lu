@@ -94,7 +94,7 @@ fn host_file(m: fir.Module, mut s: State, builtin: int, a: int, b: int, dest: in
     let fd = host_handle(s, own)
     if builtin == 9 {
         if own >= 3 && fd >= 0 { s.files[own - 3] = -1 }
-        fs_close(fd) else |_| { return 1 }
+        fs_close(fd) else |_| { return 0 }
         return 0
     }
     // At most what the byte budget still holds, so one read never passes it; a shorter chunk is a chunk.
