@@ -713,7 +713,7 @@ fn settle_raise(s: front.Syntax, mut r: resolve.Resolved, c: Checker, n: int, ex
 /// parameter, an annotation): a bare tag of an expected row raises it.
 fn expr_with(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, expected: int) -> int {
     if expected >= 0 && kind_is(c, expected, "result") { settle_raise(s, mut r, c, n, expected) }
-    if expected >= 0 && is_raise(s, r, n) && kind_is(c, expected, "result") { return check_raise(s, mut r, mut c, n, expected) }
+    if expected >= 0 && is_raise(s, r, n) && (expected == c.full || r.item_tag[n] < 0) && kind_is(c, expected, "result") { return check_raise(s, mut r, mut c, n, expected) }
     if kind_of(s, n) == "Group" && expected >= 0 {
         let t = expr_with(s, mut r, mut c, first_of(s, n), expected)
         return set(mut c, n, t)
