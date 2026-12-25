@@ -49,6 +49,9 @@ struct State {
     breach: bool
     // The program's arguments, what `env_args` answers (FIR edition 9's `host` 1).
     args: List[str]
+    // The program's open files: its handle 3 + i is this interpreter's own handle files[i], -1 once closed. fenrir
+    // has opened files of its own, and a program's first open answers 3 ([os.fs.std]).
+    files: List[int]
 }
 
 // Charges include capacity overhead, not merely a logical element count. The

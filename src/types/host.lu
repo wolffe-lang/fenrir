@@ -1,31 +1,61 @@
 //! member: true
 
-// [os.host.sigs]: the four host read builtins of the core prelude (declarations 28 to 31), typed by their
-// signatures. `env_args() -> List[str]`; `fs_read_text(str) -> str ! {denied, io, not_found, utf8}`;
-// `fs_read_bytes(str) -> List[byte] ! {denied, io, not_found}`; `fs_read_dir(str) -> List[str] ! {denied, io,
-// not_found, utf8}`. Lowering carries each as FIR edition 9's `host`.
+// [os.host.sigs]: the host builtins of the core prelude (declarations 28 to 44), typed by their signatures. Lowering
+// carries each as FIR's `host`, numbered from 1 in this order (docs/FIR.md): the four host reads are edition 9's, the
+// rest, which fenrir's own drivers call, edition 10's.
 
-/// Whether a prelude declaration is one of the four host read builtins.
-pub fn host_read(d: int) -> bool { d >= 28 && d <= 31 }
+/// Whether a prelude declaration is a host builtin of the core.
+pub fn host_builtin(d: int) -> bool { d >= 28 && d <= 44 }
 
 /// Whether native code calls it: `env_args` and `fs_read_text`, whose runtime entries are published
 /// (`[abi.native.host]`).
 pub fn host_native(d: int) -> bool { d == 28 || d == 29 }
 
-/// A host read builtin's result type.
-fn host_read_type(mut c: Checker, d: int) -> int {
-    if d == 28 { return list_type(mut c, str_type()) }
-    var ok = str_type()
-    if d == 30 { ok = list_type(mut c, byte_type()) }
-    if d == 31 { ok = list_type(mut c, str_type()) }
+// A host builtin's parameters, then its answer, one letter each: `s` a str, `i` an int, `b` a List[byte], `l` a
+// List[str], `n` a List[int], `u` ().
+fn host_letters(d: int) -> str {
+    let table = [">l", "s>s", "s>b", "s>l", "s>s", "ss>u", "s>i", "ii>b", "i>u", "s>i", "sb>u", "s>u", "s>u", "s>u", "ss>u",
+        "sln>i", "i>i"]
+    table[d - 28]
+}
+
+fn host_type(mut c: Checker, letter: str) -> int {
+    if letter == "s" { return str_type() }
+    if letter == "i" { return int_type() }
+    if letter == "b" { return list_type(mut c, byte_type()) }
+    if letter == "l" { return list_type(mut c, str_type()) }
+    if letter == "n" { return list_type(mut c, int_type()) }
+    unit_type()
+}
+
+/// A host builtin's parameter types, in order.
+fn host_params(mut c: Checker, d: int) -> List[int] {
+    let letters = host_letters(d)
+    var params = List[int]()
+    var i: int = 0
+    while letters[i..i + 1] != ">" {
+        (mut params).push(host_type(mut c, letters[i..i + 1]))
+        i += 1
+    }
+    params
+}
+
+/// A host builtin's result type: its answer, under its row when it can fail.
+fn host_result(mut c: Checker, d: int) -> int {
+    let letters = host_letters(d)
+    let ok = host_type(mut c, letters[letters.len - 1..letters.len])
+    if d == 28 { return ok }
     var tags = List[int]()
-    for name in host_read_tags(d) { (mut tags).push(tag_id(mut c, name, List[int]())) }
+    for name in host_tags(d) { (mut tags).push(tag_id(mut c, name, List[int]())) }
     result_type(mut c, ok, tags)
 }
 
-/// A host read builtin's row, by name; `env_args` cannot fail.
-fn host_read_tags(d: int) -> List[str] {
-    if d == 29 || d == 31 { return ["denied", "io", "not_found", "utf8"] }
-    if d == 30 { return ["denied", "io", "not_found"] }
-    List[str]()
+/// A host builtin's row, by name; `env_args` cannot fail.
+fn host_tags(d: int) -> List[str] {
+    if d == 28 { return List[str]() }
+    let rows = ["denied io not_found utf8", "denied io not_found", "denied io not_found utf8", "missing utf8", "invalid",
+        "denied io not_found", "eof io", "io", "denied io", "denied invalid io not_found", "denied exists io not_found",
+        "denied io not_found", "denied io not_found", "cross_device denied exists io not_found",
+        "denied invalid io not_found unsupported", "io"]
+    rows[d - 29].words()
 }

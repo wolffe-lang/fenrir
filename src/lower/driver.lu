@@ -24,7 +24,7 @@ fn internal(message: str) -> int {
 /// The verified FIR of one source file, or the status its failure exits with
 /// after its diagnostic is printed. Every command enters through the typed
 /// entry, so it refuses exactly what `--emit=typed` refuses. A `native` command
-/// (`build`, `run`, `--emit=asm`) also refuses, by name, a host read builtin it has no published entry for.
+/// (`build`, `run`, `--emit=asm`) also refuses, by name, a host builtin it has no published entry for.
 fn compile(path: str, native: bool) -> fir.Module ! {Status(int)} {
     let src = types.load(path)
     if src.status != 0 { return Status(src.status) }
@@ -62,15 +62,15 @@ fn compile(path: str, native: bool) -> fir.Module ! {Status(int)} {
 }
 
 // [abi.native.host]: native code calls `env_args` and `fs_read_text` through their published runtime entries. The
-// other host read builtins have none (wolf-lang#1273); the interpreter answers them (FIR edition 9's `host`). The
-// first call's callee among those, in node order, or -1.
+// other host builtins of the core have none (wolf-lang#1273); the interpreter answers them (FIR's `host`). The first
+// call's callee among those, in node order, or -1.
 fn host_call(s: front.Syntax, t: types.Typed) -> int {
     var i: int = 0
     while i < s.nodes.len {
         if s.nodes[i].kind == "Call" {
             let callee = s.nodes[i].first
             let decl = if callee >= 0 && s.nodes[callee].kind == "Name" then t.node_decl[callee] else -1
-            if types.host_read(decl) && !types.host_native(decl) { return callee }
+            if types.host_builtin(decl) && !types.host_native(decl) { return callee }
         }
         i += 1
     }

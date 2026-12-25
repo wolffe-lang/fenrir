@@ -3,56 +3,194 @@
 use fir
 use host
 
-// [os.host.sigs]: FIR edition 9's `host`, the four host read builtins, answered by the runtime this interpreter was
-// built with. `env_args` answers the program's own arguments (`interpret … -- ARG...`, argv[1..] by
-// `[os.env.argv]`). An answer is charged as storage of its size to the ambient region's ledger and made there, but
-// for a text, whose bytes are the process root's ([mem.region.create.3]'s host producers). A failure is its tag's
-// variant of the result enum (1 `denied`, 2 `io`, 3 `not_found`, 4 `utf8`: the row in name order) with its payload
-// words zero.
-fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -> bool {
+// [os.host.sigs]: FIR's `host`, the host builtins of the core, answered by the runtime this interpreter was built with.
+// `env_args` answers the program's own arguments (`interpret … -- ARG...`, argv[1..] by `[os.env.argv]`). An answer is
+// charged as storage of its size to the ambient region's ledger and made there, but for a text or a variable, whose
+// bytes are the process root's ([mem.region.create.3]'s host producers). A failure is its tag's variant of the result
+// enum, the row in name order from 1, with its payload words zero. The program's file handles are its own
+// (`State.files`); its working directory, environment, standard streams and children are fenrir's.
+fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, a: int, b: int, c: int) -> bool {
     let builtin = ins.data[0]
     if builtin == 1 {
         let given = copy s.args
         return host_names(m, mut s, given, dest)
     }
-    let path = string_value(m, s, left)
-    if builtin == 2 {
-        let text = fs_read_text(path) else |e| {
-            return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 4 })
-        }
-        if !charge(mut s, 128 + text.len) { return false }
-        if !ledger(mut s, s.ambient, text.len) { return false }
-        s.stack[dest] = 0
-        store_string(mut s, text, dest + 1, 0)
-        return true
+    let failed = if builtin <= 4 { host_read(m, mut s, builtin, a, dest) }
+        else if builtin <= 6 { host_environment(m, mut s, builtin, a, b, dest) }
+        else if builtin <= 11 { host_file(m, mut s, builtin, a, b, dest) }
+        else if builtin <= 15 { host_path(m, s, builtin, a, b) }
+        else { host_child(m, mut s, builtin, a, b, c, dest) }
+    if failed < 0 { return false }
+    s.stack[dest] = failed
+    if failed > 0 {
+        var k: int = 1
+        while k < fir.words(m, ins.ty) { s.stack[dest + k] = 0; k += 1 }
     }
-    if builtin == 3 {
-        let bytes = host.read_bytes(path) else |e| {
-            return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3 })
-        }
-        let id = list_new(mut s, 1, 1, true)
-        if id < 0 { return false }
-        if !list_grow(mut s, id, bytes.len) { return false }
-        for b in bytes { (mut s.lists[id].values).push(b as int) }
-        s.lists[id].length = bytes.len
-        s.stack[dest] = 0
-        s.stack[dest + 1] = id
-        return true
-    }
-    let names = fs_read_dir(path) else |e| {
-        return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 4 })
-    }
-    if !host_names(m, mut s, names, dest + 1) { return false }
-    s.stack[dest] = 0
     true
 }
 
-// A failed host read: the tag's variant, every payload word zero.
-fn host_failed(m: fir.Module, mut s: State, ty: int, dest: int, variant: int) -> bool {
-    s.stack[dest] = variant
-    var k: int = 1
-    while k < fir.words(m, ty) { s.stack[dest + k] = 0; k += 1 }
-    true
+// Each group below writes its answer after the result's first word and says 0, or the failed tag's variant, or -1
+// when a budget ran out.
+
+fn host_read(m: fir.Module, mut s: State, builtin: int, a: int, dest: int) -> int {
+    let path = string_value(m, s, a)
+    if builtin == 2 {
+        let text = fs_read_text(path) else |e| {
+            return match e { denied => 1, io => 2, not_found => 3, utf8 => 4 }
+        }
+        return host_text(mut s, text, dest + 1)
+    }
+    if builtin == 3 {
+        let bytes = host.read_bytes(path) else |e| {
+            return match e { denied => 1, io => 2, not_found => 3 }
+        }
+        return host_bytes(mut s, bytes, dest + 1)
+    }
+    let names = fs_read_dir(path) else |e| {
+        return match e { denied => 1, io => 2, not_found => 3, utf8 => 4 }
+    }
+    if host_names(m, mut s, names, dest + 1) then 0 else -1
+}
+
+fn host_environment(m: fir.Module, mut s: State, builtin: int, a: int, b: int, dest: int) -> int {
+    let name = string_value(m, s, a)
+    if builtin == 6 {
+        env_set(name, string_value(m, s, b)) else |_| { return 1 }
+        return 0
+    }
+    let value = env_get(name) else |e| {
+        return match e { missing => 1, utf8 => 2 }
+    }
+    host_text(mut s, value, dest + 1)
+}
+
+fn host_file(m: fir.Module, mut s: State, builtin: int, a: int, b: int, dest: int) -> int {
+    if builtin == 7 {
+        let fd = fs_open(string_value(m, s, a)) else |e| {
+            return match e { denied => 1, io => 2, not_found => 3 }
+        }
+        return host_opened(mut s, fd, dest + 1)
+    }
+    if builtin == 10 {
+        let fd = fs_create(string_value(m, s, a)) else |e| {
+            return match e { denied => 1, io => 2 }
+        }
+        return host_opened(mut s, fd, dest + 1)
+    }
+    if builtin == 11 {
+        let id = s.stack[b]
+        let length = s.lists[id].length
+        if !charge(mut s, 128 + length) { return -1 }
+        var bytes = List[byte]()
+        (mut bytes).reserve(length)
+        var i: int = 0
+        while i < length { (mut bytes).push(s.lists[id].values[i] as byte); i += 1 }
+        fs_write_bytes(string_value(m, s, a), bytes) else |e| {
+            return match e { denied => 1, invalid => 2, io => 3, not_found => 4 }
+        }
+        return 0
+    }
+    let own = s.stack[a]
+    let fd = host_handle(s, own)
+    if builtin == 9 {
+        if own >= 3 && fd >= 0 { s.files[own - 3] = -1 }
+        fs_close(fd) else |_| { return 1 }
+        return 0
+    }
+    // At most what the byte budget still holds, so one read never passes it; a shorter chunk is a chunk.
+    let room = if s.limit > s.spent then s.limit - s.spent else 1
+    let chunk = fs_read_chunk(fd, if s.stack[b] > room then room else s.stack[b]) else |e| {
+        return match e { eof => 1, io => 2 }
+    }
+    host_bytes(mut s, chunk, dest + 1)
+}
+
+fn host_path(m: fir.Module, s: State, builtin: int, a: int, b: int) -> int {
+    let path = string_value(m, s, a)
+    if builtin == 12 {
+        fs_create_dir(path) else |e| {
+            return match e { denied => 1, exists => 2, io => 3, not_found => 4 }
+        }
+    } else if builtin == 13 {
+        fs_remove(path) else |e| {
+            return match e { denied => 1, io => 2, not_found => 3 }
+        }
+    } else if builtin == 14 {
+        fs_remove_dir(path) else |e| {
+            return match e { denied => 1, io => 2, not_found => 3 }
+        }
+    } else {
+        fs_rename(path, string_value(m, s, b)) else |e| {
+            return match e { cross_device => 1, denied => 2, exists => 3, io => 4, not_found => 5 }
+        }
+    }
+    0
+}
+
+fn host_child(m: fir.Module, mut s: State, builtin: int, a: int, b: int, c: int, dest: int) -> int {
+    if builtin == 17 {
+        let status = os_wait_status(s.stack[a]) else |_| { return 1 }
+        s.stack[dest + 1] = status
+        return 0
+    }
+    var args = List[str]()
+    let given = s.stack[b]
+    var i: int = 0
+    while i < s.lists[given].length {
+        let reference = s.lists[given].values[i * 2]
+        (mut args).push(if reference < 0 then m.blobs[0 - reference - 1] else s.strings[reference])
+        i += 1
+    }
+    // A pair's second number is a source, a handle of the program's; a handle it has not open stays a forged one.
+    var map = List[int]()
+    let pairs = s.stack[c]
+    i = 0
+    while i < s.lists[pairs].length {
+        var number = s.lists[pairs].values[i]
+        if i % 2 == 1 && number >= 3 {
+            let fd = host_handle(s, number)
+            number = if fd < 0 then 1 << 40 else fd
+        }
+        (mut map).push(number)
+        i += 1
+    }
+    let child = os_spawn_fds(string_value(m, s, a), args, map) else |e| {
+        return match e { denied => 1, invalid => 2, io => 3, not_found => 4, unsupported => 5 }
+    }
+    s.stack[dest + 1] = child
+    0
+}
+
+// This interpreter's handle for the program's `handle`: a standard stream's own, an open file's, else -1.
+fn host_handle(s: State, own: int) -> int {
+    if own < 3 { return if own < 0 then -1 else own }
+    if own - 3 < s.files.len { s.files[own - 3] } else { -1 }
+}
+
+fn host_opened(mut s: State, fd: int, at: int) -> int {
+    if !charge(mut s, 16) { return -1 }
+    (mut s.files).push(fd)
+    s.stack[at] = s.files.len + 2
+    0
+}
+
+// A str of the process root at stack word `at`.
+fn host_text(mut s: State, text: str, at: int) -> int {
+    if !charge(mut s, 128 + text.len) { return -1 }
+    if !ledger(mut s, s.ambient, text.len) { return -1 }
+    store_string(mut s, text, at, 0)
+    0
+}
+
+// A packed byte list holding `bytes`, made in the ambient region; its handle at stack word `at`.
+fn host_bytes(mut s: State, bytes: List[byte], at: int) -> int {
+    let id = list_new(mut s, 1, 1, true)
+    if id < 0 { return -1 }
+    if !list_grow(mut s, id, bytes.len) { return -1 }
+    for b in bytes { (mut s.lists[id].values).push(b as int) }
+    s.lists[id].length = bytes.len
+    s.stack[at] = id
+    0
 }
 
 // A list of `str` holding `names`, each a string made in the ambient region; its handle at stack word `at`.

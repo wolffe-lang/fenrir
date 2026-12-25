@@ -50,7 +50,8 @@ fn step(m: fir.Module, mut s: State, mut cursor: Cursor, ins: fir.Inst) -> bool 
     } else if op == "text" {
         if !text_step(m, mut s, mut cursor, ins, dest, left, right)? { return false }
     } else if op == "host" {
-        if !host_step(m, mut s, ins, dest, left) { return false }
+        let third = if ins.uses.len > 2 then base + s.plans[function].blocks[block].offsets[ins.uses[2]] else 0
+        if !host_step(m, mut s, ins, dest, left, right, third) { return false }
     } else if op == "const" {
         s.stack[dest] = ins.data[0]
     } else if op == "string" {
