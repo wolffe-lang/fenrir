@@ -18,7 +18,11 @@
   being taken.
 
 - fenrir's source no longer lends a value to a call whose later argument writes
-  it, which wolf 0.2.48 refuses (E1002, wolf-lang#1275).
+  it, which wolf 0.2.48 refuses (E1002, wolf-lang#1275). fenrir kept a copy of
+  the lent value there, in its own source the whole type checker, so a
+  self-compiled fenrir's memory grew with the square of the program: typing 40
+  functions was charged 775 MB and is now charged 117 MB. A self-census smoke
+  bounds it.
 
 - Native code calls `env_args` and `fs_read_text`, through the two runtime
   entries the specification publishes for a second implementation
