@@ -106,7 +106,7 @@ fn join_arm(mut c: Checker, decls: List[resolve.Decl], bt: int, joined: int, exp
     if es >= 0 && kind_is(c, es, "result") && one && js != bs && js != never_type() && bs != never_type() {
         if kind_is(c, js, "result") {
             let escape = missing(c, row_of(c, js), row_of(c, es))
-            if escape >= 0 { escapes(mut c, escape, first); return es }
+            if escape >= 0 { escapes(mut c, escape, site); return es }
         }
         if kind_is(c, bs, "result") {
             let escape = missing(c, row_of(c, bs), row_of(c, es))
