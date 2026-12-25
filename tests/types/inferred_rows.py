@@ -144,11 +144,11 @@ CASES = [
      '-1 -1 2\n'),
     ('var-row-unused',
      FIRST + 'fn second(n: int) -> !int {\n    let r = first(n)\n    let q = r else 3\n    q\n}\n'
-     'fn main() { print("{second(1) else 9}") }\n',
+     'fn main() -> int ! {oops} {\n    print("{second(1)?}")\n    0\n}\n',
      '3\n'),
     ('binder-shadows',
-     FIRST + 'fn second(n: int) -> !int {\n    let r = first(3)\n    let q = r else 4\n    match n { r => r + q }\n'
-     '}\nfn main() -> int {\n    print("{second(3) else 9}")\n    0\n}\n',
+     FIRST + 'fn second(n: int) -> !int {\n    let r = first(3)\n    let q = r else 4\n    match n + q { r => r }\n'
+     '}\nfn main() -> int ! {oops} {\n    print("{second(3)?}")\n    0\n}\n',
      '6\n'),
     ('arm-discard',
      FIRST + 'fn second(n: int) -> !int {\n    if n == 5 { first(0) else 3 } else { n }\n}\n' + SHOW,
