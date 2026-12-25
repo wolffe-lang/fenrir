@@ -105,6 +105,20 @@ def release_asset(release, name):
     return asset['browser_download_url'], archive, twice(archive, digest.removeprefix('sha256:'))
 
 
+def repin_runtime(text, version):
+    """Move only the linked musl runtime archive: no oracle input, so recorded verdicts keep their identity."""
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+        raise ValueError('runtime updates require an explicit release version')
+    entries = tomllib.loads(text)['artifact']
+    selected = [entry for entry in entries if entry['name'] == 'runtime']
+    if len(selected) != 1 or selected[0]['kind'] != 'runtime':
+        raise ValueError('expected exactly one runtime pin')
+    release = stable(f'repos/wolffe-lang/wolf-lang/releases/tags/v{version}')
+    url, archive, digest = release_asset(release, f'wolf-rt-{version}-x86_64-unknown-linux-musl.tar.gz')
+    selected[0].update(version=version, url=url, sha256=digest, libwolf_rt=runtime_digest(archive))
+    return render(entries)
+
+
 def repin_reference(text, wolf_version, lupin_version):
     """Update the sealed language inputs while preserving every backend pin.
 
@@ -145,6 +159,7 @@ def main():
     mode.add_argument('--check', action='store_true', help='verify all recorded archives without moving any pin')
     mode.add_argument('--source', metavar='NAME=REV', help='move only clef, clef-oracle or ligature to an explicit revision')
     mode.add_argument('--reference', metavar='WOLF=LUPIN', help='move only reference releases, their spec/corpus and musl runtime')
+    mode.add_argument('--runtime', metavar='WOLF', help='move only the linked musl runtime archive to a wolf release')
     args = parser.parse_args()
     dest = ROOT / 'wolf-toolchain.toml'
     if args.check:
@@ -160,6 +175,9 @@ def main():
             parser.error('--source requires NAME=REV')
         dest.write_text(repin_source(dest.read_text(), name, revision))
         print(f'{name} pin generated; archive digest checked twice; other pins unchanged')
+    elif args.runtime:
+        dest.write_text(repin_runtime(dest.read_text(), args.runtime))
+        print('runtime pin generated; archive digest checked twice; other pins unchanged')
     elif args.reference:
         wolf, separator, lupin = args.reference.partition('=')
         if not separator or not wolf or not lupin:
