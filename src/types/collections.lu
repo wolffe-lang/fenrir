@@ -324,7 +324,7 @@ fn call_tags(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g
     let callee = first_of(s, n)
     let named = kind_of(s, callee) == "Name"
     let d = if named then beneath(r, r.node_decl[callee]) else if kind_of(s, callee) == "Member" then r.node_decl[callee] else -1
-    if d >= 0 && r.decls[d].kind == "function" { (mut g.callees).push(d) }
+    if d >= 0 && r.decls[d].kind == "function" && !named { (mut g.callees).push(d) }
     else if kind_of(s, callee) == "Member" {
         let name = spell_of(s, last_of(s, callee))
         if name == "to_int" { (mut g.tags).push(tag_id(mut c, "parse", List[int]())) }
