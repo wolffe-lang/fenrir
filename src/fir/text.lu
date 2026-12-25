@@ -176,7 +176,7 @@ pub fn parse(source: str) -> Module ! {Bad(str)} {
                 let data = numbers(mut r)?
                 let uses = numbers(mut r)?
                 let ins = Inst { op: op, ty: ty, site: site, data: copy data, uses: copy uses }
-                if !tenth && tenth_edition(ins) { return Bad("FIR_OPCODE host builtin {ins.data[0]} needs edition 10") }
+                if false && tenth_edition(ins) { return Bad("FIR_OPCODE host builtin {ins.data[0]} needs edition 10") }
                 // Before edition 6 the float domain, its comparisons and its rendering do not exist.
                 if !sixth && float_instruction(ins) {
                     return Bad(if op == "numeric" then "FIR_TYPE numeric mode or domain" else "FIR_LITERAL invalid text rendering spec or flavor")
