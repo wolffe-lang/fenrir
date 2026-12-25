@@ -246,3 +246,29 @@ No change to the lowering, the emitter, the driver's refusal, the runtime pin
 or the gate. No row for `fs_read_bytes`, `fs_read_dir` or any other host
 builtin beyond `still-refused`. No bootstrap or self-hosting claim: the
 self-census still stubs the host names it stubs today.
+
+## Implemented
+
+The eight items above are published for both entries in `[abi.native.host]`,
+`[abi.native.host.env_args]` and `[abi.native.host.fs_read_text]` of
+`spec/04-abi.md` (wolf-lang#1400), read at the v0.2.48 release, `0962f61a`. Both
+entries are first defined by the 0.2.47 runtime archive. The sections above are
+the contract as it stood before that and are left as written.
+
+- `src/x86/host.lu` emits the two calls. tests/host_read_entries.json lists each
+  entry with its anchor, revision and prototype.
+- The linked runtime archive moves from 0.2.42 to 0.2.48 on its own. The
+  reference tools, specification and corpus do not move.
+- Three rows join the eleven. `text-denied` (Linux only) answers the one tag no
+  row covered. `text-outward` and `args-outward` read inside a region and use the
+  answer after it. lupin 0.1.63 traps `region-fault` on `text-outward`, where the
+  specification and wolf keep the text's bytes in the process root; the row
+  records its answer.
+- The rows are in the gate: `host-read-fir` and `host-read-entries` in `ci/check`,
+  and `host-entries-native` in `run-linux lower`.
+
+One point is open between two chapters. `[mem.region.create.3]`'s record says a
+host read is charged to the ambient region's ledger on every tier, and the
+published clause says `fs_read_text` charges no region. wolf 0.2.42 charges none
+and lupin 0.1.63 charges the region. Native code follows the published entry;
+fenrir's interpreter still charges, so a `cap:` can trap there alone.
