@@ -647,7 +647,7 @@ fn check_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) 
         unresolved_tag(s, mut c, callee)
         return set(mut c, n, unit_type())
     }
-    if c.settle[d] == 2 {
+    if c.settle[d] == 4 {
         // The arm's pattern hides nothing: the call reaches what the name declares outside it (fenrir#72).
         while c.redirect[d] >= 0 { d = c.redirect[d] }
         if c.redirect[d] == -2 { unresolved_tag(s, mut c, callee); return set(mut c, n, unit_type()) }
