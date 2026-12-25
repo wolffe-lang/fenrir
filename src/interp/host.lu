@@ -147,7 +147,7 @@ fn host_child(m: fir.Module, mut s: State, builtin: int, a: int, b: int, c: int,
     i = 0
     while i < s.lists[pairs].length {
         var number = s.lists[pairs].values[i]
-        if i % 2 == 1 && number >= 3 {
+        if i % 2 == 1 && number >= 99 {
             let fd = host_handle(s, number)
             number = if fd < 0 then 1 << 40 else fd
         }
