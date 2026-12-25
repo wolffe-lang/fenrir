@@ -97,9 +97,25 @@ SELF_ENTRY_COPIES = ['command given', 'digits_text d', 'finish out']
 NATIVE_LOWER = lower_program(20, 40)
 
 
+# The wide smoke types 40 functions of 40 statements. A call that lends the type checker `read` while a later argument
+# of the same call writes it keeps a copy of the whole checker, whose tables grow with the program, so the charge grew
+# with the square of the program: 775 MB here, and a native self-compiled fenrir ran out of 6 GB on its own source.
+# Without such a call it is 117 MB.
+WIDE = lower_program(40, 40)
+WIDE_CHARGE = 200000000
+
+
 def smoke_dir(probe, name):
-    """Where a smoke runs: the sixth in a directory of its own, since a module is its whole directory."""
-    return probe / 'lower' if name == 'lower' else probe
+    """Where a smoke runs: one with a program of its own in a directory of its own, since a module is its whole
+    directory."""
+    return probe / name if name in ('lower', 'wide') else probe
+
+
+def write_programs(probe, lower):
+    """The smokes' programs, each where `smoke_dir` says."""
+    for name, text in (('probe.lu', PROGRAM), ('lower/fixture.lu', lower), ('wide/fixture.lu', WIDE)):
+        (probe / name).parent.mkdir(parents=True, exist_ok=True)
+        (probe / name).write_text(text)
 # The native leg's bounds on fenrir's own unit report: 93 units of whole functions at the default target when
 # measured (clef#39), the largest one function of about 19,300 lines.
 UNITS_LOW, UNITS_HIGH, UNIT_CEILING, UNIT_TARGET = 80, 110, 20000, 10000
@@ -191,7 +207,7 @@ def measured(argv, cwd, stdout=subprocess.DEVNULL, env=None):
 def smoke_list():
     """(name, the smoke's arguments) for each smoke but the file one."""
     return ([('version', ['--version'])] + [(view, [f'--emit={view}', 'probe.lu']) for view in ('tokens', 'ast', 'typed')]
-            + [('lower', ['--emit=fir', 'fixture.lu'])])
+            + [('lower', ['--emit=fir', 'fixture.lu']), ('wide', ['--emit=typed', 'fixture.lu'])])
 
 
 def units_problems(err):
@@ -216,10 +232,7 @@ def units_problems(err):
 
 def native(fenrir, out):
     probe = out / 'probe'
-    probe.mkdir(parents=True, exist_ok=True)
-    (probe / 'probe.lu').write_text(PROGRAM)
-    (probe / 'lower').mkdir(exist_ok=True)
-    (probe / 'lower' / 'fixture.lu').write_text(NATIVE_LOWER)
+    write_programs(probe, NATIVE_LOWER)
     env = {k: v for k, v in os.environ.items() if not k.startswith('FENRIR_UNIT_')}
     env['FENRIR_UNIT_REPORT'] = '1'
     smokes = smoke_list() + [('file', ['--emit=tokens', str(ROOT / CHECK_SOURCE)])]
@@ -297,10 +310,7 @@ def main():
         failures += not ok
 
     probe = out / 'probe'
-    probe.mkdir(parents=True, exist_ok=True)
-    (probe / 'probe.lu').write_text(PROGRAM)
-    (probe / 'lower').mkdir(exist_ok=True)
-    (probe / 'lower' / 'fixture.lu').write_text(LOWER)
+    write_programs(probe, LOWER)
     copy = out / 'smoke' / 'src'
     stubs = stubbed_copy(copy, real=HOST_READ)
     print(f'self-census smoke copy: {len({n for v in stubs.values() for n in v})} host names stubbed, '
@@ -334,11 +344,14 @@ def main():
         steps = int(stepped[1]) if stepped else -1
         lower_pin = hashlib.sha256(LOWER.encode()).hexdigest()
         bounded = ((name != 'file' or 0 <= charge <= CHECK_CHARGE)
+                   and (name != 'wide' or 0 <= charge <= WIDE_CHARGE)
                    and (name != 'lower' or (0 <= steps <= LOWER_STEPS and lower_pin == LOWER_SHA256)))
         ok = r.returncode == 0 and outcome == 'exit 0\n' and want.returncode == 0 and r.stdout == want.stdout and bounded
         detail = f' ({len(want.stdout.splitlines())} lines'
         if name == 'file':
             detail += f'; {steps} steps, charged {charge} of {SMOKE_BYTES} bytes, bound {CHECK_CHARGE}'
+        if name == 'wide':
+            detail += f'; charged {charge} of {SMOKE_BYTES} bytes, bound {WIDE_CHARGE}'
         if name == 'lower':
             detail += (f'; {steps} steps, bound {LOWER_STEPS}; charged {charge} of {SMOKE_BYTES} bytes; program sha256 '
                        f'{lower_pin}' + ('' if lower_pin == LOWER_SHA256 else f', pinned {LOWER_SHA256}'))
