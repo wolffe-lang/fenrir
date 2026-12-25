@@ -333,7 +333,7 @@ fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: L
         // The name an arm's pattern gives, raised in the arm (fenrir#72). No pattern is typed yet, so the row takes it as
         // the tag it can only be where some row or raise spells one; `bind_candidate` refuses the arm if it binds.
         var d = r.node_decl[n]
-        while d >= 0 { c.settle[d] = 3; d = r.previous[d] }
+        if d >= 0 { c.settle[d] = 3; d = r.previous[d] }
         (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
     } else if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.tag[first_of(s, n)] {
         if tag_named(c, g.declared, spell_of(s, first_of(s, n))) < 0 && g.refused < 0 { g.refused = n }
