@@ -170,7 +170,7 @@ fn host_handle(s: State, own: int) -> int {
 fn host_opened(mut s: State, fd: int, at: int) -> int {
     if !charge(mut s, 16) { return -1 }
     (mut s.files).push(fd)
-    s.stack[at] = s.files.len + 2
+    s.stack[at] = fd
     0
 }
 
