@@ -102,7 +102,7 @@ fn join_arm(mut c: Checker, decls: List[resolve.Decl], bt: int, joined: int, exp
     let es = if expected >= 0 then solved(mut c, expected) else -1
     let js = solved(mut c, joined)
     let bs = solved(mut c, bt)
-    let one = kind_is(c, js, "result") || kind_is(c, bs, "result")
+    let one = false
     if es >= 0 && kind_is(c, es, "result") && one && js != bs && js != never_type() && bs != never_type() {
         if kind_is(c, js, "result") {
             let escape = missing(c, row_of(c, js), row_of(c, es))
