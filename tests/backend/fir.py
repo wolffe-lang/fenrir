@@ -128,6 +128,20 @@ def hosts():
     yield "reject-host-result", m([path, inst("host", STR, data=(2,), uses=(0,)), c, inst("return", uses=(2,))], text), "FIR_TYPE"
     short = [("struct", (STR,)), ("struct", ()), ("enum", (ok, empty, empty, empty))]
     yield "reject-host-variants", m(read, short), "FIR_TYPE"
+    # FIR 10: the host builtins past the four reads, 5 env_get to 17 os_wait_status. 9 `fs_close` answers nothing, 16
+    # `os_spawn_fds` takes a str, a list of str and a list of int.
+    n = inst("const", INT, data=(3,))
+    shut = [("struct", ()), ("struct", ()), ("enum", (ok, empty))]
+    close = [n, inst("host", STRUCT + 2, data=(9,), uses=(0,)), c, inst("return", uses=(2,))]
+    yield "roundtrip-host-close", m(close, shut, 10), None
+    yield "reject-host-edition-9", m(close, shut), "FIR_OPCODE host builtin 9 needs edition 10"
+    yield "reject-host-18", m([n, inst("host", STRUCT + 2, data=(18,), uses=(0,)), c, inst("return", uses=(2,))], shut, 10), "FIR_OPCODE"
+    yield "reject-host-close-answer", m(close, [("struct", (INT,)), ("struct", ()), ("enum", (ok, empty))], 10), "FIR_TYPE"
+    yield "reject-host-close-operand", m([path, *close[1:]], shut, 10), "FIR_TYPE"
+    child = [("list", (STR,)), ("struct", (INT,)), ("struct", ()), ("enum", (STRUCT + 1,) + (STRUCT + 2,) * 5)]
+    spawn = [path, inst("list", STRUCT), inst("list", LIST), inst("host", STRUCT + 3, data=(16,), uses=(0, 1, 2)), c, inst("return", uses=(4,))]
+    yield "roundtrip-host-spawn", m(spawn, child, 10), None
+    yield "reject-host-spawn-map", m([path, inst("list", STRUCT), inst("list", STRUCT), *spawn[3:]], child, 10), "FIR_TYPE"
 
 
 def grown():
