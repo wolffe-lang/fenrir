@@ -1,0 +1,10 @@
+{
+ "format": 1,
+ "issue": "wolf-lang#1273",
+ "scope": "the rows the two published host read builtins, `env_args` and `fs_read_text`, let fenrir compile, admitted into the core by this stage: entries whose only blocker is one of the two calls, which the reference accepts, which were held out of the core by name (tests/types/held-rows.json) until their verdicts on both engines were measured, and which no frozen model places. Frozen before this stage's census change. tests/numeric/membership.py admits them through it; tests/types/pin_delta.py leaves them out of the 0.2.42 move.",
+ "ledger": "tests/types/fn-0.2.42-pin-delta.json",
+ "rows": [
+  "corpus/faults/cast_narrow_width_trap.lu",
+  "corpus/fs/error_row.lu"
+ ]
+}
