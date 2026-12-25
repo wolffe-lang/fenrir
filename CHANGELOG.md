@@ -1,5 +1,11 @@
 ## Unreleased
 
+- A tag the expected row lacks is refused where it comes from: E0602, or E0606
+  for another payload, at the call inside the `if` branch, `match` arm, block or
+  group, not at the whole expression. A fallible value bound, passed or stored
+  under a narrower row gets the same codes; it was E0401. An `if` can have
+  branches with different rows where the expected row holds both.
+
 - A bare tag raises wherever an expected row reaches it: as a `match` arm's
   value (`0 => io`), in an assignment to a variable of a row type, and in the
   branches and arms of a `!T` function's returned value. A plain arm can stand
