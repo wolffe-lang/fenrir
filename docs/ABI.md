@@ -170,6 +170,8 @@ __wolf_rt_region_ambient_leave(previous: pointer) -> unit
 __wolf_rt_region_free(region: pointer) -> unit
 __wolf_rt_region_bytes(region: pointer) -> i64
 __wolf_rt_live_region_bytes() -> i64
+__wolf_rt_host1_env_args() -> pointer
+__wolf_rt_host1_fs_read_text(path: pointer, path_len) -> pointer in %rax, word in %rdx
 ```
 
 `strbuf_str` uses `spec=0` for raw bytes. `strbuf_i64` appends an integer in

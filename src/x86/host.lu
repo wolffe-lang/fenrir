@@ -1,0 +1,46 @@
+//! member: true
+
+use fir
+
+// Edition 9's `host` in native code: the two host builtins whose runtime entries are published
+// (`[abi.native.host]`, spec/04-abi.md; docs/ABI.md). Every other host builtin has no entry fenrir may call, so the
+// driver refuses it by name and `marked` refuses it as an invariant failure.
+
+/// The first host builtin of `m` that has no published entry, or 0.
+fn unpublished_host(m: fir.Module) -> int {
+    for f in m.functions {
+        for b in f.blocks { for ins in b.code { if ins.op == "host" && ins.data[0] > 2 { return ins.data[0] } } }
+    }
+    0
+}
+
+fn host_emit(mut out: List[byte], m: fir.Module, slots: Slots, ins: fir.Inst, dest: int, label: str) {
+    if ins.data[0] == 1 {
+        // `[abi.native.host.env_args]`: a list of 16-byte `str` elements, fenrir's own `List[str]`. The entry raises
+        // `trap(argument-utf8)` itself, so the call has no failure to read.
+        fir.text(mut out, "call __wolf_rt_host1_env_args\n"); save(mut out, dest, "rax")
+        return
+    }
+    // `[abi.native.host.fs_read_text]`: a non-null pointer and the length, or null and the published tag.
+    let path = ins.uses[0]
+    let length = slots.offsets[path] + 8
+    load(mut out, slots, path, "rdi")
+    fir.text(mut out, "movq {length}(%rbp), %rsi\ncall __wolf_rt_host1_fs_read_text\ncmpq $0, %rax\nje {label}_failed\n")
+    save(mut out, dest + 8, "rax"); save(mut out, dest + 16, "rdx")
+    fir.text(mut out, "movabsq $0, %rax\n"); save(mut out, dest, "rax")
+    fir.text(mut out, "jmp {label}_done\n{label}_failed:\n")
+    // The published numbers are the entry's own (`not_found` 1, `denied` 2, `io` 3, `utf8` 4); the result enum's
+    // variants are the row in name order (`denied` 1, `io` 2, `not_found` 3, `utf8` 4). `io` is the one left.
+    let published = [1, 2, 4]
+    let variant = [3, 1, 4]
+    fir.text(mut out, "movabsq $2, %rax\n")
+    var k: int = 0
+    while k < published.len {
+        fir.text(mut out, "cmpq ${published[k]}, %rdx\njne {label}_t{k}\nmovabsq ${variant[k]}, %rax\n{label}_t{k}:\n")
+        k += 1
+    }
+    save(mut out, dest, "rax")
+    fir.text(mut out, "movabsq $0, %rax\n")
+    fill_words(mut out, dest + 8, fir.words(m, ins.ty) - 1, "{label}_z")
+    fir.text(mut out, "{label}_done:\n")
+}
