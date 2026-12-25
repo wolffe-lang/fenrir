@@ -8,12 +8,10 @@ arguments as `--argv-hex`) both print; `--reference` checks both tools against i
 - On the interpreter (the default): fenrir's `--emit=fir`, then `fenrir interpret` with the program's arguments
   after `--`, prints exactly the answer and exits 0. An error tag is the row's variant, in name order; `env_args`
   answers argv[1..] (`[os.env.argv]`); `fs_read_dir` answers sorted names (`[os.fs.readdir]`).
-- With `--native` (Linux): `fenrir build` of each program is refused by name at the first host call, exit 4,
-  `error[F0001]: not yet in fenrir: host builtin `NAME` on the native backend (wolf-lang#1273)`, and leaves neither
-  an output nor a staging directory. Building against the runtime waits for wolf-lang#1273.
-
-Prediction: before fenrir knows the four, every row is red: `--emit=fir` refuses F0001 `prelude `NAME`` at the
-call (exit 4) and the native build refuses with that same message. Afterwards all pass.
+- With `--native` (Linux): a program that calls only `env_args` and `fs_read_text`, the two whose runtime entries are
+  published (`[abi.native.host]`), builds and gives the same answer as an executable. `fenrir build` of the others is
+  refused by name at the first call of an unpublished one, exit 4, `error[F0001]: not yet in fenrir: host builtin
+  `NAME` on the native backend (wolf-lang#1273)`, and leaves neither an output nor a staging directory.
 
   host_read.py --compiler FENRIR --out DIR [--native] [--reference]
 
@@ -70,6 +68,9 @@ CASES = [
 ]
 NAMES = {'text': 'fs_read_text', 'bytes': 'fs_read_bytes', 'dir': 'fs_read_dir', 'args': 'env_args',
          'args-none': 'env_args', 'args-empty': 'env_args', 'propagated': 'fs_read_text', 'empty': 'fs_read_dir'}
+
+# The builtins native code calls, through their published runtime entries.
+PUBLISHED = ('env_args', 'fs_read_text')
 
 
 def run(argv, cwd, timeout=300):
@@ -133,6 +134,13 @@ def native(fenrir, out):
         work = fixture(out / 'native' / name, name, text)
         b = run([fenrir, 'build', 'main.lu', '-o', 'program'], work)
         said = b.stderr.decode(errors='replace')
+        if NAMES[name] in PUBLISHED:
+            built = b.returncode == 0 and (work / 'program').is_file()
+            r = run(['./program', *args], work) if built else None
+            ok = built and (r.returncode, r.stdout.decode(errors='replace'), r.stderr) == (0, answer, b'')
+            failures += verdict(f'native-{name}', ok, f'build exit {b.returncode} {said.strip()[:240]!r}'
+                                + (f'; exit {r.returncode} {r.stdout[:160]!r} {r.stderr[:120]!r}' if built else ''))
+            continue
         want = f'error[F0001]: not yet in fenrir: host builtin `{NAMES[name]}` on the native backend (wolf-lang#1273)'
         left = [p.name for p in work.iterdir() if p.name in ('program', 'program.fenrir-build')]
         ok = b.returncode == 4 and want in said and said.count('error[') == 1 and not left
