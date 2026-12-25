@@ -29,7 +29,9 @@ def typed_invariants(tree):
     intrinsic_types = {('prelude-fn', 'assert'), ('prelude-type', 'wrapping'), ('prelude-type', 'f64')} | {
         ('prelude-fn', name) for name in ('str_from_utf8', 'print_raw', 'eprint', 'eprint_raw', 'bytes_find', 'bytes_count', 'min',
                                           'region_bytes', 'live_region_bytes', 'env_args', 'fs_read_text', 'fs_read_bytes',
-                                          'fs_read_dir')}
+                                          'fs_read_dir',
+                                          'env_get', 'env_set', 'fs_open', 'fs_read_chunk', 'fs_close', 'fs_create', 'fs_write_bytes',
+                                          'fs_create_dir', 'fs_remove', 'fs_remove_dir', 'fs_rename', 'os_spawn_fds', 'os_wait_status')}
     for i, declaration in enumerate(declarations):
         kind, name, ty = declaration['kind'], declaration['name'], declaration['ty']
         assert kind not in ('candidate', 'discard'), f'decl-kind {name}: {kind}'
