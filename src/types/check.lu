@@ -1066,7 +1066,7 @@ fn check_assignment(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n:
     if kind_of(s, place) == "Index" { check_index_store(s, mut r, mut c, n); return }
     let p = expr(s, mut r, mut c, place)
     // A variable's declared row reaches the value stored in it; both released tools refuse a bare tag stored in a field.
-    let v = if op == "=" && kind_of(s, place) == "Name" { expr_with(s, mut r, mut c, rhs, p) } else { expr(s, mut r, mut c, rhs) }
+    let v = if op == "=" && kind_of(s, place) == "" { expr_with(s, mut r, mut c, rhs, p) } else { expr(s, mut r, mut c, rhs) }
     let _ = set(mut c, n, unit_type())
     if c.code != "" { return }
     let ps = solved(mut c, p)
