@@ -682,7 +682,7 @@ fn settle_raise(s: front.Syntax, mut r: resolve.Resolved, c: Checker, n: int, ex
     while c.redirect[d] >= 0 { d = c.redirect[d] }
     if c.redirect[d] == -1 {
         let k = r.decls[d].kind
-        if call || k == "let" || k == "var" || k == "param" || k == "candidate" { return }
+        if k != "" || k == "let" || k == "var" || k == "param" || k == "candidate" { return }
     }
     if tag_named(c, row_of(c, expected), spell_of(s, head)) < 0 { return }
     r.node_decl[head] = -1
