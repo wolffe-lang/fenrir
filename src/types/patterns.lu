@@ -92,16 +92,41 @@ fn check_variant_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, 
 /// `match`: the scrutinee once, then each arm's pattern, guard and body. Arm
 /// values join as `if` branches do; coverage runs when the function ends.
 fn check_match(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -> int {
-    check_match_in(s, mut r, mut c, n, "")
+    check_match_in(s, mut r, mut c, n, "", -1)
+}
+
+// The arms' type so far joined with one more arm's. Where the position expects a result, arms that differ in
+// fallibility or in their rows are each accepted into it, and the lowering converts each arm's value; `first` is
+// the first arm with a value. A tag the expected row lacks escapes at its own arm (E0602).
+fn join_arm(mut c: Checker, decls: List[resolve.Decl], bt: int, joined: int, expected: int, site: int, first: int) -> int {
+    let es = if expected >= 0 then solved(mut c, expected) else -1
+    let js = solved(mut c, joined)
+    let bs = solved(mut c, bt)
+    let one = kind_is(c, js, "result") || kind_is(c, bs, "result")
+    if es >= 0 && kind_is(c, es, "result") && one && js != bs && js != never_type() && bs != never_type() {
+        if kind_is(c, js, "result") {
+            let escape = missing(c, row_of(c, js), row_of(c, es))
+            if escape >= 0 { escapes(mut c, escape, first); return es }
+        }
+        if kind_is(c, bs, "result") {
+            let escape = missing(c, row_of(c, bs), row_of(c, es))
+            if escape >= 0 { escapes(mut c, escape, site); return es }
+        }
+        let _ = accept(mut c, decls, joined, es, first, "this `match` must be")
+        if c.code == "" { let _ = accept(mut c, decls, bt, es, site, "this `match` must be") }
+        return es
+    }
+    unify(mut c, decls, bt, joined, site, "the earlier arms of this `match` are")
 }
 
 /// A `match` that is a tail in a unit context (`unit` names it): each arm is
-/// that context too, so a `!T` arm is a discard ([type.unit.discard]).
-fn check_match_in(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, unit: str) -> int {
+/// that context too, so a `!T` arm is a discard ([type.unit.discard]). Each arm's value stands where the `match` does,
+/// so it takes the type expected there.
+fn check_match_in(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, unit: str, expected: int) -> int {
     let value = first_of(s, n)
     let st = expr(s, mut r, mut c, value)
     let sts = solved(mut c, st)
-    if kind_is(c, sts, "result") || kind_is(c, sts, "row") { return check_row_match(s, mut r, mut c, n, st) }
+    if kind_is(c, sts, "result") || kind_is(c, sts, "row") { return check_row_match(s, mut r, mut c, n, st, expected) }
     if kind_is(c, sts, "adapter") {
         fail(mut c, "F0001", "not yet in fenrir: a `match` on an adapter", n)
         return set(mut c, n, unit_type())
@@ -114,6 +139,7 @@ fn check_match_in(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: i
     let rd = if kind_of(s, root) == "Name" then r.node_decl[root] else -1
     c.lent_scrutinee = rd >= 0 && r.decls[rd].kind == "param" && r.param_mode[rd] == ""
     var joined = never_type()
+    var valued: int = -1
     var arm = next_of(s, value)
     while arm >= 0 && c.code == "" {
         let pat = first_of(s, arm)
@@ -127,8 +153,10 @@ fn check_match_in(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: i
             body = next_of(s, body)
         }
         if c.code == "" {
-            let bt = check_branch(s, mut r, mut c, body, unit)
-            joined = unify(mut c, r.decls, bt, joined, value_site(s, body), "the earlier arms of this `match` are")
+            let bt = check_branch_expected(s, mut r, mut c, body, unit, expected)
+            let site = value_site(s, body)
+            joined = join_arm(mut c, r.decls, bt, joined, expected, site, if valued >= 0 then valued else site)
+            if valued < 0 && solved(mut c, bt) != never_type() { valued = site }
         }
         arm = next_of(s, arm)
     }

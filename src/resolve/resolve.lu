@@ -36,7 +36,7 @@ pub struct Resolved {
     pub arm_count: List[int]
     pub fallible: List[bool]
     pub tag: List[bool]
-    pub item_tag: List[int]   // per node: the item a raise-position tag spelling shadows, else -1
+    pub item_tag: List[int]   // per node: the item a bare name spells, a tag where one is expected, else -1
     pub aliases: List[int]
     pub main: int
     pub import_used: List[bool]   // per import binding (see `Import`): named at least once in its file
@@ -58,7 +58,6 @@ struct Scopes {
     undo: List[int]
     stamp: List[int]
     loops: int
-    tail: int
     fallible: bool
     nested: int   // the nested `fn` being resolved, or -1
 }
@@ -503,7 +502,7 @@ fn row_alias(s: front.Syntax, mut r: Resolved, sc: Scopes, path: int, keyed: int
     r.node_decl[keyed] = d
 }
 
-fn resolve_value(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int, call: bool, tag: bool) {
+fn resolve_value(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int, call: bool) {
     let id = r.node_name[n]
     let text = spell_of(s, n)
     var d = sc.local[id]
@@ -527,10 +526,10 @@ fn resolve_value(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int, call: boo
     }
     let dk = r.decls[d].kind
     let item = type_decl(dk) || dk == "prelude-type" || ((dk == "function" || dk == "prelude-fn") && !call)
-    if item && tag {
-        // A `return` operand or a tail: a module item or prelude name loses to
-        // a tag the expected row declares ([gram.expr.tagident]). Typing
-        // decides, and refuses the item's value as below where none does.
+    if item && !call {
+        // A module item or prelude name loses to a tag the expected row
+        // declares ([gram.expr.tagident]). Typing knows what each position
+        // expects: it decides, and refuses the item's value where none does.
         r.tag[n] = true
         r.item_tag[n] = d
         return
@@ -539,8 +538,8 @@ fn resolve_value(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int, call: boo
     r.node_decl[n] = d
 }
 
-/// The refusal for an item used as a value, also where a raise-position
-/// spelling of it finds no declared tag.
+/// The refusal for an item used as a value, where no expected row declares
+/// its spelling as a tag.
 pub fn item_value_refusal(r: Resolved, d: int) -> str {
     let dk = r.decls[d].kind
     if type_decl(dk) || dk == "prelude-type" { return "not yet in fenrir: a type used as a value" }
@@ -574,7 +573,6 @@ fn resolve_nested(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) {
     bind(mut sc, r.node_name[name_child(s, n)], f)
     var index: int = 0
     while r.functions[index] != f { index += 1 }
-    let tail = sc.tail
     let fallible = sc.fallible
     let loops = sc.loops
     sc.nested = f
@@ -583,7 +581,6 @@ fn resolve_nested(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) {
     sc.nested = -1
     sc.loops = loops
     sc.fallible = fallible
-    sc.tail = tail
 }
 
 fn resolve_bindings(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) {
@@ -674,7 +671,7 @@ fn resolve_struct_literal(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: i
             r.node_decl[fname] = field
             resolve_expression(s, mut r, mut sc, value)
         } else {
-            resolve_value(s, mut r, sc, fname, false, false)
+            resolve_value(s, mut r, sc, fname, false)
         }
         f = next_of(s, f)
     }
@@ -690,7 +687,7 @@ fn resolve_struct_literal(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: i
 fn resolve_expression(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) {
     if r.code != "" { return }
     let k = kind_of(s, n)
-    if k == "Name" { resolve_value(s, mut r, sc, n, false, n == sc.tail); return }
+    if k == "Name" { resolve_value(s, mut r, sc, n, false); return }
     if k == "Cast" {
         resolve_expression(s, mut r, mut sc, first_of(s, n))
         resolve_type(s, mut r, sc, last_of(s, n))
@@ -717,7 +714,7 @@ fn resolve_expression(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
             }
             var t = first_of(s, next_of(s, head))
             while t >= 0 && r.code == "" { resolve_type_argument(s, mut r, sc, t); t = next_of(s, t) }
-        } else { resolve_value(s, mut r, sc, callee, true, false) }
+        } else { resolve_value(s, mut r, sc, callee, true) }
         r.node_decl[n] = r.node_decl[callee]
         var a = first_of(s, next_of(s, callee))
         while a >= 0 && r.code == "" {
@@ -780,8 +777,7 @@ fn resolve_expression(s: front.Syntax, mut r: Resolved, mut sc: Scopes, n: int) 
         if word != "return" && sc.loops == 0 { fail(mut r, "F0001", "not yet in fenrir: `{word}` outside a loop", n); return }
         let operand = next_of(s, jk)
         if operand >= 0 {
-            if kind_of(s, operand) == "Name" { resolve_value(s, mut r, sc, operand, false, true) }
-            else { resolve_expression(s, mut r, mut sc, operand) }
+            resolve_expression(s, mut r, mut sc, operand)
         }
         return
     }
@@ -836,16 +832,7 @@ fn resolve_function(s: front.Syntax, mut r: Resolved, mut sc: Scopes, f: int, in
         } else if k == "ReturnType" {
             resolve_type(s, mut r, sc, first_of(s, c))
         } else if k == "Block" {
-            var last = first_of(s, c)
-            while last >= 0 && next_of(s, last) >= 0 { last = next_of(s, last) }
-            sc.tail = -1
-            if last >= 0 && kind_of(s, last) == "Tail" {
-                var e = first_of(s, last)
-                while e >= 0 && kind_of(s, e) == "Attribute" { e = next_of(s, e) }
-                sc.tail = e
-            }
             resolve_block(s, mut r, mut sc, c)
-            sc.tail = -1
         }
         c = next_of(s, c)
     }
@@ -886,7 +873,7 @@ pub fn resolve(s: front.Syntax) -> Resolved {
     let count = r.names.text.len
     var sc = Scopes { module: empty(count), tables: List[List[int]](), current: -1, dirs: List[str](),
         visibility: List[int](), imports: List[Import](), prelude: empty(count), local: empty(count),
-        undo: List[int](), stamp: List[int](), loops: 0, tail: -1, fallible: false, nested: -1 }
+        undo: List[int](), stamp: List[int](), loops: 0, fallible: false, nested: -1 }
     i = 0
     while i < ambient.len { sc.prelude[i] = -2; i += 1 }
     for name in core_prelude() {

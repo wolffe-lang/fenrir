@@ -309,6 +309,7 @@ fn grows_of(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks:
 
 fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
     if kind_of(s, n) == "Group" { raised(s, r, mut c, first_of(s, n), marks, mut g); return }
+    if kind_of(s, n) == "If" || kind_of(s, n) == "Match" || kind_of(s, n) == "Block" { raised_within(s, r, mut c, n, marks, mut g); return }
     if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Member" {
         let name = spell_of(s, last_of(s, first_of(s, n)))
         if name == "to_int" { (mut g.tags).push(tag_id(mut c, "parse", List[int]())) }
@@ -338,6 +339,25 @@ fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: L
     } else if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.tag[first_of(s, n)] {
         if tag_named(c, g.declared, spell_of(s, first_of(s, n))) < 0 && g.refused < 0 { g.refused = n }
     }
+}
+
+// The tags the values of a returned `if`, `match` or block raise: each branch, arm or tail stands where the whole does.
+fn raised_within(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
+    let k = kind_of(s, n)
+    if k == "Group" { raised_within(s, r, mut c, first_of(s, n), marks, mut g) }
+    else if k == "If" {
+        let yes = next_of(s, first_of(s, n))
+        let other = next_of(s, yes)
+        if other >= 0 {
+            raised_within(s, r, mut c, yes, marks, mut g)
+            raised_within(s, r, mut c, other, marks, mut g)
+        }
+    } else if k == "Match" {
+        var arm = next_of(s, first_of(s, n))
+        while arm >= 0 { raised_within(s, r, mut c, last_of(s, arm), marks, mut g); arm = next_of(s, arm) }
+    } else if k == "Block" {
+        if value_site(s, n) != n { raised_within(s, r, mut c, value_site(s, n), marks, mut g) }
+    } else if k == "Name" || (k == "Call" && is_raise(s, r, n)) { raised(s, r, mut c, n, marks, mut g) }
 }
 
 // Per name, whether a row lists it as a tag or a raise spells it: every tag a pattern can test starts at one of these.
@@ -699,6 +719,7 @@ fn expr_with(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, e
         return set(mut c, n, t)
     }
     if expected >= 0 && kind_of(s, n) == "If" { return check_if_expected(s, mut r, mut c, n, expected) }
+    if expected >= 0 && kind_of(s, n) == "Match" { return check_match_in(s, mut r, mut c, n, "", expected) }
     if expected >= 0 && kind_of(s, n) == "Block" { return check_block(s, mut r, mut c, n, "", expected) }
     expr(s, mut r, mut c, n)
 }
@@ -907,7 +928,7 @@ fn row_arm(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, p: int, scr
 
 /// `match` over a result or a caught row: tag arms and value arms, tried in
 /// order; every tag and the value half must be covered (E0801).
-fn check_row_match(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, st: int) -> int {
+fn check_row_match(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, st: int, expected: int) -> int {
     let value = first_of(s, n)
     let ts = solved(mut c, st)
     let row = if kind_is(c, ts, "row") then ts else row_type(mut c, row_of(c, ts))
@@ -931,6 +952,7 @@ fn check_row_match(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
         }
     }
     var joined = never_type()
+    var valued: int = -1
     var arm = next_of(s, value)
     while arm >= 0 && c.code == "" {
         let pat = first_of(s, arm)
@@ -954,8 +976,10 @@ fn check_row_match(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
             else if tag <= -10 && -10 - tag < variants.len { variants[-10 - tag] = true }
         }
         if c.code == "" {
-            let bt = check_branch(s, mut r, mut c, body, "")
-            joined = unify(mut c, r.decls, bt, joined, value_site(s, body), "the earlier arms of this `match` are")
+            let bt = check_branch_expected(s, mut r, mut c, body, "", expected)
+            let site = value_site(s, body)
+            joined = join_arm(mut c, r.decls, bt, joined, expected, site, if valued >= 0 then valued else site)
+            if valued < 0 && solved(mut c, bt) != never_type() { valued = site }
         }
         arm = next_of(s, arm)
     }

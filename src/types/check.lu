@@ -929,7 +929,7 @@ fn check_block(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int,
         while d >= 0 && kind_of(s, d) == "Attribute" { d = next_of(s, d) }
         if kind_of(s, st) == "Tail" {
             tail = true
-            if unit != "" && kind_of(s, d) == "Match" { t = check_match_in(s, mut r, mut c, d, unit) }
+            if unit != "" && kind_of(s, d) == "Match" { t = check_match_in(s, mut r, mut c, d, unit, -1) }
             else { t = expr_with(s, mut r, mut c, d, expected) }
             c.term[st] = t
             if unit != "" { t = unit_tail(mut c, r.decls, t, d, unit) }
@@ -1065,7 +1065,8 @@ fn check_assignment(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n:
     }
     if kind_of(s, place) == "Index" { check_index_store(s, mut r, mut c, n); return }
     let p = expr(s, mut r, mut c, place)
-    let v = expr(s, mut r, mut c, rhs)
+    // A variable's declared row reaches the value stored in it; both released tools refuse a bare tag stored in a field.
+    let v = if op == "=" && kind_of(s, place) == "Name" { expr_with(s, mut r, mut c, rhs, p) } else { expr(s, mut r, mut c, rhs) }
     let _ = set(mut c, n, unit_type())
     if c.code != "" { return }
     let ps = solved(mut c, p)
