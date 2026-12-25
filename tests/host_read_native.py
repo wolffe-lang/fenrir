@@ -83,8 +83,9 @@ ROWS = [
     ('text-outward', 'fs_read_text', TEXT_OUTWARD, [], 0, '12 [héllo\nwolf\n]\n', None),
     ('args-outward', 'env_args', ARGS_OUTWARD, [b'one', b'two'], 0, '2 [one]\n', None),
 ]
-# Where lupin 0.1.63 answers otherwise than the specification and wolf, its answer (verdict, output).
-LUPIN_DIFFERS = {'text-outward': ('trap(region-fault)', '')}
+# Where lupin 0.1.63 answers otherwise than the specification and wolf, its answer (verdict, output). It serves files
+# under the working directory only and declines `text-denied`'s path by name, as `[os.fs.path.domain]` lets it.
+LUPIN_DIFFERS = {'text-outward': ('trap(region-fault)', ''), 'text-denied': ('unsupported', '')}
 # A write-only kernel setting: Linux refuses its read (EACCES) by its mode bits alone, whoever asks, where a mode 000
 # file is readable to root. Only a Linux host has it, so the row belongs to the native engine.
 NATIVE_ROWS = [
