@@ -361,7 +361,7 @@ fn name_tags(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, m
     for seen in g.followed { if seen == d { return } }
     (mut g.followed).push(d)
     let second = next_of(s, first_of(s, binder))
-    if next_of(s, second) < 0 { values(s, mut r, mut c, second, marks, mut g); return }
+    if next_of(s, second) < 0 { return }
     let declared = written(s, mut r, mut c, second)
     result_tags(c, declared, mut g)
 }
