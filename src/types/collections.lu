@@ -274,90 +274,111 @@ fn open_result(s: front.Syntax, n: int) -> bool {
 
 // ---- inferred rows ------------------------------------------------------------
 
-// What a body adds to its own open row, read before typing: each capitalized
-// tag it raises bare, the `none` of a map or list read under `?`, the `utf8`
-// of `str_from_utf8`, and the rows of the functions it calls under `?`. Typing
-// then holds every `?` and raise against the row this computes (E0602 names
-// what escapes).
-struct Grows { tags: List[int], callees: List[int], refused: int, declared: List[int] }
+// What a body adds to its own open row, read before typing: the tags of every
+// value it returns or takes under `?`. `values` follows such a value to the
+// calls, tags and variables it comes from. Typing then holds every `?` and
+// returned value against the row this computes; a value whose tags cannot be
+// read here (a field, a pattern's binding) is refused by name (`escapes`).
+struct Grows { tags: List[int], callees: List[int], refused: int, declared: List[int], followed: List[int] }
 
-fn grows_of(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
+fn grows_of(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
     let k = kind_of(s, n)
+    if k == "Function" { return }
     if k == "Propagate" {
-        let operand = first_of(s, n)
-        let ko = kind_of(s, operand)
-        if ko == "Call" && kind_of(s, first_of(s, operand)) == "Name" {
-            let d = beneath(r, r.node_decl[first_of(s, operand)])
-            if d >= 0 && r.decls[d].kind == "function" { (mut g.callees).push(d) }
-            else if d == 17 { (mut g.tags).push(tag_id(mut c, "utf8", List[int]())) }
-            else if host_builtin(d) { for name in host_tags(d) { (mut g.tags).push(tag_id(mut c, name, List[int]())) } }
-            else if d == 21 { (mut g.tags).push(none_tag(mut c)) }
-        } else if ko == "Index" || ko == "Call" {
-            if ko == "Call" && kind_of(s, first_of(s, operand)) == "Member" && spell_of(s, last_of(s, first_of(s, operand))) == "to_int" {
-                let parse = tag_id(mut c, "parse", List[int]())
-                (mut g.tags).push(parse)
-            } else { (mut g.tags).push(none_tag(mut c)) }
-        }
+        // An index under `?` reads a map; in a returned value it can be a list's, which traps instead.
+        if kind_of(s, first_of(s, n)) == "Index" { (mut g.tags).push(none_tag(mut c)) }
+        else { values(s, mut r, mut c, first_of(s, n), marks, mut g) }
     }
-    if (k == "Jump" && spell_of(s, first_of(s, n)) == "return") {
+    if k == "Jump" && spell_of(s, first_of(s, n)) == "return" {
         let operand = next_of(s, first_of(s, n))
-        if operand >= 0 { raised(s, r, mut c, operand, marks, mut g) }
+        if operand >= 0 { values(s, mut r, mut c, operand, marks, mut g) }
     }
     var child = first_of(s, n)
-    while child >= 0 { grows_of(s, r, mut c, child, marks, mut g); child = next_of(s, child) }
+    while child >= 0 { grows_of(s, mut r, mut c, child, marks, mut g); child = next_of(s, child) }
 }
 
-fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
-    if kind_of(s, n) == "Group" { raised(s, r, mut c, first_of(s, n), marks, mut g); return }
-    if kind_of(s, n) == "If" || kind_of(s, n) == "Match" || kind_of(s, n) == "Block" { raised_within(s, r, mut c, n, marks, mut g); return }
-    if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Member" {
-        let name = spell_of(s, last_of(s, first_of(s, n)))
-        if name == "to_int" { (mut g.tags).push(tag_id(mut c, "parse", List[int]())) }
-        else if name == "find" || name == "rfind" || name == "get" || name == "first" || name == "last" || name == "pop" || name == "remove" { (mut g.tags).push(none_tag(mut c)) }
-        return
-    }
-    if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.node_decl[first_of(s, n)] == 17 {
-        (mut g.tags).push(tag_id(mut c, "utf8", List[int]()))
-        return
-    }
-    if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && host_builtin(r.node_decl[first_of(s, n)]) {
-        for name in host_tags(r.node_decl[first_of(s, n)]) { (mut g.tags).push(tag_id(mut c, name, List[int]())) }
-        return
-    }
-    if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.node_decl[first_of(s, n)] == 21 {
-        (mut g.tags).push(none_tag(mut c))
-        return
-    }
-    if kind_of(s, n) == "Name" && r.tag[n] && r.item_tag[n] < 0 && capitalized(spell_of(s, n)) {
-        (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
-    } else if kind_of(s, n) == "Name" && r.node_decl[n] >= 0 && r.decls[r.node_decl[n]].kind == "candidate" && beneath(r, r.node_decl[n]) < 0 && marks[r.node_name[n]] && capitalized(spell_of(s, n)) {
-        // The name an arm's pattern gives, raised in the arm (fenrir#72). No pattern is typed yet, so the row takes it as
-        // the tag it can only be where some row or raise spells one; `bind_candidate` refuses the arm if it binds.
-        var d = r.node_decl[n]
-        while d >= 0 { c.settle[d] = 3; d = r.previous[d] }
-        (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
-    } else if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.tag[first_of(s, n)] {
-        if tag_named(c, g.declared, spell_of(s, first_of(s, n))) < 0 && g.refused < 0 { g.refused = n }
-    }
-}
-
-// The tags the values of a returned `if`, `match` or block raise: each branch, arm or tail stands where the whole does.
-fn raised_within(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
+/// The tags the value `n` can carry, added to `g`: through each branch, arm and tail it can come from.
+fn values(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
     let k = kind_of(s, n)
-    if k == "Group" { raised_within(s, r, mut c, first_of(s, n), marks, mut g) }
+    if k == "Group" { values(s, mut r, mut c, first_of(s, n), marks, mut g) }
     else if k == "If" {
         let yes = next_of(s, first_of(s, n))
         let other = next_of(s, yes)
         if other >= 0 {
-            raised_within(s, r, mut c, yes, marks, mut g)
-            raised_within(s, r, mut c, other, marks, mut g)
+            values(s, mut r, mut c, yes, marks, mut g)
+            values(s, mut r, mut c, other, marks, mut g)
         }
     } else if k == "Match" {
         var arm = next_of(s, first_of(s, n))
-        while arm >= 0 { raised_within(s, r, mut c, last_of(s, arm), marks, mut g); arm = next_of(s, arm) }
+        while arm >= 0 { values(s, mut r, mut c, last_of(s, arm), marks, mut g); arm = next_of(s, arm) }
     } else if k == "Block" {
-        if value_site(s, n) != n { raised_within(s, r, mut c, value_site(s, n), marks, mut g) }
-    } else if k == "Name" || (k == "Call" && is_raise(s, r, n)) { raised(s, r, mut c, n, marks, mut g) }
+        if value_site(s, n) != n { values(s, mut r, mut c, value_site(s, n), marks, mut g) }
+    } else if k == "Call" { call_tags(s, r, mut c, n, mut g) }
+    else if k == "Index" {
+        if kind_of(s, first_of(s, n)) == "Name" && names_map(s, r, c, r.node_decl[first_of(s, n)]) { (mut g.tags).push(none_tag(mut c)) }
+    } else if k == "Name" { name_tags(s, mut r, mut c, n, marks, mut g) }
+}
+
+// The tags of a call's result: the callee's row, or a builtin's or a method's own.
+fn call_tags(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g: Grows) {
+    let callee = first_of(s, n)
+    let named = kind_of(s, callee) == "Name"
+    let d = if named then beneath(r, r.node_decl[callee]) else if kind_of(s, callee) == "Member" then r.node_decl[callee] else -1
+    if d >= 0 && r.decls[d].kind == "function" { (mut g.callees).push(d) }
+    else if kind_of(s, callee) == "Member" {
+        let name = spell_of(s, last_of(s, callee))
+        if name == "to_int" { (mut g.tags).push(tag_id(mut c, "parse", List[int]())) }
+        else if name == "find" || name == "rfind" || name == "get" || name == "first" || name == "last" || name == "pop" || name == "remove" { (mut g.tags).push(none_tag(mut c)) }
+    } else if named && d == 17 { (mut g.tags).push(tag_id(mut c, "utf8", List[int]())) }
+    else if named && host_builtin(d) { for name in host_tags(d) { (mut g.tags).push(tag_id(mut c, name, List[int]())) } }
+    else if named && d == 21 { (mut g.tags).push(none_tag(mut c)) }
+    else if named && r.tag[callee] {
+        if tag_named(c, g.declared, spell_of(s, callee)) < 0 && g.refused < 0 { g.refused = n }
+    }
+}
+
+// The tags of a bare name: the tag it raises, or those of the variable or parameter it reads. A variable's are its
+// annotation's or its initializer's, read once however often it is named.
+fn name_tags(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
+    let d = r.node_decl[n]
+    if d < 0 {
+        if r.tag[n] && r.item_tag[n] < 0 && capitalized(spell_of(s, n)) { (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]())) }
+        return
+    }
+    let k = copy r.decls[d].kind
+    if k == "candidate" {
+        // The name an arm's pattern gives, raised in the arm (fenrir#72). No pattern is typed yet, so the row takes it as
+        // the tag it can only be where some row or raise spells one; `bind_candidate` refuses the arm if it binds.
+        if beneath(r, d) >= 0 || !marks[r.node_name[n]] || !capitalized(spell_of(s, n)) { return }
+        var up = d
+        while up >= 0 { c.settle[up] = 3; up = r.previous[up] }
+        (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
+        return
+    }
+    if k == "param" { result_tags(c, c.decl_type[d], mut g); return }
+    let binder = r.decls[d].node
+    if (k != "let" && k != "var") || kind_of(s, binder) != "Binder" { return }
+    for seen in g.followed { if seen == d { return } }
+    (mut g.followed).push(d)
+    let second = next_of(s, first_of(s, binder))
+    if next_of(s, second) < 0 { values(s, mut r, mut c, second, marks, mut g); return }
+    let declared = written(s, mut r, mut c, second)
+    result_tags(c, declared, mut g)
+}
+
+fn result_tags(c: Checker, t: int, mut g: Grows) {
+    if kind_is(c, t, "result") { for tag in row_of(c, t) { (mut g.tags).push(tag) } }
+}
+
+// Whether `d` is a map for certain before typing: a parameter's type says so, or its initializer is `Map[K, V]()`.
+fn names_map(s: front.Syntax, r: resolve.Resolved, c: Checker, d: int) -> bool {
+    if d < 0 { return false }
+    if r.decls[d].kind == "param" { return kind_is(c, c.decl_type[d], "map") }
+    let binder = r.decls[d].node
+    if (r.decls[d].kind != "let" && r.decls[d].kind != "var") || kind_of(s, binder) != "Binder" { return false }
+    let init = last_of(s, binder)
+    if kind_of(s, init) != "Call" || kind_of(s, first_of(s, init)) != "Index" { return false }
+    spell_of(s, first_of(s, first_of(s, init))) == "Map"
 }
 
 // Per name, whether a row lists it as a tag or a raise spells it: every tag a pattern can test starts at one of these.
@@ -802,6 +823,11 @@ fn check_propagate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
 // with another payload, E0602 otherwise.
 fn escapes(mut c: Checker, escape: int, node: int, row: List[int]) {
     let name = c.tags[escape].name
+    if c.inferred_self && kind_is(c, c.full, "result") && same_ids(row, row_of(c, c.full)) {
+        // This row is the body's own to give, and `values` could not read the tag's value: fenrir's limit, no error.
+        fail(mut c, "F0001", "not yet in fenrir: a row inferred through this value (its tag `{name}`)", node)
+        return
+    }
     if tag_named(c, row, name) >= 0 {
         fail(mut c, "E0606", "the tag `{name}` carries another payload in the row expected here", node)
     } else {

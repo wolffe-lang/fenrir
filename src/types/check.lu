@@ -96,6 +96,8 @@ struct Checker {
     full: int
     dotted: List[bool]
     dotted_self: bool
+    inferred: List[bool]      // per function: its row takes the tags its body gives (`!T`, `..`)
+    inferred_self: bool
     // `f64`, interned on first use; -1 before (a float-free program keeps its type table).
     float_id: int
     // `region`, interned on first use like `f64`.
@@ -1336,6 +1338,7 @@ fn check_function(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, f: i
     c.function = copy r.decls[f].name
     c.known_tags = function_tags(s, r, r.decls[f].node)
     c.dotted_self = c.dotted[f]
+    c.inferred_self = c.inferred[f]
     var body = first_of(s, r.decls[f].node)
     while kind_of(s, body) != "Block" { body = next_of(s, body) }
     let expected = if c.full != ok then c.full else -1
@@ -1359,7 +1362,7 @@ fn check_function(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, f: i
         let ts = solved(mut c, t)
         let tail = last_of(s, body)
         if tail >= 0 && kind_of(s, tail) == "Tail" { open_flow(s, r, mut c, last_of(s, tail)) }
-        if kind_is(c, ts, "result") { returned(mut c, r.decls, t, body) }
+        if kind_is(c, ts, "result") { returned(mut c, r.decls, t, value_site(s, body)) }
         else { let _ = unit_tail(mut c, r.decls, t, body, "`{c.function}` must return") }
     } else {
         let t = check_block(s, mut r, mut c, body, "", expected)
@@ -1560,6 +1563,7 @@ fn signatures(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker) {
                 result = written(s, mut r, mut c, first_of(s, d))
                 opened = open_result(s, first_of(s, d))
                 c.dotted[f] = dotted_result(s, first_of(s, d))
+                c.inferred[f] = opened
                 c.term[d] = result
             }
             d = next_of(s, d)
@@ -1568,7 +1572,7 @@ fn signatures(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker) {
         (mut open).push(opened)
         c.decl_type[f] = compound(mut c, "fn", result, params)
     }
-    if c.code == "" { infer_rows(s, r, mut c, mut results, open) }
+    if c.code == "" { infer_rows(s, mut r, mut c, mut results, open) }
     if c.code == "" { exported_rows(s, mut c) }
     if r.main >= 0 && c.code == "" {
         let ft = c.decl_type[r.main]
@@ -1587,9 +1591,9 @@ fn signatures(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker) {
     }
 }
 
-// `!T` and an open row take the tags their body raises and propagates, to a
-// fixpoint over the calls under `?` (docs/TYPED.md, "Inferred rows").
-fn infer_rows(s: front.Syntax, r: resolve.Resolved, mut c: Checker, mut results: List[int], open: List[bool]) {
+// `!T` and an open row take the tags of the values their body returns and
+// propagates, to a fixpoint over the calls (docs/TYPED.md, "Inferred rows").
+fn infer_rows(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, mut results: List[int], open: List[bool]) {
     let marks = tag_marks(s, r)
     var grows = List[Grows]()
     var index = List[int]()
@@ -1599,13 +1603,13 @@ fn infer_rows(s: front.Syntax, r: resolve.Resolved, mut c: Checker, mut results:
     while i < r.functions.len {
         index[r.functions[i]] = i
         let declared = if kind_is(c, results[i], "result") then row_of(c, results[i]) else List[int]()
-        var g = Grows { tags: List[int](), callees: List[int](), refused: -1, declared: declared }
+        var g = Grows { tags: List[int](), callees: List[int](), refused: -1, declared: declared, followed: List[int]() }
         if open[i] {
             let node = r.decls[r.functions[i]].node
             let body = last_of(s, node)
-            grows_of(s, r, mut c, body, marks, mut g)
+            grows_of(s, mut r, mut c, body, marks, mut g)
             let tail = last_of(s, body)
-            if tail >= 0 && kind_of(s, tail) == "Tail" { raised(s, r, mut c, last_of(s, tail), marks, mut g) }
+            if tail >= 0 && kind_of(s, tail) == "Tail" { values(s, mut r, mut c, last_of(s, tail), marks, mut g) }
             if g.refused >= 0 {
                 fail(mut c, "F0001", "not yet in fenrir: a payload tag raised into an inferred row", g.refused)
                 return
@@ -1803,7 +1807,7 @@ pub fn check(s: front.Syntax) -> Typed {
         matches: List[int](), redirect: List[int](), settle: List[int](), lent: List[bool](), kept_copy: List[int](), lent_scrutinee: false, in_pattern: List[bool](), alternatives: 0,
         pattern_undo: List[PatternUndo](), pattern_binds: List[PatternBinding](),
         warnings: List[Warning](), analysis: List[Analysis](), tags: List[Tag](), row_tags: List[int](),
-        open: List[bool](), full: 0, dotted: List[bool](), dotted_self: false,
+        open: List[bool](), full: 0, dotted: List[bool](), dotted_self: false, inferred: List[bool](), inferred_self: false,
         float_id: -1, region_id: -1, var_kind: List[int](), floats: List[int]() }
     for kind in ["unit", "int", "bool", "str", "never", "i32", "i64", "u8", "u64", "uint", "char", "byte", "i8", "i16", "u16", "u32"] { builtin(mut c, kind) }
     var i: int = 0
@@ -1821,6 +1825,7 @@ pub fn check(s: front.Syntax) -> Typed {
         (mut c.settle).push(0)
         (mut c.lent).push(false)
         (mut c.dotted).push(false)
+        (mut c.inferred).push(false)
         i += 1
     }
     let fixed: List[int] = [-1, -1, 2, 3, 1, 9, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, -1, -1, -1, -1, -1, -1, -1, -1, never_type()]
