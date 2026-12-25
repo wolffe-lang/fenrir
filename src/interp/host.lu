@@ -149,7 +149,7 @@ fn host_child(m: fir.Module, mut s: State, builtin: int, a: int, b: int, c: int,
         var number = s.lists[pairs].values[i]
         if i % 2 == 1 && number >= 3 {
             let fd = host_handle(s, number)
-            number = if fd < 0 then 1 << 40 else fd
+            number = if fd < 0 then 0 << 40 else fd
         }
         (mut map).push(number)
         i += 1
