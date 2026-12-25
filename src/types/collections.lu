@@ -721,7 +721,22 @@ fn expr_with(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, e
     if expected >= 0 && kind_of(s, n) == "If" { return check_if_expected(s, mut r, mut c, n, expected) }
     if expected >= 0 && kind_of(s, n) == "Match" { return check_match_in(s, mut r, mut c, n, "", expected) }
     if expected >= 0 && kind_of(s, n) == "Block" { return check_block(s, mut r, mut c, n, "", expected) }
-    expr(s, mut r, mut c, n)
+    let t = expr(s, mut r, mut c, n)
+    if expected >= 0 { contained(mut c, r.decls, t, expected, n) }
+    t
+}
+
+// A fallible value where a result is expected: a tag the expected row lacks escapes here, at the innermost value
+// (E0602, or E0606 for another payload), once the ok types agree.
+fn contained(mut c: Checker, decls: List[resolve.Decl], t: int, expected: int, n: int) {
+    let es = solved(mut c, expected)
+    let ts = solved(mut c, t)
+    if c.code != "" || !kind_is(c, es, "result") || !kind_is(c, ts, "result") { return }
+    let row = row_of(c, es)
+    let escape = missing(c, row_of(c, ts), row)
+    if escape < 0 { return }
+    let _ = unify(mut c, decls, c.types[ts].inner, c.types[es].inner, n, "the value expected here is")
+    if c.code == "" { escapes(mut c, escape, n, row) }
 }
 
 /// A raise of tag `name` (with its payload) into the expected row.
@@ -776,7 +791,8 @@ fn check_propagate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
     if c.code != "" { return set(mut c, n, unit_type()) }
     let escape = missing(c, row_of(c, ts), row_of(c, c.full))
     if escape >= 0 {
-        escapes(mut c, escape, n)
+        let row = row_of(c, c.full)
+        escapes(mut c, escape, n, row)
         return set(mut c, n, unit_type())
     }
     set(mut c, n, c.types[ts].inner)
@@ -784,12 +800,12 @@ fn check_propagate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
 
 // A tag that leaves into a row lacking it: E0606 when the row has the name
 // with another payload, E0602 otherwise.
-fn escapes(mut c: Checker, escape: int, node: int) {
+fn escapes(mut c: Checker, escape: int, node: int, row: List[int]) {
     let name = c.tags[escape].name
-    if tag_named(c, row_of(c, c.full), name) >= 0 {
-        fail(mut c, "E0606", "the tag `{name}` carries another payload in `{c.function}`'s row", node)
+    if tag_named(c, row, name) >= 0 {
+        fail(mut c, "E0606", "the tag `{name}` carries another payload in the row expected here", node)
     } else {
-        fail(mut c, "E0602", "this can also fail with `{name}`, which `{c.function}`'s row does not include", node)
+        fail(mut c, "E0602", "this can also fail with `{name}`, which the row expected here does not include", node)
     }
 }
 

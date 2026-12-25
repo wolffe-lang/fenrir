@@ -97,23 +97,15 @@ fn check_match(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int)
 
 // The arms' type so far joined with one more arm's. Where the position expects a result, arms that differ in
 // fallibility or in their rows are each accepted into it, and the lowering converts each arm's value; `first` is
-// the first arm with a value. A tag the expected row lacks escapes at its own arm (E0602).
+// the first arm with a value. Each arm's row is already within the expected one (`contained`).
 fn join_arm(mut c: Checker, decls: List[resolve.Decl], bt: int, joined: int, expected: int, site: int, first: int) -> int {
     let es = if expected >= 0 then solved(mut c, expected) else -1
     let js = solved(mut c, joined)
     let bs = solved(mut c, bt)
     let one = kind_is(c, js, "result") || kind_is(c, bs, "result")
     if es >= 0 && kind_is(c, es, "result") && one && js != bs && js != never_type() && bs != never_type() {
-        if kind_is(c, js, "result") {
-            let escape = missing(c, row_of(c, js), row_of(c, es))
-            if escape >= 0 { escapes(mut c, escape, first); return es }
-        }
-        if kind_is(c, bs, "result") {
-            let escape = missing(c, row_of(c, bs), row_of(c, es))
-            if escape >= 0 { escapes(mut c, escape, site); return es }
-        }
-        let _ = accept(mut c, decls, joined, es, first, "this `match` must be")
-        if c.code == "" { let _ = accept(mut c, decls, bt, es, site, "this `match` must be") }
+        let _ = accept(mut c, decls, joined, es, first, "the value expected here is")
+        if c.code == "" { let _ = accept(mut c, decls, bt, es, site, "the value expected here is") }
         return es
     }
     unify(mut c, decls, bt, joined, site, "the earlier arms of this `match` are")
