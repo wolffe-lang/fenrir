@@ -141,6 +141,10 @@
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
     },
+    "tests/types/tag_positions.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/types/bare_return.py": {
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
