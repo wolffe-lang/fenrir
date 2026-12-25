@@ -309,7 +309,7 @@ fn grows_of(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks:
 
 fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
     if kind_of(s, n) == "Group" { raised(s, r, mut c, first_of(s, n), marks, mut g); return }
-    if kind_of(s, n) == "If" || kind_of(s, n) == "Match" || kind_of(s, n) == "Block" { raised_within(s, r, mut c, n, marks, mut g); return }
+    if kind_of(s, n) == "If" || kind_of(s, n) == "Match" || kind_of(s, n) == "Block" { return }
     if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Member" {
         let name = spell_of(s, last_of(s, first_of(s, n)))
         if name == "to_int" { (mut g.tags).push(tag_id(mut c, "parse", List[int]())) }
