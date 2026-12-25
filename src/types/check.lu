@@ -946,7 +946,8 @@ fn check_block(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int,
 // its value is dropped. A `?` anywhere in `e` is E0611 at the `?`
 // ([type.row.defer]); an `errdefer` in a function with no error row is E0607.
 fn check_defer(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) {
-    if spell_of(s, n) == "errdefer" && !kind_is(c, solved(mut c, c.full), "result") {
+    let full = solved(mut c, c.full)
+    if spell_of(s, n) == "errdefer" && !kind_is(c, full, "result") {
         fail(mut c, "E0607", "`errdefer` runs only on the error path, and `{c.function}` cannot fail", n)
         return
     }
