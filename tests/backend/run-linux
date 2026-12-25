@@ -98,6 +98,7 @@ if in_proof 2; then step row-assign-native python3 -I tests/types/row_assign.py 
 if in_proof 2; then step bare-return-native python3 -I tests/types/bare_return.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/bare-return"; fi
 if in_proof 2; then step arm-names-native python3 -I tests/types/arm_names.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/arm-names"; fi
 if in_proof 2; then step tag-positions-native python3 -I tests/types/tag_positions.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/tag-positions"; fi
+if in_proof 2; then step inferred-rows-native python3 -I tests/types/inferred_rows.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/inferred-rows"; fi
 if in_proof 2; then step exclusivity-native python3 -I tests/types/exclusivity.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/exclusivity"; fi
 if in_proof 2; then step standalone-native python3 -I tests/types/standalone.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/standalone"; fi
 if in_proof 2; then step modules-native python3 -I tests/types/modules.py check --compiler "$root/target/fenrir" --engine native --out "$root/target/backend-linux/modules"; fi
