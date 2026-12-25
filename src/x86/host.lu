@@ -18,7 +18,7 @@ fn host_emit(mut out: List[byte], m: fir.Module, slots: Slots, ins: fir.Inst, de
     if ins.data[0] == 1 {
         // `[abi.native.host.env_args]`: a list of 16-byte `str` elements, fenrir's own `List[str]`. The entry raises
         // `trap(argument-utf8)` itself, so the call has no failure to read.
-        fir.text(mut out, "call __wolf_rt_host1_env_args\n"); save(mut out, dest, "rax")
+        fir.text(mut out, "movq $16, %rdi\ncall __wolf_rt_list32_new\n"); save(mut out, dest, "rax")
         return
     }
     // `[abi.native.host.fs_read_text]`: a non-null pointer and the length, or null and the published tag.
