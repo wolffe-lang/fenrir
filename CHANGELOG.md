@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Two corpus rows that call `env_args` or `fs_read_text` join the core, which is
+  now 521 rows, all `same` natively and through the interpreter. The census knows
+  both calls and their result types. `corpus/faults/stack_overflow.lu` is a named
+  difference: fenrir's run equals the reference's native run, but the comparison
+  reads the row's declared phase, which records no trap site.
+
 - fenrir types and lowers its whole own source as it stands. Thirteen more host
   builtins are in the core, the ones its drivers call: `env_get`, `env_set`,
   `fs_open`, `fs_read_chunk`, `fs_close`, `fs_create`, `fs_write_bytes`,
