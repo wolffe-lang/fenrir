@@ -68,10 +68,10 @@ sha256 = "8210ac2223d969ab8f0845cc74950a1c68226b58b10dd083cd2e2113acd3e37a"
 [[artifact]]
 name = "runtime"
 kind = "runtime"
-version = "0.2.42"
-url = "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-rt-0.2.42-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "a2452c0e6d9a2962307c1c562b08d39c17bac2cfd0c8d61b668022db2e6db565"
-libwolf_rt = "49b44eab46c5ae7f8c1fb579df9b94ca4dbdb6dd120bbaba177f338477bd282f"
+version = "0.2.48"
+url = "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.48/wolf-rt-0.2.48-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "1e2fc07ddfa37291bcda1fefdf2fcb7125ffda7f8016169a98057f365a200c1e"
+libwolf_rt = "b5fbf49fddc2e21d22b7f71fd8c4cdbcc32b2c73dd904852fa8d862630c8b149"
 
 [[artifact]]
 name = "clef-oracle"
