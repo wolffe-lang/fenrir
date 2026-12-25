@@ -744,9 +744,11 @@ tuple pattern in a binding is a `let` or `var` as the binding is; a handler
 2. **Accepting a value.** Where a result is expected, an ok value is wrapped
    into it, and a result whose row is narrower converts to the wider one. A
    `match` whose arms differ in fallibility or in their rows takes the expected
-   result, each arm converted. A
-   tag that escapes into a row that lacks it is E0602; a tag whose payload
-   differs from the row's is E0606. A tag named by a function's own written
+   result, each arm converted, and so does an `if` whose branches have
+   different rows. A tag that escapes into a row that lacks it is E0602; a tag
+   whose payload differs from the row's is E0606. Both name the innermost value
+   the tag comes from, behind any branch, arm, block or group, after an E0401
+   there when the ok types differ too. A tag named by a function's own written
    rows, including a later local annotation, is known to that function: using
    it in a function that cannot fail is E0604 at the tag, not E0301. A row in a
    different function, or an inferred result from calling one, does not declare
