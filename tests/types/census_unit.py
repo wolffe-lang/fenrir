@@ -602,6 +602,22 @@ class Needs(unittest.TestCase):
         self.assertIn('other:qualified type', live(longer))
         self.assertIn('other:`pub(pkg)`', live(self.qualified('geometry', 'Point'), seen=2))
 
+    def test_the_two_published_host_reads_are_calls_in_the_core(self):
+        # wolf-lang#1273: native code calls `env_args` and `fs_read_text`. As calls they block nothing, and their
+        # results are typed, so what a row does with one is no unknown. Any other host builtin, or either as a value,
+        # still blocks.
+        import needslib
+        names = self.NAMES | {'env_args', 'fs_read_text', 'env_get'}
+        def live(*body):
+            tree = self.imports_tree(self.function('main', list(body), self.named_type('int')))
+            return sorted(needslib.LiveNeeds(tree, names).run())
+        count = ('Tail', '', [('Member', '', [self.name('a'), ('MemberName', 'len', [])])])
+        self.assertEqual(live(self.let('a', self.call(self.name('env_args'))), count), [])
+        read = self.call(self.name('fs_read_text'), ('String', 'open', []))
+        self.assertEqual(live(self.let('a', ('Default', '', [read, ('Operator', 'else', []), ('String', 'open', [])])), count), [])
+        self.assertEqual(live(self.let('a', self.name('env_args'))), ['other:prelude `env_args`'])
+        self.assertIn('other:prelude `env_get`', live(self.let('a', self.call(self.name('env_get'), ('String', 'open', [])))))
+
     def test_a_qualified_row_alias_is_its_own_construct(self):
         # fenrir refuses by name (F0001 "qualified row alias") a row's `module.Name` that is not an error alias, and
         # a longer path; stage 5 takes `module.Alias` of an `error` alias into the core.
@@ -1095,7 +1111,7 @@ class Blockers(unittest.TestCase):
         # corpus/memory/region_str_view_for_value.lu renders a block's `str` value; region_value_elem.lu builds a
         # `List[region]`. fenrir types both; the census gate fails while the model calls either outside.
         f = Needs()
-        value = ('Region', '', [f.name('r'), ('Block', '', [('Tail', '', [('String', '', [])])])])
+        value = ('Region', '', [f.name('r'), ('Block', '', [('Tail', '', [('String', 'open', [])])])])
         render = ('Statement', '', [f.call(f.name('print'), ('String', '', [('Interpolation', '', [f.name('t')])]))])
         labels = self.region_labels(f.function('main', [f.let('t', value), render]))
         self.assertNotIn('unknown:rendering', labels)
