@@ -52,16 +52,16 @@ Two more are modules of two files in one directory, which fenrir reads and parse
 more `use` a directory module ([its rows](tests/types/imports.py)); they enter through a
 [second record](tests/types/fn44-imports-language-delta.json), named before the census learned
 imports, and one more names an imported struct as a list's element type
-([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). fenrir does not yet
-compile its own source as it stands: its core has only the four host read builtins of the twenty its
-drivers call (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`; native code calls the first
-two, whose runtime entries are published, and the interpreter all four). With the rest stubbed in a copy, it types, lowers and assembles its whole source, and its
-self-compiled FIR, run on its own interpreter with its arguments and reading its input from disk,
-reproduces its own token, AST, typed and FIR views of a program and the tokens of its own type checker
+([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). fenrir types and
+lowers its own source as it stands, with nothing stubbed: the sixteen host builtins it calls are in its
+core. Its interpreter answers all of them; native code calls the two whose runtime entries are published
+(`env_args`, `fs_read_text`) and refuses the other fourteen by name. Its self-compiled FIR, run on its own
+interpreter, reproduces its own token, AST, typed and FIR views of a program and the tokens of its own type
+checker, and builds a program through the assembler and the linker into the same executable, byte for byte
 ([the self-census](tests/self_census.py), a gate step). Built natively, as assembly units of whole
-functions, one copy with real arguments and text reads and the other 18 stubbed reproduces the same views
-as a Linux executable (`run-linux self-native`).
-These stubbed self-compilation gates are not a stage-2-equals-stage-3 proof;
+functions, one copy with the fourteen stubbed reproduces the same views as a Linux executable
+(`run-linux self-native`).
+These self-compilation gates are not a stage-2-equals-stage-3 proof;
 the full bootstrap fixpoint remains unmet.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their
 own value ([fenrir#31](https://github.com/wolffe-lang/fenrir/issues/31)); a binding

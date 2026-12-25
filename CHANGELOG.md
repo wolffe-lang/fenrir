@@ -1,5 +1,25 @@
 ## Unreleased
 
+- fenrir types and lowers its whole own source as it stands. Thirteen more host
+  builtins are in the core, the ones its drivers call: `env_get`, `env_set`,
+  `fs_open`, `fs_read_chunk`, `fs_close`, `fs_create`, `fs_write_bytes`,
+  `fs_create_dir`, `fs_remove`, `fs_remove_dir`, `fs_rename`, `os_spawn_fds`
+  and `os_wait_status`. They lower to FIR edition 10's `host`, and the
+  interpreter answers them, so `fenrir interpret` can now change files, the
+  environment and start programs. Native commands refuse them by name (F0001)
+  until their runtime entries are published (wolf-lang#1273). The self-census
+  compiles `src/` with nothing stubbed, and fenrir's interpreted self builds a
+  program into the same executable the real one does.
+
+- fenrir's own drivers call 14 unpublished host builtins, not 18. Files are read
+  as bytes through a handle, `fenrir run` starts its program with
+  `os_spawn_fds` and names its directory by the first free number, and it stops
+  at once when that directory cannot be made for another reason than its name
+  being taken.
+
+- fenrir's source no longer lends a value to a call whose later argument writes
+  it, which wolf 0.2.48 refuses (E1002, wolf-lang#1275).
+
 - Native code calls `env_args` and `fs_read_text`, through the two runtime
   entries the specification publishes for a second implementation
   (`[abi.native.host]`, wolf-lang#1273). A failed read's published number is
