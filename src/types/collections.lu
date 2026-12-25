@@ -823,7 +823,7 @@ fn check_propagate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
 // with another payload, E0602 otherwise.
 fn escapes(mut c: Checker, escape: int, node: int, row: List[int]) {
     let name = c.tags[escape].name
-    if c.inferred_self && kind_is(c, c.full, "result") && same_ids(row, row_of(c, c.full)) {
+    if c.inferred_self && node < 0 && kind_is(c, c.full, "result") && same_ids(row, row_of(c, c.full)) {
         // This row is the body's own to give, and `values` could not read the tag's value: fenrir's limit, no error.
         fail(mut c, "F0001", "not yet in fenrir: a row inferred through this value (its tag `{name}`)", node)
         return
