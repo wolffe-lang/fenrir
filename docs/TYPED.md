@@ -724,11 +724,14 @@ tuple pattern in a binding is a `let` or `var` as the binding is; a handler
    The checker reaches the rows by a fixpoint over the functions before it
    types any body, so a call's row never depends on source order. A
    lowercase bare tag must be declared in a written row (E0301 otherwise).
-   As a `return` operand or a tail, a bare name that spells a module item or
-   a prelude name raises the tag when the expected row declares it
-   (`[gram.expr.tagident]`: the item loses, a local wins); elsewhere, or
-   with no such tag, it is the item used as a value, refused by name. Such a
-   spelling never adds a tag to an inferred row.
+   A bare name raises a tag wherever the expected row declares it: a `return`
+   operand, a tail, an argument, an annotated initializer, a value assigned to
+   a variable, and through a group, a branch, a block's tail or a `match` arm's
+   value in any of these. A module item or prelude name of the spelling loses
+   to the tag and a local wins (`[gram.expr.tagident]`); with no such tag it is
+   the item used as a value, refused by name. Such a spelling never adds a tag
+   to an inferred row. An `else` fallback expects the ok type, so a bare tag as
+   its value is E0301 (`return` raises it).
    A capitalized tag raised in an arm whose pattern names it is one the body
    raises. The rows are computed before any pattern is typed, so where a row or
    a raise of the program spells that tag, a pattern that turns out to *bind*
@@ -740,6 +743,8 @@ tuple pattern in a binding is a `let` or `var` as the binding is; a handler
    row out: `pub fn … -> !T` is E0605 at the function's name.
 2. **Accepting a value.** Where a result is expected, an ok value is wrapped
    into it, and a result whose row is narrower converts to the wider one. A
+   `match` whose arms differ in fallibility or in their rows takes the expected
+   result, each arm converted. A
    tag that escapes into a row that lacks it is E0602; a tag whose payload
    differs from the row's is E0606. A tag named by a function's own written
    rows, including a later local annotation, is known to that function: using
