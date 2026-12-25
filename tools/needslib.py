@@ -40,7 +40,7 @@ CONTROL_RESULTS = {'print_raw': ('unit',), 'eprint': ('unit',), 'eprint_raw': ('
                    'bytes_find': ('err', ('int',)), 'bytes_count': ('int',), 'min': ('int',)}
 # The host builtins native code calls through their published runtime entries (wolf-lang#1273): in the live core as
 # calls only. The others fenrir types stay out until their entries are published.
-HOST_RESULTS = {'env_args': ('List', ('str',)), 'fs_read_text': ('err', ('str',))}
+HOST_RESULTS = {'env_get': ('err', ('str',)), 'env_args': ('List', ('str',)), 'fs_read_text': ('err', ('str',))}
 CALL_RESULTS = {**CONTROL_RESULTS, **HOST_RESULTS}
 CALL_PRELUDE = {'other:prelude `%s`' % name for name in CALL_RESULTS}
 
