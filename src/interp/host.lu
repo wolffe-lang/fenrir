@@ -4,9 +4,10 @@ use fir
 
 // [os.host.sigs]: FIR edition 9's `host`, the four host read builtins, answered by the runtime this interpreter was
 // built with. `env_args` answers the program's own arguments (`interpret … -- ARG...`, argv[1..] by
-// `[os.env.argv]`). An answer is charged as storage of its size and made in the ambient region; a failure is its
-// tag's variant of the result enum (1 `denied`, 2 `io`, 3 `not_found`, 4 `utf8`: the row in name order) with its
-// payload words zero.
+// `[os.env.argv]`). An answer is charged as storage of its size to the ambient region's ledger and made there, but
+// for a text, whose bytes are the process root's ([mem.region.create.3]'s host producers). A failure is its tag's
+// variant of the result enum (1 `denied`, 2 `io`, 3 `not_found`, 4 `utf8`: the row in name order) with its payload
+// words zero.
 fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -> bool {
     let builtin = ins.data[0]
     if builtin == 1 {
@@ -19,8 +20,10 @@ fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -
             return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3, utf8 => 4 })
         }
         if !charge(mut s, 128 + text.len) { return false }
+        if !ledger(mut s, s.ambient, text.len) { return false }
         s.stack[dest] = 0
-        return made(mut s, text, dest + 1)
+        store_string(mut s, text, dest + 1, 0)
+        return true
     }
     if builtin == 3 {
         let bytes = fs_read_bytes(path) else |e| {
