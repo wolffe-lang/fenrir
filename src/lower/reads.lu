@@ -108,7 +108,7 @@ fn call_reads(s: front.Syntax, t: types.Typed, l: Lowering, d: int, n: int) -> b
         return true
     }
     let own_function = (kind_of(s, head) == "Name" || kind_of(s, head) == "Member") && callee >= 0 && t.decls[callee].kind == "function" && l.fn_map[callee] >= 0
-    let reader = own_function || (kind_of(s, head) == "Name" && types.host_builtin(t.node_decl[head]))
+    let reader = own_function
     if !reads_in(s, t, l, d, head, false) { return false }
     for a in children(s, args) {
         // A `mut` or `take` argument that is a path from the binding writes it or gives it away.
