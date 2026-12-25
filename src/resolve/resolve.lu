@@ -526,7 +526,7 @@ fn resolve_value(s: front.Syntax, mut r: Resolved, sc: Scopes, n: int, call: boo
     }
     let dk = r.decls[d].kind
     let item = type_decl(dk) || dk == "prelude-type" || ((dk == "function" || dk == "prelude-fn") && !call)
-    if item && !call {
+    if item && !call && n < 0 {
         // A module item or prelude name loses to a tag the expected row
         // declares ([gram.expr.tagident]). Typing knows what each position
         // expects: it decides, and refuses the item's value where none does.
