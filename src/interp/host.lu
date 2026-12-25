@@ -22,7 +22,7 @@ fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -
         if !charge(mut s, 128 + text.len) { return false }
         if !ledger(mut s, s.ambient, text.len) { return false }
         s.stack[dest] = 0
-        store_string(mut s, text, dest + 1, 0)
+        store_string(mut s, text, dest + 1, s.ambient)
         return true
     }
     if builtin == 3 {
