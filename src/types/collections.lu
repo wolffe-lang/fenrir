@@ -372,8 +372,7 @@ fn check_constructor_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Check
 }
 
 fn is_list(mut c: Checker, t: int) -> bool {
-    let u = solved(mut c, t)
-    kind_is(c, u, "list")
+    kind_is(c, solved(mut c, t), "list")
 }
 fn is_map(mut c: Checker, t: int) -> bool {
     let u = solved(mut c, t)
