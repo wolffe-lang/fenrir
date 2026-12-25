@@ -39,10 +39,10 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 519 core rows, 513 of them run rows; all
-519 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 521 core rows, 515 of them run rows; all
+521 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **59.44% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
+That is **59.68% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
 46 of those rows are `corpus/grammar/` entries fenrir once read as one module, because a
 byte order mark and a `#!` line hid two siblings' headers; they enter through a
 [frozen correction](tests/types/standalone-correction.json), named before the fix.
@@ -52,7 +52,9 @@ Two more are modules of two files in one directory, which fenrir reads and parse
 more `use` a directory module ([its rows](tests/types/imports.py)); they enter through a
 [second record](tests/types/fn44-imports-language-delta.json), named before the census learned
 imports, and one more names an imported struct as a list's element type
-([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). fenrir types and
+([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). Two more call
+`env_args` or `fs_read_text`, the host reads native code answers
+([their record](tests/types/fn1273-host-reads-language-delta.json)). fenrir types and
 lowers its own source as it stands, with nothing stubbed: the sixteen host builtins it calls are in its
 core. Its interpreter answers all of them; native code calls the two whose runtime entries are published
 (`env_args`, `fs_read_text`) and refuses the other fourteen by name. Its self-compiled FIR, run on its own
@@ -70,8 +72,10 @@ A simple immutable path alias such as `let ys = xs; ys.len` is read through
 its declaration and alias chain, so it does not force an earlier copy;
 returns, writes and other escapes still keep that copy. The
 [emission record](tests/backend/own-value-let-alias-changes.json) names the two
-core rows this changes and holds every other row to its earlier output. No
-row is held as a named difference ([named differences](tests/types/core-differences.json)); two
+core rows this changes and holds every other row to its earlier output. One
+row is held as a [named difference](tests/types/core-differences.json): fenrir runs
+`faults/stack_overflow.lu` as the reference's native run does, but the row is declared `check: pass` and the
+comparison reads a record with no trap site. Two
 grammar rows are held as [named refusals](tests/types/core-refusals.json) until fenrir#40 and
 fenrir#41 land.
 The [latest delta](tests/types/byte-layout-language-delta.json) restores the
