@@ -900,6 +900,36 @@ An unknown builtin is `FIR_OPCODE`; a missing datum or a wrong operand count
 `FIR_ARITY`; a path that is not a `str`, or a result that is not the builtin's
 type (its variants, its ok field, an empty tag record), `FIR_TYPE`.
 
+## Host builtins of the drivers (edition 10)
+
+Edition 10 gives `host` thirteen more builtins, the ones fenrir's own drivers
+call beside the reads. The printer picks it only for a module that uses one;
+under edition 9 the reader refuses them as `FIR_OPCODE host builtin N needs
+edition 10`.
+
+| Datum | Builtin | Uses | Ok answer | Tags |
+|---|---|---|---|---|
+| 5 | `env_get` | `str` | `str` | `missing`, `utf8` |
+| 6 | `env_set` | `str`, `str` | none | `invalid` |
+| 7 | `fs_open` | `str` | `int` | `denied`, `io`, `not_found` |
+| 8 | `fs_read_chunk` | `int`, `int` | `bytes` | `eof`, `io` |
+| 9 | `fs_close` | `int` | none | `io` |
+| 10 | `fs_create` | `str` | `int` | `denied`, `io` |
+| 11 | `fs_write_bytes` | `str`, `bytes` | none | `denied`, `invalid`, `io`, `not_found` |
+| 12 | `fs_create_dir` | `str` | none | `denied`, `exists`, `io`, `not_found` |
+| 13 | `fs_remove` | `str` | none | `denied`, `io`, `not_found` |
+| 14 | `fs_remove_dir` | `str` | none | `denied`, `io`, `not_found` |
+| 15 | `fs_rename` | `str`, `str` | none | `cross_device`, `denied`, `exists`, `io`, `not_found` |
+| 16 | `os_spawn_fds` | `str`, a list of `str`, a list of `int` | `int` | `denied`, `invalid`, `io`, `not_found`, `unsupported` |
+| 17 | `os_wait_status` | `int` | `int` | `io` |
+
+The result enum is laid out as edition 9's, with an empty ok record where there
+is no answer. The interpreter calls the same builtin of its own runtime, so a
+program it runs changes the real working directory's files, environment and
+children. A program's file handles are its own: the first it opens is 3
+(`[os.fs.std]`), whatever fenrir has opened. One chunk is at most what the byte
+budget still holds. No native code calls any of them (docs/DRIVER.md).
+
 ## Interface change record
 
 - **Edition 0** introduced the representation: `unit`, `int`, `bool`, `str`

@@ -63,12 +63,17 @@ file (`docs/FIR.md`) distinguishes a normal program exit 4 or 70 from a tool
 refusal or failure. The interpreter never chooses another backend when a
 budget is exhausted.
 
-The host read builtins `env_args`, `fs_read_text`, `fs_read_bytes` and
+The host builtins fenrir's own source calls are in the core and lower to FIR's
+`host`: the four reads below, and `env_get`, `env_set`, `fs_open`,
+`fs_read_chunk`, `fs_close`, `fs_create`, `fs_write_bytes`, `fs_create_dir`,
+`fs_remove`, `fs_remove_dir`, `fs_rename`, `os_spawn_fds` and `os_wait_status`
+(edition 10). `interpret` answers every one, with fenrir's own working
+directory, environment and children. The host read builtins `env_args`, `fs_read_text`, `fs_read_bytes` and
 `fs_read_dir` (`[os.host.sigs]`) are in the core and lower to FIR's `host`
 (edition 9), which `interpret` answers: `env_args` with the arguments after
 `--` (none without it). Native code calls `env_args` and `fs_read_text`, whose
 runtime entries are published (`[abi.native.host]`, docs/ABI.md). `build`, `run`
-and `--emit=asm` refuse a program that calls either of the others, at the first
+and `--emit=asm` refuse a program that calls any other host builtin, at the first
 such call, exit 4: `error[F0001]: not yet in fenrir: host builtin `NAME` on the
 native backend (wolf-lang#1273)`. A program argument that is not UTF-8 never
 reaches the interpreted program: fenrir's own `env_args` traps first

@@ -295,7 +295,11 @@ The host read builtins 28 to 31 are typed by their signatures, a `?` on one of
 the three that can fail growing an inferred row by its tags. They lower to
 FIR's `host` (edition 9), which the interpreter answers; native code answers
 28 and 29, and `build`, `run` and `--emit=asm` refuse a program that calls 30
-or 31 by name (docs/DRIVER.md).
+or 31 by name (docs/DRIVER.md). Declarations 32 to 44 are the host builtins
+fenrir's own drivers call, typed the same way: `env_get`, `env_set`, `fs_open`,
+`fs_read_chunk`, `fs_close`, `fs_create`, `fs_write_bytes`, `fs_create_dir`,
+`fs_remove`, `fs_remove_dir`, `fs_rename`, `os_spawn_fds`, `os_wait_status`.
+Native commands refuse them by name too.
 
 `defer e` and `errdefer e` type `e` and drop its value
 (`[mem.model.order]`). A `?` anywhere in `e` is E0611 at the `?`

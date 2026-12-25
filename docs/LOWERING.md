@@ -396,7 +396,10 @@ The host read builtins (`env_args`, `fs_read_text`, `fs_read_bytes`,
 in prelude order, the path is its one operand, and the result is the call's
 type, its result enum for the three that can fail. The interpreter runs all
 four and native code the first two; the driver refuses a native command on a
-program that calls another first (docs/DRIVER.md).
+program that calls another first (docs/DRIVER.md). The thirteen host builtins
+fenrir's drivers call beside them lower the same way (edition 10), their
+arguments evaluated left to right and held as a call's are. A host builtin only
+reads its arguments, so handing it a parameter makes no copy.
 
 ## Sites
 
