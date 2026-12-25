@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""fenrir on its own source, with the host I/O it cannot yet compile stubbed in a copy (fenrir#44, stage 6).
+"""fenrir on its own source (fenrir#44, stage 6).
 
-fenrir's core lacks the host builtins of `[os.host.sigs]` that its own drivers call (reading and writing files,
-spawning the assembler, its arguments). Everything else of its source is in the core. This step makes that a gate:
+Every construct of fenrir's own source is in its core, the 16 host builtins of `[os.host.sigs]` it calls among them.
+The interpreter answers all of them; native code calls the two whose runtime entries are published. This step makes
+that a gate:
 
-1. It copies `src/` and writes, into each module that calls such a builtin, one `zz_host_stubs.lu`: a private
-   function of the builtin's name and `[os.host.sigs]` signature (read from the staged specification) answering a
-   plain value. Before compiling anything it proves the copy's shape: the copy differs from `src/` only by those
-   added files, none changed, none removed. It prints the shape and fails on anything else.
-2. `--emit=typed`, `--emit=fir` and `--emit=asm` of the copy's `main.lu` each exit 0; time and peak memory printed.
-   `--emit=fir` also names every copy lowering makes at a function's entry (FENRIR_ENTRY_REPORT=1), and they must be
-   exactly the pinned list (`self-census-entry-copies`).
-3. Six smokes run fenrir's self-compiled FIR on fenrir's interpreter, from one copy in which the four host read
-   builtins (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`) are real and only the other 16 are stubbed.
-   Each run gets its arguments after `interpret … --` and reads its input from disk: `--version`;
-   `--emit=tokens|ast|typed` of a probe program; and `--emit=tokens` of fenrir's own `src/types/check.lu`, pinned
-   by its sha256 (a changed file fails `self-census-source-pin` by name: check the smoke, then pin the new digest)
-   with the interpreter's charge for it bounded (160 MB of the 1 GiB budget); and `--emit=fir` of a program pinned
-   by its sha256 whose functions each take four `int` parameters and one `List[int]`, with the interpreter's steps
-   for it bounded, so lowering asks whether a parameter is only read where a copy can follow and nowhere else.
-   Each equals the real fenrir's.
-   Steps 1 and 2 keep all 20 stubbed, so the whole source still lowers and assembles.
+1. `--emit=typed` and `--emit=fir` of `src/main.lu` as it stands, nothing stubbed, each exit 0; time and peak memory
+   printed. `--emit=fir` also names every copy lowering makes at a function's entry (FENRIR_ENTRY_REPORT=1), and they
+   must be exactly the pinned list (`self-census-entry-copies`).
+2. `--emit=asm` of a copy exits 0. The copy keeps the two published builtins and writes, into each module that calls
+   another, one `zz_host_stubs.lu`: a private function of the builtin's name and signature (read from the staged
+   specification) answering a plain value. The copy's shape is proved first: it differs from `src/` only by those
+   added files, none changed, none removed.
+3. Eight smokes run step 1's FIR, fenrir compiled by itself, on fenrir's interpreter. Each gets its arguments after
+   `interpret … --` and reads its input from disk: `--version`; `--emit=tokens|ast|typed` of a probe program;
+   `--emit=tokens` of fenrir's own `src/types/check.lu`, pinned by its sha256 (a changed file fails
+   `self-census-source-pin` by name: check the smoke, then pin the new digest) with the interpreter's charge for it
+   bounded (160 MB of the 1 GiB budget); `--emit=fir` of a program pinned by its sha256 whose functions each take four
+   `int` parameters and one `List[int]`, with the interpreter's steps for it bounded, so lowering asks whether a
+   parameter is only read where a copy can follow and nowhere else; `--emit=typed` of a longer program, its charge
+   bounded, so no call copies the whole type checker; and `build` of the probe, which stages files and
+   runs the assembler and the linker. Each equals the real fenrir's, the built executable byte for byte.
 
 With --native (Linux, the backend's `self-native` part) one copy keeps `env_args` and `fs_read_text` real, the two
-host builtins native code calls (`[abi.native.host]`), and stubs the other 18. `fenrir build` assembles and links it, so
+host builtins native code calls (`[abi.native.host]`), and stubs the other 14. `fenrir build` assembles and links it, so
 fenrir's whole source is built, and that one executable runs every smoke in place of the interpreter, with the smoke's
 own arguments, reading its input from disk (the sixth's program is 20 functions of 40 statements here); steps 1 and 2
 are ci/check's and are not repeated. The rows:
@@ -50,14 +50,12 @@ SPEC = ROOT / '.wolf-bin/reference/spec/11-os.md'
 PROGRAM = 'fn main() {\n    let x = [1, 2, 3]\n    print("{x.len} \\u{e9}")\n}\n'
 PLAIN = {'str': '""', 'int': '0', 'bool': 'false', '()': ''}
 STUB = 'zz_host_stubs.lu'
-# The host builtins the interpreter reads through its own runtime (FIR edition 9's `host`); every other host name,
-# is stubbed, and so are the two of these native code cannot call wherever a copy must build natively.
-HOST_READ = ('env_args', 'fs_read_bytes', 'fs_read_dir', 'fs_read_text')
+# The host builtins native code calls; a copy that must build natively stubs the others.
 HOST_NATIVE = ('env_args', 'fs_read_text')
 # The fifth smoke's input, fenrir's own source, pinned by digest so a later edit cannot change what it compares
 # without saying so; and the bound on the interpreter's charge for it, against the smokes' 1 GiB budget.
 CHECK_SOURCE = 'src/types/check.lu'
-CHECK_SHA256 = '6dffac7586c4142815b8bb92de13a49309dbf2aeb1a72da6fb554ee224219ba8'
+CHECK_SHA256 = '5e3f53e631f0edbd63eef18018a594cdbae2163e9f8462923a442933105c9475'
 CHECK_CHARGE = 160000000
 SMOKE_BYTES = 1 << 30
 # The sixth smoke's input: two functions, each taking four `int` parameters and one `List[int]` over 30 statements
@@ -121,10 +119,12 @@ def write_programs(probe, lower):
 UNITS_LOW, UNITS_HIGH, UNIT_CEILING, UNIT_TARGET = 80, 110, 20000, 10000
 
 
-def core_prelude():
+def host_builtins():
+    """The core prelude's host builtins: `env_args` and every name declared after it."""
     text = (ROOT / 'src/resolve/resolve.lu').read_text()
     m = re.search(r'^fn core_prelude\(\) -> List\[str\] \{ \[(.*?)\] \}', text, re.S | re.M)
-    return set(re.findall(r'"(\w+)"', m.group(1)))
+    names = re.findall(r'"(\w+)"', m.group(1))
+    return names[names.index('env_args'):]
 
 
 def signatures():
@@ -153,11 +153,10 @@ def stubbed_copy(dest, real=()):
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(ROOT / 'src', dest)
-    core, sigs, added = core_prelude(), signatures(), {}
+    host, sigs, added = host_builtins(), signatures(), {}
     for d in [dest] + sorted(p for p in dest.iterdir() if p.is_dir()):
         text = '\n'.join(f.read_text() for f in sorted(d.glob('*.lu')))
-        names = sorted(n for n in sigs if (n not in core or n in HOST_READ) and n not in real
-                       and re.search(r'(?<![\w.])' + n + r'\(', text))
+        names = sorted(n for n in host if n not in real and re.search(r'(?<![\w.])' + n + r'\(', text))
         if not names:
             continue
         lines = ['//! member: true', '', '// Census stubs: the host builtins this module calls, answering plain values.']
@@ -288,14 +287,18 @@ def main():
     failures = 0
 
     base = out / 'base' / 'src'
-    for module, names in stubbed_copy(base).items():
+    for module, names in stubbed_copy(base, real=HOST_NATIVE).items():
         print(f'self-census stubs {module}: {" ".join(names)}', flush=True)
     if not checked(base, 'base'):
         return 1
+    fir_path = out / 'main.fir'
     for mode in ('typed', 'fir', 'asm'):
-        env = dict(os.environ, FENRIR_ENTRY_REPORT='1') if mode == 'fir' else None
-        code, secs, peak, err = measured([fenrir, f'--emit={mode}', 'main.lu'], base, env=env)
-        if mode == 'fir':
+        argv, at = [fenrir, f'--emit={mode}', 'main.lu'], base if mode == 'asm' else ROOT / 'src'
+        if mode != 'fir':
+            code, secs, peak, err = measured(argv, at)
+        else:
+            with open(fir_path, 'wb') as fir:
+                code, secs, peak, err = measured(argv, at, fir, dict(os.environ, FENRIR_ENTRY_REPORT='1'))
             found = sorted(line[len('ENTRY '):] for line in err.splitlines() if line.startswith('ENTRY '))
             err = '\n'.join(line for line in err.splitlines() if not line.startswith('ENTRY '))
             extra = [e for e in found if e not in SELF_ENTRY_COPIES]
@@ -311,17 +314,7 @@ def main():
 
     probe = out / 'probe'
     write_programs(probe, LOWER)
-    copy = out / 'smoke' / 'src'
-    stubs = stubbed_copy(copy, real=HOST_READ)
-    print(f'self-census smoke copy: {len({n for v in stubs.values() for n in v})} host names stubbed, '
-          f'{" ".join(HOST_READ)} real', flush=True)
-    if not checked(copy, 'smoke'):
-        return 1
-    fir_path = out / 'smoke' / 'main.fir'
-    with open(fir_path, 'wb') as fir:
-        code, secs, peak, err = measured([fenrir, '--emit=fir', 'main.lu'], copy, fir)
-    if code != 0:
-        print(f'FAIL self-census-smoke-fir exit={code}: {err.strip()[:240]!r}', flush=True)
+    if failures:
         print('self-census: smokes not run', flush=True)
         return 1
     source = ROOT / CHECK_SOURCE
@@ -331,12 +324,17 @@ def main():
           + ('' if pinned else f', pinned {CHECK_SHA256}: check the file smoke against the change, then pin the new digest'),
           flush=True)
     failures += not pinned
-    for name, args in smoke_list() + [('file', ['--emit=tokens', str(source)])]:
+    (out / 'smoke').mkdir(exist_ok=True)
+    built = [out / 'smoke' / name for name in ('probe-self', 'probe-real')]
+    env = dict(os.environ, FENRIR_TOOLCHAIN=os.environ.get('FENRIR_TOOLCHAIN', str(ROOT / '.wolf-bin')))
+    for name, args in smoke_list() + [('file', ['--emit=tokens', str(source)]), ('build', ['build', 'probe.lu', '-o'])]:
         report, costs = out / 'smoke' / f'{name}.outcome', out / 'smoke' / f'{name}.costs'
+        mine, theirs = [[str(p)] if name == 'build' else [] for p in built]
         r = subprocess.run([str(fenrir), 'interpret', str(fir_path), '--steps', '400000000', '--bytes', str(SMOKE_BYTES),
-                            '--report', str(report), '--costs', str(costs), '--', *args],
-                           cwd=smoke_dir(probe, name), capture_output=True, timeout=600)
-        want = subprocess.run([str(fenrir), *args], cwd=smoke_dir(probe, name), capture_output=True, timeout=300)
+                            '--report', str(report), '--costs', str(costs), '--', *args, *mine],
+                           cwd=smoke_dir(probe, name), capture_output=True, timeout=600, env=env)
+        want = subprocess.run([str(fenrir), *args, *theirs], cwd=smoke_dir(probe, name), capture_output=True,
+                              timeout=300, env=env)
         outcome = report.read_text() if report.is_file() else None
         record = costs.read_text() if costs.is_file() else ''
         charged, stepped = re.search(r'^bytes (\d+)$', record, re.M), re.search(r'^steps (\d+)$', record, re.M)
@@ -347,6 +345,8 @@ def main():
                    and (name != 'wide' or 0 <= charge <= WIDE_CHARGE)
                    and (name != 'lower' or (0 <= steps <= LOWER_STEPS and lower_pin == LOWER_SHA256)))
         ok = r.returncode == 0 and outcome == 'exit 0\n' and want.returncode == 0 and r.stdout == want.stdout and bounded
+        if name == 'build':
+            ok = ok and all(p.is_file() for p in built) and built[0].read_bytes() == built[1].read_bytes()
         detail = f' ({len(want.stdout.splitlines())} lines'
         if name == 'file':
             detail += f'; {steps} steps, charged {charge} of {SMOKE_BYTES} bytes, bound {CHECK_CHARGE}'
