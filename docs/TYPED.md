@@ -591,7 +591,9 @@ A `var x = x` shadow is a new mutable local, not a write to the matched value.
 Bindings are scoped to that arm's guard and body, and shadow outer names only when
 they actually bind. A bare pattern name is resolved against
 its expected enum before it is treated as a binder. In particular a nullary
-constructor pattern introduces no local and does not hide an outer binding.
+constructor pattern introduces no local and does not hide an outer binding: in its
+arm the name means what it means outside the `match` (`[gram.pat.nullary.scope]`),
+the tag where an expected row declares it, the function in a call.
 Temporary resolver candidates do not survive in the successful typed tables;
 final declaration ids remain dense and in source order.
 
@@ -727,6 +729,10 @@ tuple pattern in a binding is a `let` or `var` as the binding is; a handler
    (`[gram.expr.tagident]`: the item loses, a local wins); elsewhere, or
    with no such tag, it is the item used as a value, refused by name. Such a
    spelling never adds a tag to an inferred row.
+   A capitalized tag raised in an arm whose pattern names it is one the body
+   raises. The rows are computed before any pattern is typed, so where a row or
+   a raise of the program spells that tag, a pattern that turns out to *bind*
+   the name is refused by name (F0001) rather than given too wide a row.
    A row that ends in `..` is open: it also takes what its body raises,
    and a call of its function that leaves another function, by `?` or as
    the returned value, needs that function's row open too (E0602 at the
