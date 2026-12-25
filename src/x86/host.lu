@@ -31,7 +31,7 @@ fn host_emit(mut out: List[byte], m: fir.Module, slots: Slots, ins: fir.Inst, de
     fir.text(mut out, "jmp {label}_done\n{label}_failed:\n")
     // The published numbers are the entry's own (`not_found` 1, `denied` 2, `io` 3, `utf8` 4); the result enum's
     // variants are the row in name order (`denied` 1, `io` 2, `not_found` 3, `utf8` 4). `io` is the one left.
-    let published = [1, 2, 4]
+    let published = [1, 9, 4]
     let variant = [3, 1, 4]
     fir.text(mut out, "movabsq $2, %rax\n")
     var k: int = 0
