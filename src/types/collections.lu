@@ -735,7 +735,7 @@ fn contained(mut c: Checker, decls: List[resolve.Decl], t: int, expected: int, n
     let row = row_of(c, es)
     let escape = missing(c, row_of(c, ts), row)
     if escape < 0 { return }
-    let _ = unify(mut c, decls, c.types[ts].inner, c.types[es].inner, n, "the value expected here is")
+    let _ = unify(mut c, decls, t, t, n, "the value expected here is")
     if c.code == "" { escapes(mut c, escape, n, row) }
 }
 
