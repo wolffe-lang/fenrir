@@ -6,8 +6,9 @@ arm's value (`0 => io`), a value assigned to a variable of a row type, and an in
 arm were E0301. Arms of different rows, or a plain arm beside a fallible one, were E0401. A tag that shares its name
 with a function, a type or a prelude name was F0001 everywhere but in a `return` operand and a tail. Each row prints
 what the program sees, with the answer wolf 0.2.42 (`wolf run`) and lupin 0.1.63 (`conform-run`) both give, recorded
-here and rechecked by `--reference`. `REFUSED` is checked on fenrir alone. wolf refuses the same programs, with the same
-code and site where it gives one, except `item-undeclared-arg` (its E0401) and `item-plain`, which both tools run.
+here and rechecked by `--reference`. wolf refuses the `REFUSED` programs too, and where it gives a code, its first error
+has the same one at the same place: a tag the expected row lacks escapes (E0602, E0606) at the innermost value it comes
+from, behind any branch, arm, block or group. lupin does not check rows ahead of a run.
 
   tag_positions.py check --compiler FENRIR --engine interpreter|native --out DIR [--reference]
 """
@@ -159,6 +160,11 @@ CASES = [
      'fn io() -> int { 5 }\nfn second(n: int) -> int ! {io} {\n    match n {\n        0 => io,\n'
      '        _ => n,\n    }\n}\n' + SHOW,
      '-1 1 2\n'),
+    ('if-two-rows',
+     'fn one(n: int) -> int ! {io} { if n == 1 { io } else { n } }\n'
+     'fn two(n: int) -> int ! {eof} { if n == 0 { eof } else { n } }\n'
+     'fn second(n: int) -> int ! {io, eof} {\n    if n == 1 { one(n) } else { two(n) }\n}\n' + SHOW,
+     '-1 -1 2\n'),
 ]
 # lupin 0.1.63 stores or answers the function `io` in an `int ! {io}`; the clause and wolf raise the tag.
 LUPIN_DIFFERS = {'store-item': 'io io io\n', 'item-if-branch': 'io 1 2\n', 'item-match-value': 'io 1 2\n'}
@@ -210,7 +216,81 @@ REFUSED = [
      'fn io() -> int { 5 }\nfn grab(r: int ! {eof}) -> int { r else 9 }\n'
      'fn second(n: int) -> int { grab(io) }\n' + PLAIN,
      'F0001', '3:33'),
+    ('escape-if-first',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    if n == 3 { first(n) } else { n }\n}\n' + SHOW,
+     'E0602', '7:17'),
+    ('escape-if-second',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    if n == 3 { n } else { first(n) }\n}\n' + SHOW,
+     'E0602', '7:28'),
+    ('escape-if-both',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    if n == 3 { first(n) } else { first(n + 1) }\n}\n' + SHOW,
+     'E0602', '7:17'),
+    ('escape-if-tag-beside',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    if n == 3 { io } else { first(n) }\n}\n' + SHOW,
+     'E0602', '7:29'),
+    ('escape-if-chain',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    if n == 3 { n } else if n == 4 { first(n) } else { 7 }\n}\n' + SHOW,
+     'E0602', '7:38'),
+    ('escape-if-block',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    if n == 3 { n } else {\n        let m = n + 1\n'
+     '        first(m)\n    }\n}\n' + SHOW,
+     'E0602', '9:9'),
+    ('escape-if-return',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    return if n == 3 { n } else { first(n) }\n}\n' + SHOW,
+     'E0602', '7:35'),
+    ('escape-if-let',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    let r: int ! {io} = if n == 3 { n } else { first(n) }\n'
+     '    r else 8\n}\n' + SHOW,
+     'E0602', '7:48'),
+    ('escape-if-arg',
+     FIRST + 'fn grab(r: int ! {io}) -> int { r else 9 }\n'
+     'fn second(n: int) -> int { grab(if n == 3 { n } else { first(n) }) }\n' + PLAIN,
+     'E0602', '7:56'),
+    ('escape-match-both',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    match n {\n        3 => first(n),\n        _ => first(n + 1),\n'
+     '    }\n}\n' + SHOW,
+     'E0602', '8:14'),
+    ('escape-match-if',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    match n {\n        3 => n,\n'
+     '        _ => if n == 4 { n } else { first(n) },\n    }\n}\n' + SHOW,
+     'E0602', '9:37'),
+    ('escape-block-tail',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    { first(n) }\n}\n' + SHOW,
+     'E0602', '7:7'),
+    ('escape-group',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    (first(n))\n}\n' + SHOW,
+     'E0602', '7:6'),
+    ('escape-let-plain',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    let r: int ! {io} = first(n)\n    r else 8\n}\n' + SHOW,
+     'E0602', '7:25'),
+    ('escape-arg-plain',
+     FIRST + 'fn grab(r: int ! {io}) -> int { r else 9 }\nfn second(n: int) -> int { grab(first(n)) }\n' + PLAIN,
+     'E0602', '7:33'),
+    ('store-escape',
+     FIRST + 'fn second(n: int) -> int ! {io} {\n    var r: int ! {io} = 3\n    r = first(n)\n    r else 8\n}\n' + SHOW,
+     'E0602', '8:9'),
+    ('escape-open-row',
+     'fn g(n: int) -> int ! {eof, ..} { if n == 0 { eof } else { n } }\nfn second(n: int) -> int ! {io} {\n'
+     '    if n == 3 { n } else { g(n) }\n}\n' + SHOW,
+     'E0602', '3:28'),
+    ('escape-if-payload',
+     'fn g(n: int) -> int ! {bad(str)} { if n == 0 { bad("z") } else { n } }\n'
+     'fn second(n: int) -> int ! {bad(int)} {\n    if n == 3 { n } else { g(n) }\n}\n' + SHOW,
+     'E0606', '3:28'),
+    ('escape-let-payload',
+     'fn g(n: int) -> int ! {bad(str)} { if n == 0 { bad("z") } else { n } }\nfn second(n: int) -> int {\n'
+     '    let r: int ! {bad(int)} = g(n)\n    r else 8\n}\n' + PLAIN,
+     'E0606', '3:31'),
+    ('escape-wrong-type',
+     'fn g() -> str ! {eof} { eof }\nfn second(n: int) -> int ! {io} {\n    if n == 3 { n } else { g() }\n'
+     '}\n' + SHOW,
+     'E0401', '3:28'),
+    ('escape-wrong-type-plain',
+     'fn g() -> str ! {eof} { eof }\nfn second(n: int) -> int ! {io} { g() }\n' + SHOW,
+     'E0401', '2:35'),
 ]
+# wolf answers these two otherwise: E0401 for the first, and it runs the second.
+WOLF_DIFFERS = {'item-undeclared-arg', 'item-plain'}
 
 
 def run(argv, cwd):
@@ -235,6 +315,18 @@ def reference(out):
         print(('PASS' if ok else 'FAIL') + f' tag-positions-reference-{name}'
               + ('' if ok else f': wolf {native.returncode} {native.stdout[:80]!r} {native.stderr[:160]!r}; lupin {seen!r}'),
               flush=True)
+        failures += not ok
+    for name, source, code, at in REFUSED:
+        if name in WOLF_DIFFERS:
+            continue
+        work = out / 'reference-refused' / name
+        work.mkdir(parents=True, exist_ok=True)
+        (work / 'main.lu').write_text(source)
+        native = run([ROOT / '.wolf-bin/wolf', 'run', '--no-cache', 'main.lu'], work)
+        first = re.search(r'^error\[(\w+)\][^\n]*\n\s*--> \S*?main\.lu:(\d+:\d+)', native.stderr.decode(errors='replace'), re.M)
+        ok = native.returncode != 0 and (first is None or first.groups() == (code, at))
+        print(('PASS' if ok else 'FAIL') + f' tag-positions-reference-refused-{name}'
+              + ('' if ok else f': wolf {native.returncode} {native.stderr[:200]!r}'), flush=True)
         failures += not ok
     return failures
 
