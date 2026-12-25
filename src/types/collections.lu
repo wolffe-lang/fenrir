@@ -802,7 +802,7 @@ fn check_propagate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: 
 // with another payload, E0602 otherwise.
 fn escapes(mut c: Checker, escape: int, node: int, row: List[int]) {
     let name = c.tags[escape].name
-    if tag_named(c, row, name) >= 0 {
+    if tag_named(c, row_of(c, c.full), name) >= 0 {
         fail(mut c, "E0606", "the tag `{name}` carries another payload in the row expected here", node)
     } else {
         fail(mut c, "E0602", "this can also fail with `{name}`, which the row expected here does not include", node)
