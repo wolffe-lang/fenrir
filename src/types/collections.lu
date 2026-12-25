@@ -329,7 +329,7 @@ fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: L
     }
     if kind_of(s, n) == "Name" && r.tag[n] && r.item_tag[n] < 0 && capitalized(spell_of(s, n)) {
         (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
-    } else if kind_of(s, n) == "Name" && r.node_decl[n] >= 0 && r.decls[r.node_decl[n]].kind == "candidate" && beneath(r, r.node_decl[n]) < 0 && marks[r.node_name[n]] && capitalized(spell_of(s, n)) {
+    } else if kind_of(s, n) == "Name" && r.node_decl[n] >= 0 && r.decls[r.node_decl[n]].kind == "candidate" && beneath(r, r.node_decl[n]) < -1 && marks[r.node_name[n]] && capitalized(spell_of(s, n)) {
         // The name an arm's pattern gives, raised in the arm (fenrir#72). No pattern is typed yet, so the row takes it as
         // the tag it can only be where some row or raise spells one; `bind_candidate` refuses the arm if it binds.
         var d = r.node_decl[n]
