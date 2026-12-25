@@ -55,7 +55,7 @@ HOST_NATIVE = ('env_args', 'fs_read_text')
 # The fifth smoke's input, fenrir's own source, pinned by digest so a later edit cannot change what it compares
 # without saying so; and the bound on the interpreter's charge for it, against the smokes' 1 GiB budget.
 CHECK_SOURCE = 'src/types/check.lu'
-CHECK_SHA256 = '872296169ec55ba2649082d1bda9a923f4e25eeb487c49888ed6d6a7a8001e00'
+CHECK_SHA256 = 'fc748e659ff547af70bda56a4402f3fdf6ba0acaf74b8e07d6d3f087671449bb'
 CHECK_CHARGE = 160000000
 SMOKE_BYTES = 1 << 30
 # The sixth smoke's input: two functions, each taking four `int` parameters and one `List[int]` over 30 statements
