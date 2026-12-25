@@ -281,13 +281,13 @@ fn open_result(s: front.Syntax, n: int) -> bool {
 // what escapes).
 struct Grows { tags: List[int], callees: List[int], refused: int, declared: List[int] }
 
-fn grows_of(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g: Grows) {
+fn grows_of(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
     let k = kind_of(s, n)
     if k == "Propagate" {
         let operand = first_of(s, n)
         let ko = kind_of(s, operand)
         if ko == "Call" && kind_of(s, first_of(s, operand)) == "Name" {
-            let d = r.node_decl[first_of(s, operand)]
+            let d = beneath(r, r.node_decl[first_of(s, operand)])
             if d >= 0 && r.decls[d].kind == "function" { (mut g.callees).push(d) }
             else if d == 17 { (mut g.tags).push(tag_id(mut c, "utf8", List[int]())) }
             else if host_builtin(d) { for name in host_tags(d) { (mut g.tags).push(tag_id(mut c, name, List[int]())) } }
@@ -301,14 +301,14 @@ fn grows_of(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g:
     }
     if (k == "Jump" && spell_of(s, first_of(s, n)) == "return") {
         let operand = next_of(s, first_of(s, n))
-        if operand >= 0 { raised(s, r, mut c, operand, mut g) }
+        if operand >= 0 { raised(s, r, mut c, operand, marks, mut g) }
     }
     var child = first_of(s, n)
-    while child >= 0 { grows_of(s, r, mut c, child, mut g); child = next_of(s, child) }
+    while child >= 0 { grows_of(s, r, mut c, child, marks, mut g); child = next_of(s, child) }
 }
 
-fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g: Grows) {
-    if kind_of(s, n) == "Group" { raised(s, r, mut c, first_of(s, n), mut g); return }
+fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, marks: List[bool], mut g: Grows) {
+    if kind_of(s, n) == "Group" { raised(s, r, mut c, first_of(s, n), marks, mut g); return }
     if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Member" {
         let name = spell_of(s, last_of(s, first_of(s, n)))
         if name == "to_int" { (mut g.tags).push(tag_id(mut c, "parse", List[int]())) }
@@ -329,9 +329,30 @@ fn raised(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g: G
     }
     if kind_of(s, n) == "Name" && r.tag[n] && r.item_tag[n] < 0 && capitalized(spell_of(s, n)) {
         (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
+    } else if kind_of(s, n) == "Name" && r.node_decl[n] >= 0 && r.decls[r.node_decl[n]].kind == "candidate" && beneath(r, r.node_decl[n]) < 0 && marks[r.node_name[n]] && capitalized(spell_of(s, n)) {
+        // The name an arm's pattern gives, raised in the arm (fenrir#72). No pattern is typed yet, so the row takes it as
+        // the tag it can only be where some row or raise spells one; `bind_candidate` refuses the arm if it binds.
+        var d = r.node_decl[n]
+        while d >= 0 { c.settle[d] = 3; d = r.previous[d] }
+        (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
     } else if kind_of(s, n) == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.tag[first_of(s, n)] {
         if tag_named(c, g.declared, spell_of(s, first_of(s, n))) < 0 && g.refused < 0 { g.refused = n }
     }
+}
+
+// Per name, whether a row lists it as a tag or a raise spells it: every tag a pattern can test starts at one of these.
+fn tag_marks(s: front.Syntax, r: resolve.Resolved) -> List[bool] {
+    var marks = List[bool]()
+    var n: int = 0
+    while n < r.names.text.len { (mut marks).push(false); n += 1 }
+    n = 0
+    while n < s.nodes.len {
+        let k = kind_of(s, n)
+        if k == "RowEntry" { marks[r.node_name[first_of(s, first_of(s, n))]] = true }
+        else if k == "Name" && r.tag[n] { marks[r.node_name[n]] = true }
+        n += 1
+    }
+    marks
 }
 
 fn capitalized(name: str) -> bool {
@@ -649,9 +670,29 @@ fn is_raise(s: front.Syntax, r: resolve.Resolved, n: int) -> bool {
     k == "Call" && kind_of(s, first_of(s, n)) == "Name" && r.tag[first_of(s, n)]
 }
 
+// A name in raise position that an enclosing arm's pattern tests is that tag again when the expected row declares it
+// ([gram.pat.nullary.scope], [gram.expr.tagident]): the pattern hides nothing, and a tag wins over an item or a prelude
+// name. A call `io(…)` of an item stays a call, as outside the arm.
+fn settle_raise(s: front.Syntax, mut r: resolve.Resolved, c: Checker, n: int, expected: int) {
+    let call = kind_of(s, n) == "Call"
+    let head = if call then first_of(s, n) else n
+    if kind_of(s, head) != "Name" { return }
+    var d = r.node_decl[head]
+    if d < 0 || c.settle[d] != 2 { return }
+    while c.redirect[d] >= 0 { d = c.redirect[d] }
+    if c.redirect[d] == -1 {
+        let k = r.decls[d].kind
+        if call || k == "let" || k == "var" || k == "param" || k == "candidate" { return }
+    }
+    if tag_named(c, row_of(c, expected), spell_of(s, head)) < 0 { return }
+    r.node_decl[head] = -1
+    r.tag[head] = true
+}
+
 /// Type `n` where the position expects `expected` (a function's result, a
 /// parameter, an annotation): a bare tag of an expected row raises it.
 fn expr_with(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, expected: int) -> int {
+    if expected >= 0 && kind_is(c, expected, "result") { settle_raise(s, mut r, c, n, expected) }
     if expected >= 0 && is_raise(s, r, n) && kind_is(c, expected, "result") { return check_raise(s, mut r, mut c, n, expected) }
     if kind_of(s, n) == "Group" && expected >= 0 {
         let t = expr_with(s, mut r, mut c, first_of(s, n), expected)

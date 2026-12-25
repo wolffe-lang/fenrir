@@ -636,7 +636,7 @@ fn check_prefix(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int
 fn check_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -> int {
     let callee = first_of(s, n)
     let args = next_of(s, callee)
-    let d = r.node_decl[callee]
+    var d = r.node_decl[callee]
     if kind_of(s, callee) == "Member" && (d < 0 || r.decls[d].kind != "function") {
         // A function of an imported module is called as a name is, below (fenrir#44).
         if d >= 0 && r.decls[d].kind == "variant" { return check_variant_call(s, mut r, mut c, n) }
@@ -646,6 +646,17 @@ fn check_call(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) 
     if r.tag[callee] {
         unresolved_tag(s, mut c, callee)
         return set(mut c, n, unit_type())
+    }
+    if c.settle[d] == 2 {
+        // The arm's pattern hides nothing: the call reaches what the name declares outside it (fenrir#72).
+        while c.redirect[d] >= 0 { d = c.redirect[d] }
+        if c.redirect[d] == -2 { unresolved_tag(s, mut c, callee); return set(mut c, n, unit_type()) }
+        let k = r.decls[d].kind
+        if k == "struct" || k == "enum" || k == "adapter" || k == "prelude-type" {
+            fail(mut c, "F0001", resolve.item_value_refusal(r, d), callee)
+            return set(mut c, n, unit_type())
+        }
+        r.node_decl[callee] = d
     }
     let name = spell_of(s, callee)
     var passed: int = 0
@@ -1571,6 +1582,7 @@ fn signatures(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker) {
 // `!T` and an open row take the tags their body raises and propagates, to a
 // fixpoint over the calls under `?` (docs/TYPED.md, "Inferred rows").
 fn infer_rows(s: front.Syntax, r: resolve.Resolved, mut c: Checker, mut results: List[int], open: List[bool]) {
+    let marks = tag_marks(s, r)
     var grows = List[Grows]()
     var index = List[int]()
     var i: int = 0
@@ -1583,9 +1595,9 @@ fn infer_rows(s: front.Syntax, r: resolve.Resolved, mut c: Checker, mut results:
         if open[i] {
             let node = r.decls[r.functions[i]].node
             let body = last_of(s, node)
-            grows_of(s, r, mut c, body, mut g)
+            grows_of(s, r, mut c, body, marks, mut g)
             let tail = last_of(s, body)
-            if tail >= 0 && kind_of(s, tail) == "Tail" { raised(s, r, mut c, last_of(s, tail), mut g) }
+            if tail >= 0 && kind_of(s, tail) == "Tail" { raised(s, r, mut c, last_of(s, tail), marks, mut g) }
             if g.refused >= 0 {
                 fail(mut c, "F0001", "not yet in fenrir: a payload tag raised into an inferred row", g.refused)
                 return

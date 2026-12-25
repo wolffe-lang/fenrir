@@ -19,6 +19,13 @@ fn variant_of(r: resolve.Resolved, en: int, name: int) -> int {
     resolve.paired(r.fields, en * r.names.text.len + r.node_name[name])
 }
 
+/// The declaration a name reaches when every arm pattern around it only tests: past each candidate, -1 for none.
+fn beneath(r: resolve.Resolved, decl: int) -> int {
+    var d = decl
+    while d >= 0 && r.decls[d].kind == "candidate" { d = r.previous[d] }
+    d
+}
+
 /// A name's type, following a candidate that proved a constructor.
 fn check_name(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -> int {
     var d = r.node_decl[n]
@@ -136,6 +143,11 @@ fn bind_candidate(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, d: i
         let first = copy s.nodes[r.decls[d].node].span
         let text = copy r.decls[d].name
         fail(mut c, "E0827", "pattern name `{text}` is bound twice; the first binding is at {first.line}:{first.col}", node)
+        return
+    }
+    if c.settle[d] == 3 {
+        // An inferred row took this name as a tag before its pattern was typed (`raised`), so that row is too wide.
+        fail(mut c, "F0001", "not yet in fenrir: a pattern binding spelled as a tag, returned under an inferred row", node)
         return
     }
     remember_pattern(r, mut c, d)
