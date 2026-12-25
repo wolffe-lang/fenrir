@@ -323,7 +323,7 @@ fn values(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, mark
 fn call_tags(s: front.Syntax, r: resolve.Resolved, mut c: Checker, n: int, mut g: Grows) {
     let callee = first_of(s, n)
     let named = kind_of(s, callee) == "Name"
-    let d = if named then beneath(r, r.node_decl[callee]) else if kind_of(s, callee) == "Member" then r.node_decl[callee] else -1
+    let d = if named then beneath(r, r.node_decl[callee]) else -1
     if d >= 0 && r.decls[d].kind == "function" { (mut g.callees).push(d) }
     else if kind_of(s, callee) == "Member" {
         let name = spell_of(s, last_of(s, callee))
