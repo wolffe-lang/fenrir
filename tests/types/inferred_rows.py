@@ -5,7 +5,7 @@ fenrir computes the rows before it types any body. It read a call's tags only un
 a `!T` function that returned a fallible call, a variable or a parameter was E0602, and so was `module.f(x)?`. Each row
 prints what the program sees, with the answer wolf 0.2.42 (`wolf run`) and lupin 0.1.63 (`conform-run`) both give,
 recorded here and rechecked by `--reference`. `handled`, `payload`, `list-index-match`, `var-row-unused` and
-`binder-shadows` hold the row to no more than that: a wider one would need more arms or a `none` in `main`. wolf refuses
+`binder-shadows` hold the row to no more than that: a wider one would need more arms, or a tag `main` does not list. wolf refuses
 the `REFUSED` programs too, its first error the same at the same place, except `field`: the row of a value fenrir cannot
 read before typing is refused by name.
 
@@ -105,7 +105,7 @@ CASES = [
      '    var m = Map[int, int]()\n    m[1] = 5\n    look(m, n)?\n}\n' + SHOW,
      '-1 5 -1\n'),
     ('list-index-match',
-     'fn second(n: int) -> !int {\n    let xs = [4, 5, 6]\n    xs[n]\n}\nfn main() -> int ! {none} {\n'
+     'fn second(n: int) -> !int {\n    let xs = [4, 5, 6]\n    xs[n]\n}\nfn main() -> int ! {oops} {\n'
      '    print("{second(1)?}")\n    0\n}\n',
      '5\n'),
     ('variable',
