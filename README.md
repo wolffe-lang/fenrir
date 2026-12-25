@@ -9,8 +9,7 @@ exactly as it does under the reference compiler. Its backend emits x86-64
 assembly for [clef](https://github.com/wolffe-lang/clef) and links with
 [ligature](https://github.com/wolffe-lang/ligature), both written in wolf, so a
 program built by fenrir needs no Rust, LLVM or binutils on the way. The
-runtime library, `libwolf_rt.a`, comes from the wolf release fenrir is pinned
-to.
+runtime library, `libwolf_rt.a`, comes from a pinned wolf release.
 
 The goal is self-hosting: fenrir built by the reference compiler builds
 fenrir, that build builds fenrir again, and the last two are byte-identical.
@@ -55,12 +54,13 @@ more `use` a directory module ([its rows](tests/types/imports.py)); they enter t
 imports, and one more names an imported struct as a list's element type
 ([a third record](tests/types/fn44-qualified-arguments-language-delta.json)). fenrir does not yet
 compile its own source as it stands: its core has only the four host read builtins of the twenty its
-drivers call (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`, which only the interpreter
-runs). With the rest stubbed in a copy, it types, lowers and assembles its whole source, and its
+drivers call (`env_args`, `fs_read_text`, `fs_read_bytes`, `fs_read_dir`; native code calls the first
+two, whose runtime entries are published, and the interpreter all four). With the rest stubbed in a copy, it types, lowers and assembles its whole source, and its
 self-compiled FIR, run on its own interpreter with its arguments and reading its input from disk,
 reproduces its own token, AST, typed and FIR views of a program and the tokens of its own type checker
 ([the self-census](tests/self_census.py), a gate step). Built natively, as assembly units of whole
-functions, the same copies reproduce the same views as Linux executables (`run-linux self-native`).
+functions, one copy with real arguments and text reads and the other 18 stubbed reproduces the same views
+as a Linux executable (`run-linux self-native`).
 These stubbed self-compilation gates are not a stage-2-equals-stage-3 proof;
 the full bootstrap fixpoint remains unmet.
 A `for` binding, a match arm binding and a `get`/`first`/`last` answer hold their

@@ -1,5 +1,22 @@
 ## Unreleased
 
+- Native code calls `env_args` and `fs_read_text`, through the two runtime
+  entries the specification publishes for a second implementation
+  (`[abi.native.host]`, wolf-lang#1273). A failed read's published number is
+  renumbered to the row's own variant, and a non-UTF-8 argument traps
+  `argument-utf8` when the program calls `env_args`. A program that calls any
+  other host builtin is still refused by name (F0001). The linked runtime
+  archive moves alone to 0.2.48, which defines both entries
+  (`tools/pin-toolchain --runtime`); the reference wolf, lupin, specification
+  and corpus stay, and with them every recorded verdict's identity. The native
+  self-census now builds fenrir once, with its arguments and text reads real,
+  and that one executable runs every smoke, the tokens of fenrir's own type
+  checker read from disk included.
+
+- The bounded interpreter keeps the bytes `fs_read_text` answers in the process
+  root, as the specification places them, so a text read inside a `region`
+  block can leave it. It trapped `region-fault` there.
+
 - Lowering follows simple immutable path aliases through their declarations.
   A binding used only for reads, including read-only alias chains, no longer
   forces a parameter, loop element or match payload to be copied earlier.
