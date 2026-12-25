@@ -355,7 +355,7 @@ fn name_tags(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, m
         (mut g.tags).push(tag_id(mut c, spell_of(s, n), List[int]()))
         return
     }
-    if k == "param" { result_tags(c, c.decl_type[d], mut g); return }
+    if k == "param" { return }
     let binder = r.decls[d].node
     if (k != "let" && k != "var") || kind_of(s, binder) != "Binder" { return }
     for seen in g.followed { if seen == d { return } }
