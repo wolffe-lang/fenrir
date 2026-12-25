@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 519
+    "same": 521
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 513,
-    "same": 513
+    "run_rows": 515,
+    "same": 515
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -83,6 +83,11 @@
     {
       "expected": "run(exit=trap(overflow))",
       "file": "corpus/faults/cast_narrow_unsigned_to_signed_trap.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=trap(overflow))",
+      "file": "corpus/faults/cast_narrow_width_trap.lu",
       "verdict": "same"
     },
     {
@@ -243,6 +248,11 @@
     {
       "expected": "run(exit=trap(overflow))",
       "file": "corpus/faults/wrap_top_bit_as_int.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=1, stdout=\"handled: fallback\\nerror: not_found\")",
+      "file": "corpus/fs/error_row.lu",
       "verdict": "same"
     },
     {
