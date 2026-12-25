@@ -10,7 +10,7 @@ pub fn host_read(d: int) -> bool { d >= 28 && d <= 31 }
 
 /// Whether native code calls it: `env_args` and `fs_read_text`, whose runtime entries are published
 /// (`[abi.native.host]`).
-pub fn host_native(d: int) -> bool { d == 28 || d == 29 }
+pub fn host_native(d: int) -> bool { d >= 28 && d <= 31 }
 
 /// A host read builtin's result type.
 fn host_read_type(mut c: Checker, d: int) -> int {
