@@ -597,7 +597,8 @@ fn call(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) -> int {
     }
     if types.host_read(callee) {
         // [os.host.sigs]: a host read builtin is FIR edition 9's `host`, numbered 1 to 4 in prelude order; the
-        // interpreter answers it, and a native command refuses it by name before lowering (driver.lu).
+        // interpreter answers all four, native code the first two; a native command refuses the others by name before
+        // lowering (driver.lu).
         var uses = List[int]()
         if callee != 28 {
             let path = value(s, t, mut l, args[0])
