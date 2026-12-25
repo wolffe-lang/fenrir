@@ -593,6 +593,44 @@ class SourcePins(unittest.TestCase):
         runtime.assert_called_once_with(Path('sealed.tar.gz'))
         self.assertFalse(any('/commits/' in path for path in requests), requests)
 
+    def test_runtime_update_changes_only_the_runtime(self):
+        # The archive fenrir links is not an oracle input: moving it alone keeps every recorded verdict's identity.
+        import tomllib
+        from unittest.mock import patch
+        original = (ROOT / 'wolf-toolchain.toml').read_text()
+        name = 'wolf-rt-9.8.7-x86_64-unknown-linux-musl.tar.gz'
+        release = {'assets': [{'name': name, 'browser_download_url': 'https://example.invalid/' + name,
+                               'digest': 'sha256:' + '1' * 64}]}
+        with patch.object(self.tool, 'stable', return_value=release) as api, \
+             patch.object(self.tool, 'download', return_value=Path('sealed.tar.gz')), \
+             patch.object(self.tool, 'twice', return_value='1' * 64) as digest, \
+             patch.object(self.tool, 'runtime_digest', return_value='2' * 64) as runtime:
+            changed = self.tool.repin_runtime(original, '9.8.7')
+        api.assert_called_once_with('repos/wolffe-lang/wolf-lang/releases/tags/v9.8.7')
+        digest.assert_called_once_with(Path('sealed.tar.gz'), '1' * 64)
+        runtime.assert_called_once_with(Path('sealed.tar.gz'))
+        before, after = tomllib.loads(original), tomllib.loads(changed)
+        for old, new in zip(before['artifact'], after['artifact'], strict=True):
+            if old['name'] == 'runtime':
+                self.assertEqual(new, dict(old, version='9.8.7', url='https://example.invalid/' + name,
+                                           sha256='1' * 64, libwolf_rt='2' * 64))
+            else:
+                self.assertEqual(old, new)
+        import frame
+        self.assertEqual(frame.oracle_identity(before), frame.oracle_identity(after))
+
+    def test_runtime_update_refuses_unsealed_inputs(self):
+        from unittest.mock import patch
+        original = (ROOT / 'wolf-toolchain.toml').read_text()
+        with patch.object(self.tool, 'stable') as api, patch.object(self.tool, 'download') as download:
+            for version in ('trunk', '../latest', '0.2.48+local'):
+                with self.assertRaises(ValueError):
+                    self.tool.repin_runtime(original, version)
+            with self.assertRaises(ValueError):
+                self.tool.repin_runtime(original.replace('name = "runtime"', 'name = "missing-runtime"'), '0.2.48')
+        api.assert_not_called()
+        download.assert_not_called()
+
     def test_reference_update_refuses_unsealed_inputs(self):
         from unittest.mock import patch
         original = (ROOT / 'wolf-toolchain.toml').read_text()
