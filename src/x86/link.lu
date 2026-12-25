@@ -1,5 +1,7 @@
 //! member: true
 
+use host
+
 // A tool's standard output goes to a staging file ([os.proc.fds]) and reaches
 // fenrir's standard error only when the tool fails, so a successful build
 // prints nothing and `fenrir run`'s streams carry only the program's bytes.
@@ -37,14 +39,12 @@ fn unit_path(directory: str, k: int, count: int, ext: str) -> str {
 }
 
 fn nonempty(path: str) -> bool {
-    let n = fs_size(path) else |_| { return false }
-    n > 0
+    let b = host.first_bytes(path, 1)
+    b.len > 0
 }
 
 fn elf_header(path: str) -> bool {
-    let fd = fs_open(path) else |_| { return false }
-    defer fs_close(fd) else |_| {}
-    let h = fs_read_chunk(fd, 64) else |_| { return false }
+    let h = host.first_bytes(path, 64)
     if h.len != 64 { return false }
     if h[0] != 127 as byte || h[1] != 69 as byte || h[2] != 76 as byte || h[3] != 70 as byte { return false }
     if h[4] != 2 as byte || h[5] != 1 as byte || h[6] != 1 as byte { return false }

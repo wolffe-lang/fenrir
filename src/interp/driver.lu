@@ -4,8 +4,8 @@ use fir
 
 struct ReadInput { text: str, exceeded: bool }
 
-// Read at most the budget plus one lookahead byte, even if the input grows
-// after its size check. Chunk storage is fixed, never an unbounded read-to-end.
+// Read at most the budget plus one lookahead byte, whatever the input is (a
+// growing file, a pipe). Chunk storage is fixed, never an unbounded read-to-end.
 fn read_limited(path: str, maximum: int) -> ReadInput ! {Bad(str)} {
     let fd = fs_open(path) else |_| { return Bad("FIR_IO cannot open FIR input") }
     defer fs_close(fd) else |_| {}
@@ -75,8 +75,6 @@ pub fn command(given: List[str]) -> int {
     let steps = args[2].to_int() else |_| { eprint("fenrir: FIR_LIMIT invalid step budget"); return 2 }
     let bytes = args[4].to_int() else |_| { eprint("fenrir: FIR_LIMIT invalid byte budget"); return 2 }
     if steps < 0 || bytes < 0 { eprint("fenrir: FIR_LIMIT budgets must be nonnegative"); return 2 }
-    let size = fs_size(args[0]) else |_| { eprint("fenrir: FIR_IO cannot size FIR input"); return 2 }
-    if size > bytes { return input_refused(args[6]) }
     let input = read_limited(args[0], bytes) else |e| match e {
         Bad(message) => { eprint("fenrir: {message}"); return 2 },
     }

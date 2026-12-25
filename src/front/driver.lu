@@ -1,3 +1,5 @@
+use host
+
 fn escaped(text: str) -> str {
     text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t").replace("\0", "\\0")
 }
@@ -51,7 +53,7 @@ pub fn emit(path: str, mode: str) -> int {
 }
 
 fn invalid_utf8(path: str) -> int {
-    let bytes = fs_read_bytes(path) else {
+    let bytes = host.read_bytes(path) else {
         eprint("{path}:1:1: error[E0200]: cannot read source file")
         return 2
     }

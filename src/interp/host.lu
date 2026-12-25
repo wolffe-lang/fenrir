@@ -1,6 +1,7 @@
 //! member: true
 
 use fir
+use host
 
 // [os.host.sigs]: FIR edition 9's `host`, the four host read builtins, answered by the runtime this interpreter was
 // built with. `env_args` answers the program's own arguments (`interpret … -- ARG...`, argv[1..] by
@@ -26,7 +27,7 @@ fn host_step(m: fir.Module, mut s: State, ins: fir.Inst, dest: int, left: int) -
         return true
     }
     if builtin == 3 {
-        let bytes = fs_read_bytes(path) else |e| {
+        let bytes = host.read_bytes(path) else |e| {
             return host_failed(m, mut s, ins.ty, dest, match e { denied => 1, io => 2, not_found => 3 })
         }
         let id = list_new(mut s, 1, 1, true)

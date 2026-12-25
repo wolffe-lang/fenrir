@@ -1,0 +1,30 @@
+//! member: true
+
+// Reading a file as bytes through a handle ([os.fs.std]): the one way fenrir's own source does it, so it calls
+// `fs_open`, `fs_read_chunk` and `fs_close` and no whole-file byte read or size query of the host.
+
+/// Why a file could not be read: the host's own tags.
+pub error Unreadable = {denied, io, not_found}
+
+/// The bytes of the file at `path`.
+pub fn read_bytes(path: str) -> List[byte] ! Unreadable {
+    let fd = fs_open(path)?
+    defer fs_close(fd) else |_| {}
+    var out = List[byte]()
+    while true {
+        let chunk = fs_read_chunk(fd, 65536) else |e| match e {
+            eof => { return out },
+            io => { return io },
+        }
+        for b in chunk { (mut out).push(b) }
+    }
+    out
+}
+
+/// At most the first `count` bytes one read of `path` answers; empty when it cannot be read or holds none.
+pub fn first_bytes(path: str, count: int) -> List[byte] {
+    let fd = fs_open(path) else |_| { return List[byte]() }
+    defer fs_close(fd) else |_| {}
+    let chunk = fs_read_chunk(fd, count) else |_| { return List[byte]() }
+    chunk
+}

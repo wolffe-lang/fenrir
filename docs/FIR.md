@@ -264,8 +264,8 @@ named FIR rejection (2), not a program trap, and preserves an existing outcome
 file. `Failure` names `Bad(str)` for invalid input and `Internal(str)` for an
 interpreter invariant failure; the latter returns 70 and publishes no outcome.
 Budgets are explicit nonnegative integers, not host-dependent defaults. The
-text reader stops at the byte ceiling even if the file grows after its size
-check. `Outcome` also exposes the consumed `steps` and logical `bytes`, and a
+text reader stops one byte past the byte ceiling whatever it reads, a growing
+file or a pipe. `Outcome` also exposes the consumed `steps` and logical `bytes`, and a
 trap's kind number and site index.
 
 Plans are built once per run, in O(module size plus operands). Execution costs

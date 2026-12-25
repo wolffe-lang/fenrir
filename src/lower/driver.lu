@@ -185,11 +185,13 @@ pub fn run(path: str) -> int {
     let base = env_get("TMPDIR") else |_| { "/tmp" }
     var directory = ""
     var attempt: int = 0
+    // Creating a directory is exclusive, so the first free number is this run's own.
     while directory == "" {
-        let candidate = "{base}/fenrir-run-{os_pid()}-{attempt}"
-        fs_create_dir(candidate) else |_| {
+        let candidate = "{base}/fenrir-run-{attempt}"
+        fs_create_dir(candidate) else |e| {
             attempt += 1
-            if attempt > 64 { eprint("fenrir: cannot create a private run directory under {base}"); return 2 }
+            let taken = match e { exists => true, _ => false }
+            if !taken || attempt > 4096 { eprint("fenrir: cannot create a private run directory under {base}"); return 2 }
             continue
         }
         directory = candidate
@@ -199,7 +201,7 @@ pub fn run(path: str) -> int {
     defer fs_remove(program) else |_| {}
     let built = build(path, program)
     if built != 0 { return built }
-    let child = os_spawn([program]) else |_| { eprint("fenrir: cannot start the built program"); return 2 }
+    let child = os_spawn_fds(program, List[str](), List[int]()) else |_| { eprint("fenrir: cannot start the built program"); return 2 }
     let status = os_wait_status(child) else |_| { eprint("fenrir: cannot reap the built program"); return 2 }
     if status < 0 { return 128 - status }
     status
