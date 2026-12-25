@@ -718,9 +718,13 @@ tuple pattern in a binding is a `let` or `var` as the binding is; a handler
 
 ### Rows and their handling
 
-1. **Inferred rows.** A `!T` function's row is the tags its body can raise:
-   every capitalized bare tag it raises, the row of every call it propagates
-   with `?`, and `none` for every `?` on an index or a method that can miss.
+1. **Inferred rows.** A `!T` function's row is the tags of every value its
+   body returns or takes under `?`: a capitalized bare tag it raises, the row
+   of a function it calls, a builtin's or a method's own tags, `none` for a
+   map read, and the row of a parameter or variable, through groups, branches,
+   arms and block tails. A value whose tags are not known before typing (a
+   struct field, a name a pattern binds) is refused by name (F0001) if the row
+   lacks them.
    The checker reaches the rows by a fixpoint over the functions before it
    types any body, so a call's row never depends on source order. A
    lowercase bare tag must be declared in a written row (E0301 otherwise).
