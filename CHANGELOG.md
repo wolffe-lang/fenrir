@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Inside an arm, the name its pattern tests means what it means outside the
+  `match` (fenrir#72): `io => { return io }` raises `io` where the function's row
+  declares it, `io()` calls a function of that name, and a `!T` function's row
+  takes a capitalized tag raised there. fenrir refused these. Newly refused, by
+  name: a pattern that binds a capitalized name also spelled as a tag, returned
+  from a `!T` function.
+
 - Two corpus rows that call `env_args` or `fs_read_text` join the core, which is
   now 521 rows, all `same` natively and through the interpreter. The census knows
   both calls and their result types. `corpus/faults/stack_overflow.lu` is a named
