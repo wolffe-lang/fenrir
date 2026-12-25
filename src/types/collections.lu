@@ -315,7 +315,7 @@ fn values(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, mark
         if value_site(s, n) != n { values(s, mut r, mut c, value_site(s, n), marks, mut g) }
     } else if k == "Call" { call_tags(s, r, mut c, n, mut g) }
     else if k == "Index" {
-        if kind_of(s, first_of(s, n)) == "Name" && names_map(s, r, c, r.node_decl[first_of(s, n)]) { (mut g.tags).push(none_tag(mut c)) }
+        if kind_of(s, first_of(s, n)) == "Name" { (mut g.tags).push(none_tag(mut c)) }
     } else if k == "Name" { name_tags(s, mut r, mut c, n, marks, mut g) }
 }
 
