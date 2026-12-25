@@ -278,6 +278,7 @@ stable order below; adding capabilities does not renumber existing prelude ids:
 | 26, 27 | `prelude-fn` | `region_bytes`, `live_region_bytes` | `-1`: intrinsics, `(region) -> int` and `() -> int` (`[mem.region.account.1]`, `[mem.region.account.2]`) |
 | 28 | `prelude-fn` | `env_args` | `-1`: an intrinsic, `() -> List[str]`, argv[1..] (`[os.host.sigs]`, `[os.env.argv]`) |
 | 29–31 | `prelude-fn` | `fs_read_text`, `fs_read_bytes`, `fs_read_dir` | `-1`: intrinsics, `(str) -> str ! {denied, io, not_found, utf8}`, `(str) -> List[byte] ! {denied, io, not_found}` and `(str) -> List[str] ! {denied, io, not_found, utf8}` (`[os.host.sigs]`) |
+| 32–44 | `prelude-fn` | `env_get`, `env_set`, `fs_open`, `fs_read_chunk`, `fs_close`, `fs_create`, `fs_write_bytes`, `fs_create_dir`, `fs_remove`, `fs_remove_dir`, `fs_rename`, `os_spawn_fds`, `os_wait_status` | `-1`: intrinsics, typed by their `[os.host.sigs]` signatures |
 
 `str_from_utf8(b)` has type `str ! {utf8}`: valid UTF-8 is copied into a fresh
 `str`, and anything else is the payload-free tag `utf8`, never a trap.
