@@ -66,12 +66,14 @@ budget is exhausted.
 The host read builtins `env_args`, `fs_read_text`, `fs_read_bytes` and
 `fs_read_dir` (`[os.host.sigs]`) are in the core and lower to FIR's `host`
 (edition 9), which `interpret` answers: `env_args` with the arguments after
-`--` (none without it). `build`, `run` and `--emit=asm` refuse a program that
-calls one, at its first call, exit 4: `error[F0001]: not yet in fenrir: host
-builtin `NAME` on the native backend (wolf-lang#1273)`; native code waits for
-the runtime's entries to have a published contract. A program argument that is
-not UTF-8 never reaches the interpreted program: fenrir's own `env_args` traps
-first (`trap(argument-utf8)`, naming fenrir's own argv index).
+`--` (none without it). Native code calls `env_args` and `fs_read_text`, whose
+runtime entries are published (`[abi.native.host]`, docs/ABI.md). `build`, `run`
+and `--emit=asm` refuse a program that calls either of the others, at the first
+such call, exit 4: `error[F0001]: not yet in fenrir: host builtin `NAME` on the
+native backend (wolf-lang#1273)`. A program argument that is not UTF-8 never
+reaches the interpreted program: fenrir's own `env_args` traps first
+(`trap(argument-utf8)`, naming fenrir's own argv index); a native program's
+`env_args` traps when it is called, naming the program's.
 
 ## Build and staging
 
@@ -80,7 +82,7 @@ stages immutable, twice-digest-checked inputs under `.wolf-bin/`: `wolf`,
 `lupin`, `std`, `reference/{spec,corpus}`, `clef/`, `ligature/`, `bundle/`
 and `musl/libwolf_rt.a`. The assembler and linker paths contain pinned source;
 `tools/build-tools` compiles their executables as `.wolf-bin/bin/{clef,ligature}`
-on the development host (Linux x86-64 or macOS arm64). Runtime bytes are from the matching 0.2.36 musl release.
+on the development host (Linux x86-64 or macOS arm64). Runtime bytes are the musl release archive the manifest pins.
 `tools/build [-o OUTPUT]` uses only `.wolf-bin/wolf` and the bundled std;
 the default output is `target/fenrir`. It does not accept a PATH compiler.
 Nothing is installed globally. macOS builds the front end with stage 0; fenrir's

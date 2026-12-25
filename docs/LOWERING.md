@@ -394,8 +394,9 @@ the ledger (docs/ABI.md), and the interpreter keeps its own (docs/FIR.md).
 The host read builtins (`env_args`, `fs_read_text`, `fs_read_bytes`,
 `fs_read_dir`) lower to FIR's `host` (edition 9): the datum numbers the builtin
 in prelude order, the path is its one operand, and the result is the call's
-type, its result enum for the three that can fail. Only the interpreter runs
-it; the driver refuses a native command on such a program first (docs/DRIVER.md).
+type, its result enum for the three that can fail. The interpreter runs all
+four and native code the first two; the driver refuses a native command on a
+program that calls another first (docs/DRIVER.md).
 
 ## Sites
 

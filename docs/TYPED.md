@@ -293,8 +293,9 @@ names used as a value is refused by name, as every prelude function is.
 
 The host read builtins 28 to 31 are typed by their signatures, a `?` on one of
 the three that can fail growing an inferred row by its tags. They lower to
-FIR's `host` (edition 9), which only the interpreter answers; `build`, `run`
-and `--emit=asm` refuse a program that calls one by name (docs/DRIVER.md).
+FIR's `host` (edition 9), which the interpreter answers; native code answers
+28 and 29, and `build`, `run` and `--emit=asm` refuse a program that calls 30
+or 31 by name (docs/DRIVER.md).
 
 `defer e` and `errdefer e` type `e` and drop its value
 (`[mem.model.order]`). A `?` anywhere in `e` is E0611 at the `?`

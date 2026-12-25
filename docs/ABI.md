@@ -264,6 +264,20 @@ the storage, and a list's `reset` is that call. `list32_reserve` grows a list's
 storage to exactly `count` elements when it holds fewer, and otherwise does
 nothing.
 
+The two `host1` entries are the host builtins the specification publishes for a
+second implementation (`[abi.native.host]`; `tests/host_read_entries.json` lists
+each with its anchor and revision), from the 0.2.47 runtime on. They are called
+from the published clauses alone. `host1_env_args` takes nothing and returns a
+list of 16-byte `str` elements, the same handle and stride as FIR's list of
+`str`, in the ambient region; it traps `argument-utf8` itself, with no site line,
+so its call carries no site. `host1_fs_read_text` takes the path's pointer and
+byte length and returns two words by value: a non-null pointer in `%rax` and the
+length in `%rdx`, or null and the failure's number. fenrir writes that as the
+call's result enum. The published numbers (`not_found` 1, `denied` 2, `io` 3,
+`utf8` 4) are the entry's own and are renumbered to the row's variants in name
+order (`denied` 1, `io` 2, `not_found` 3, `utf8` 4). The text's bytes are the
+process root's and outlive any region.
+
 A list is an opaque handle: nothing fenrir emits reads its header, assumes its
 size or a field's offset, or reads its capacity. A list crosses the boundary
 only through the entries above, and an element only by pointer, in fenrir's

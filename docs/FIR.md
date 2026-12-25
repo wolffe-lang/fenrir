@@ -884,13 +884,16 @@ then `utf8` (four for 2 and 4, three for 3), as lowering lays out any error
 row's result. The interpreter answers `env_args` with the program's arguments
 (`interpret … -- ARG...`, argv[1..] by `[os.env.argv]`), reads a file or a
 directory listing (sorted, `[os.fs.readdir]`) with the same builtin, charges an
-answer as storage of its size made in the ambient region, and answers a failure
-with its tag's variant, payload words zero.
+answer as storage of its size to the ambient region's ledger, and answers a
+failure with its tag's variant, payload words zero. An answer is made in the
+ambient region, but for a text's bytes, which are the process root's
+(`[mem.region.create.3]`), so they outlive the region the read stands in.
 
-Native code calls no host builtin until the runtime's entries for them have a
-published contract (wolf-lang#1273): `build`, `run` and `--emit=asm` refuse a
+Native code calls the first two through the runtime entries the specification
+publishes for them (`[abi.native.host]`, docs/ABI.md). The other two have no
+published entry (wolf-lang#1273): `build`, `run` and `--emit=asm` refuse a
 program that calls one by name before lowering (docs/DRIVER.md), and the
-emitter refuses a `host` module as an invariant failure (`FIR_OPCODE`).
+emitter refuses such a `host` as an invariant failure (`FIR_OPCODE`).
 
 Before edition 9 the reader refuses `host` as `FIR_OPCODE host needs edition 9`.
 An unknown builtin is `FIR_OPCODE`; a missing datum or a wrong operand count
