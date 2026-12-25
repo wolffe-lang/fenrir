@@ -1,14 +1,14 @@
 {
  "counts": {
-  "classified-by-node": 519,
+  "classified-by-node": 517,
   "fenrir-site-not-a-blocker": 7,
-  "listed": 49,
+  "listed": 53,
   "members": 5,
   "members-fenrir-site-not-a-blocker": 0,
   "members-name": 5,
   "members-site": 0,
   "name": 14,
-  "site": 35
+  "site": 39
  },
  "format": 1,
  "name_pairs": [
@@ -138,6 +138,38 @@
     "prelude `acquire`",
     26,
     15
+   ]
+  },
+  {
+   "fenrir": [
+    "prelude `os_error`",
+    27,
+    16
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/fs/os_error.lu",
+   "kind": "site",
+   "member": false,
+   "model": [
+    "prelude `fs_open`",
+    26,
+    14
+   ]
+  },
+  {
+   "fenrir": [
+    "prelude `fs_write_chunk`",
+    31,
+    5
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/fs/std_write_bytes.lu",
+   "kind": "site",
+   "member": false,
+   "model": [
+    "prelude `fs_close`",
+    21,
+    5
    ]
   },
   {
@@ -622,6 +654,22 @@
   },
   {
    "fenrir": [
+    "prelude `env_unset`",
+    22,
+    5
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/os/env_unset.lu",
+   "kind": "site",
+   "member": false,
+   "model": [
+    "prelude `env_set`",
+    19,
+    5
+   ]
+  },
+  {
+   "fenrir": [
     "`scope`",
     23,
     5
@@ -634,6 +682,22 @@
     "prelude `os_signal_listen`",
     21,
     5
+   ]
+  },
+  {
+   "fenrir": [
+    "prelude `os_wait`",
+    27,
+    17
+   ],
+   "fenrir_site_is_a_blocker": true,
+   "file": "corpus/os/spawn_fds_rows.lu",
+   "kind": "site",
+   "member": false,
+   "model": [
+    "prelude `os_spawn_fds`",
+    18,
+    13
    ]
   },
   {

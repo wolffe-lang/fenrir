@@ -486,10 +486,10 @@
   "oracle-refused-fenrir-accepts": 112,
   "oracle-refused-same-code": 145,
   "out-of-core": 591,
-  "out-of-core-classified-by-node": 519,
-  "out-of-core-f0001": 546,
+  "out-of-core-classified-by-node": 517,
+  "out-of-core-f0001": 544,
   "out-of-core-refused-like-oracle": 15,
-  "out-of-core-same-construct-and-site": 470,
+  "out-of-core-same-construct-and-site": 464,
   "syntax-refused": 40
  },
  "format": 1,
@@ -9226,9 +9226,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    26,
-    14,
-    "prelude `fs_open`"
+    27,
+    16,
+    "prelude `os_error`"
    ],
    "construct": "prelude `fs_open`",
    "file": "corpus/fs/os_error.lu",
@@ -9632,9 +9632,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    21,
+    31,
     5,
-    "prelude `fs_close`"
+    "prelude `fs_write_chunk`"
    ],
    "construct": "prelude `fs_close`",
    "file": "corpus/fs/std_write_bytes.lu",
@@ -14555,19 +14555,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    54,
-    5,
-    "prelude `fs_write_bytes`"
-   ],
+   "code": null,
    "construct": "prelude `fs_write_bytes`",
    "file": "corpus/memory/byte_producers_ledger.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "8ee5797ebe763d27c95c94694b4e101168d76a44bd43d26c0b0ee2dc92427ddf",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -30106,19 +30102,15 @@
     ]
    ],
    "cls": "out-of-core",
-   "code": [
-    "F0001",
-    15,
-    5,
-    "prelude `env_set`"
-   ],
+   "code": null,
    "construct": "prelude `env_set`",
    "file": "corpus/os/env_roundtrip.lu",
+   "held": true,
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "6ac2899a54393028e969b0c096483024f9233470ab66a44684f5474d63fb380f",
-   "typed": 4
+   "typed": 0
   },
   {
    "ast": 0,
@@ -30151,9 +30143,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    19,
+    22,
     5,
-    "prelude `env_set`"
+    "prelude `env_unset`"
    ],
    "construct": "prelude `env_set`",
    "file": "corpus/os/env_unset.lu",
@@ -31340,9 +31332,9 @@
    "cls": "out-of-core",
    "code": [
     "F0001",
-    18,
-    13,
-    "prelude `os_spawn_fds`"
+    27,
+    17,
+    "prelude `os_wait`"
    ],
    "construct": "prelude `os_spawn_fds`",
    "file": "corpus/os/spawn_fds_rows.lu",
