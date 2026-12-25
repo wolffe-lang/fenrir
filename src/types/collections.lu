@@ -349,6 +349,7 @@ fn name_tags(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int, m
     if k == "candidate" {
         // The name an arm's pattern gives, raised in the arm (fenrir#72). No pattern is typed yet, so the row takes it as
         // the tag it can only be where some row or raise spells one; `bind_candidate` refuses the arm if it binds.
+        if beneath(r, d) >= 0 { (mut g.tags).push(none_tag(mut c)) }
         if beneath(r, d) >= 0 || !marks[r.node_name[n]] || !capitalized(spell_of(s, n)) { return }
         var up = d
         while up >= 0 { c.settle[up] = 3; up = r.previous[up] }
