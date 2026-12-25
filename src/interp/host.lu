@@ -109,7 +109,7 @@ fn host_path(m: fir.Module, s: State, builtin: int, a: int, b: int) -> int {
     let path = string_value(m, s, a)
     if builtin == 12 {
         fs_create_dir(path) else |e| {
-            return match e { denied => 1, exists => 2, io => 3, not_found => 4 }
+            return match e { denied => 1, exists => 3, io => 2, not_found => 4 }
         }
     } else if builtin == 13 {
         fs_remove(path) else |e| {
