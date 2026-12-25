@@ -1,5 +1,11 @@
 ## Unreleased
 
+- A `!T` function's row holds the tags of every value it returns, not only of the
+  plain calls it takes under `?`: a returned call, variable, parameter or map
+  read, in any branch or arm, and a call of an imported function with or without
+  `?`. These were E0602. Where fenrir cannot read a value's tags before typing,
+  a struct field's for one, the refusal is F0001 now.
+
 - A tag the expected row lacks is refused where it comes from: E0602, or E0606
   for another payload, at the call inside the `if` branch, `match` arm, block or
   group, not at the whole expression. A fallible value bound, passed or stored
