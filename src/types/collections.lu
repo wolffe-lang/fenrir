@@ -678,7 +678,7 @@ fn settle_raise(s: front.Syntax, mut r: resolve.Resolved, c: Checker, n: int, ex
     let head = if call then first_of(s, n) else n
     if kind_of(s, head) != "Name" { return }
     var d = r.node_decl[head]
-    if d < 0 || c.settle[d] != 2 { return }
+    if d < 0 || c.settle[d] != 4 { return }
     while c.redirect[d] >= 0 { d = c.redirect[d] }
     if c.redirect[d] == -1 {
         let k = r.decls[d].kind
