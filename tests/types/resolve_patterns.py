@@ -17,7 +17,7 @@ def main():
         work = Path(work)
         source = work / 'source'
         source.mkdir()
-        for module in ('front', 'resolve'):
+        for module in ('front', 'host', 'resolve'):
             shutil.copytree(ROOT / 'src' / module, source / module)
         shutil.copyfile(ROOT / 'tests/types/resolve_patterns.lu', source / 'main.lu')
         binary = work / 'consumer'

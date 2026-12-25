@@ -17,7 +17,7 @@ def main():
         work = Path(work)
         source = work / 'source'
         source.mkdir()
-        for module in ('fir', 'sem', 'interp'):
+        for module in ('fir', 'host', 'sem', 'interp'):
             if (ROOT / 'src' / module).is_dir():
                 shutil.copytree(ROOT / 'src' / module, source / module)
         shutil.copyfile(ROOT / 'tests/backend/interpreter_api.lu', source / 'main.lu')

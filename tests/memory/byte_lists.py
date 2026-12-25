@@ -450,7 +450,7 @@ def check(compiler, engine, out, smoke=False, fir_only=False):
 def api_cases(out):
     package = out / 'package'
     package.mkdir(parents=True, exist_ok=True)
-    for name in ('fir', 'sem', 'interp', 'x86'):
+    for name in ('fir', 'host', 'sem', 'interp', 'x86'):
         shutil.copytree(ROOT / 'src' / name, package / name, dirs_exist_ok=True)
     source = package / 'main.lu'
     shutil.copyfile(ROOT / 'tests/backend/byte_api.lu', source)

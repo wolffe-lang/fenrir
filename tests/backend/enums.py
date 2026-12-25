@@ -134,7 +134,7 @@ def run(argv, memory=512 << 20, cpu=30, timeout=60, **kw):
 def build(work, name):
     source = work / name
     source.mkdir(parents=True, exist_ok=True)
-    for module in ('fir', 'sem', 'interp', 'x86'):
+    for module in ('fir', 'host', 'sem', 'interp', 'x86'):
         shutil.copytree(ROOT/'src'/module, source/module, dirs_exist_ok=True)
     shutil.copyfile(ROOT/'tests/backend'/f'{name}.lu', source/'main.lu')
     binary = source/'consumer'

@@ -12,7 +12,8 @@ from check import invoke
 os.environ['WOLF_STD'] = str(ROOT / '.wolf-bin/std')
 with tempfile.TemporaryDirectory(prefix='front-api-', dir=ROOT / 'target') as work:
     work = Path(work)
-    shutil.copytree(ROOT / 'src/front', work / 'front')
+    for module in ('front', 'host'):
+        shutil.copytree(ROOT / 'src' / module, work / module)
     shutil.copyfile(ROOT / 'tests/front/api.lu', work / 'main.lu')
     built = invoke([str(ROOT / '.wolf-bin/wolf'), 'build', '--deny-warnings', str(work / 'main.lu'), '-o', str(work / 'consumer')], timeout=120)
     if built.returncode:
