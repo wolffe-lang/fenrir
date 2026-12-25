@@ -12,16 +12,16 @@ standard error, empty but for a trap; every answer is what wolf 0.2.42 (`wolf ru
   answer on this engine names fenrir's own argv index: the row checks that whole trap, with the index fenrir's own
   argv gives it, no program output and no outcome report.
 - `--engine native` (Linux x86-64): `fenrir build` through clef and ligature, then the program itself, which must
-  give the reference's answer exactly, the argument index included. Every native row is red until fenrir calls the
-  runtime's entries for the two builtins: today the build refuses F0001 at the first host call.
-- `--engine native` also runs `still-refused`: a program calling `fs_read_bytes` and `fs_read_dir` stays refused by
-  name (F0001), so the slice claims exactly two builtins; and `entries`: `--emit=asm` of the text and argument rows
-  calls only host-read entries listed in tests/host_read_entries.json, each with the published anchor that gives its
-  prototype. That table is empty until wolf-lang#1273 publishes one, so `entries` is red today twice over.
+  give the reference's answer exactly, the argument index included. It adds `text-denied`, a file Linux lets nobody
+  read, root included: each of the four tags is then answered once, so a wrong number for any of them is red.
+- `--engine asm` (any host), and `--engine native` too, run `still-refused`: a program calling `fs_read_bytes` or
+  `fs_read_dir` stays refused by name (F0001), so the slice claims exactly two builtins; and `entries`: `--emit=asm`
+  of the text and argument rows calls only host-read entries listed in tests/host_read_entries.json, each with the
+  published anchor that gives its prototype.
 
-  host_read_native.py --compiler FENRIR --out DIR [--engine fir|native] [--reference] [--only ROW]
+  host_read_native.py --compiler FENRIR --out DIR [--engine fir|asm|native] [--reference] [--only ROW]
 
-Cost: eleven small programs, each compiled once and run (or built and run) once; seconds.
+Cost: twelve small programs, each compiled once and run (or built and run) once; seconds.
 """
 import argparse
 import json
@@ -53,8 +53,12 @@ PROPAGATED = ('fn load(path: str) -> !str {\n    let t = fs_read_text(path)?\n  
 # `start` is printed before the call, so a trap's row also shows that earlier output is flushed.
 ARGS = ('fn main() {\n    print("start")\n    let a = env_args()\n    print("{a.len}")\n'
         '    for x in a { print("[{x}]") }\n}\n')
-REFUSED = ('fn main() {\n    let b = fs_read_bytes("data.txt") else |_| { return }\n    print("{b.len}")\n'
-           '    let n = fs_read_dir("tree") else |_| { return }\n    print("{n.len}")\n}\n')
+REFUSED = {
+    'fs_read_bytes': 'fn main() {\n    let b = fs_read_bytes("data.txt") else |_| { return }\n    print("{b.len}")\n'
+                     '    let n = fs_read_dir("tree") else |_| { return }\n    print("{n.len}")\n}\n',
+    'fs_read_dir': 'fn main() {\n    print("{env_args().len}")\n    let n = fs_read_dir("tree") else |_| { return }\n'
+                   '    print("{n.len}")\n}\n',
+}
 UTF8_TRAP = 'argument {n} is not UTF-8; read it with env_args_bytes()'
 
 # (row, builtin, source, arguments as bytes, status, standard output, the argv index a trap names or None)
@@ -70,6 +74,11 @@ ROWS = [
     ('args-empty', 'env_args', ARGS, [b'', 'é'.encode()], 0, 'start\n2\n[]\n[é]\n', None),
     ('args-utf8', 'env_args', ARGS, [b'\xff'], 134, 'start\n', 1),
     ('args-utf8-second', 'env_args', ARGS, [b'ok', b'a\xffb'], 134, 'start\n', 2),
+]
+# A write-only kernel setting: Linux refuses its read (EACCES) by its mode bits alone, whoever asks, where a mode 000
+# file is readable to root. Only a Linux host has it, so the row belongs to the native engine.
+NATIVE_ROWS = [
+    ('text-denied', 'fs_read_text', text_program('/proc/sys/vm/drop_caches'), [], 0, 'error denied\n', None),
 ]
 
 
@@ -181,14 +190,22 @@ def native(fenrir, out, rows):
         r = run([b'./program', *args], work)
         ok = answer_ok(r.returncode, r.stdout, r.stderr, row, index)
         failures += verdict(f'native-{name}', ok, f'exit {r.returncode} {r.stdout[:120]!r} {trap_line(r.stderr)[:160]!r}')
-    work = fixture(out / 'native' / 'still-refused', REFUSED)
-    b = run([str(fenrir), 'build', 'main.lu', '-o', 'program'], work)
-    said = b.stderr.decode(errors='replace')
-    want = 'error[F0001]: not yet in fenrir: host builtin `fs_read_bytes` on the native backend (wolf-lang#1273)'
-    ok = b.returncode == 4 and want in said and said.count('error[') == 1 and not (work / 'program').exists()
-    failures += verdict('native-still-refused', ok, f'exit {b.returncode} {said.strip()[:240]!r}')
-    failures += entries(fenrir, out, rows)
     return failures
+
+
+def still_refused(fenrir, out):
+    """Every other host read stays refused by name, also in a program that calls a published one first."""
+    problems = []
+    for name, text in REFUSED.items():
+        work = fixture(out / 'still-refused' / name, text)
+        want = f'error[F0001]: not yet in fenrir: host builtin `{name}` on the native backend (wolf-lang#1273)'
+        for argv in (['build', 'main.lu', '-o', 'program'], ['--emit=asm', 'main.lu']):
+            b = run([str(fenrir), *argv], work)
+            said = b.stderr.decode(errors='replace')
+            if b.returncode != 4 or want not in said or said.count('error[') != 1 or b.stdout \
+                    or (work / 'program').exists():
+                problems.append(f'{name} {argv[0]} exit {b.returncode} {said.strip()[:200]!r}')
+    return verdict('still-refused', not problems, '; '.join(problems)[:600])
 
 
 def entries(fenrir, out, rows):
@@ -216,14 +233,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--compiler', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--engine', choices=('fir', 'native'), default='fir')
+    ap.add_argument('--engine', choices=('fir', 'asm', 'native'), default='fir')
     ap.add_argument('--reference', action='store_true')
     ap.add_argument('--only')
     a = ap.parse_args()
     fenrir, out = a.compiler.resolve(), a.out.resolve()
-    rows = [r for r in ROWS if a.only in (None, r[0])]
+    rows = [r for r in ROWS + (NATIVE_ROWS if a.engine == 'native' else []) if a.only in (None, r[0])]
     failures = reference(out, rows) if a.reference else 0
-    failures += native(fenrir, out, rows) if a.engine == 'native' else fir(fenrir, out, rows)
+    if a.engine == 'fir':
+        failures += fir(fenrir, out, rows)
+    if a.engine == 'native':
+        failures += native(fenrir, out, rows)
+    if a.engine != 'fir':
+        failures += still_refused(fenrir, out) + entries(fenrir, out, rows)
     print(f'host-read-native: {len(rows)} rows on {a.engine}, {failures} failed', flush=True)
     return 1 if failures else 0
 
