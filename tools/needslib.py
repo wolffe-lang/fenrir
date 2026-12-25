@@ -38,7 +38,11 @@ FAMILIES = ('list', 'map', 'err', 'str', 'range', 'tuple', 'mode', 'cast', 'unkn
 # The control tranche's prelude functions: in the live core as calls only.
 CONTROL_RESULTS = {'print_raw': ('unit',), 'eprint': ('unit',), 'eprint_raw': ('unit',),
                    'bytes_find': ('err', ('int',)), 'bytes_count': ('int',), 'min': ('int',)}
-CONTROL_PRELUDE = {'other:prelude `%s`' % name for name in CONTROL_RESULTS}
+# The host builtins native code calls through their published runtime entries (wolf-lang#1273): in the live core as
+# calls only. The others fenrir types stay out until their entries are published.
+HOST_RESULTS = {'env_args': ('List', ('str',)), 'fs_read_text': ('err', ('str',))}
+CALL_RESULTS = {**CONTROL_RESULTS, **HOST_RESULTS}
+CALL_PRELUDE = {'other:prelude `%s`' % name for name in CALL_RESULTS}
 
 
 def family(label):
@@ -1556,7 +1560,7 @@ class LiveNeeds(CurrentNeeds):
             return
         if label == 'other:`loop` loop' or (label == 'other:type `never`' and node in self.never_returns):
             return
-        if label in CONTROL_PRELUDE and node in self.call_heads:
+        if label in CALL_PRELUDE and node in self.call_heads:
             return
         if label in ('pattern:tuple', 'render:enum'):
             return
@@ -1601,13 +1605,13 @@ class LiveNeeds(CurrentNeeds):
         if t.kind(head) == 'Name':
             self.call_heads.add(head)
             name = t.spell(head)
-            if self.lookup(name) is None and name not in self.fns and name in CONTROL_RESULTS:
+            if self.lookup(name) is None and name not in self.fns and name in CALL_RESULTS:
                 result = super().call(node)
                 if name == 'min':
                     operands = [self.value_types.get(t.children(a)[-1], ('?',)) for a in t.children(t.children(node)[1])]
                     typed = [ty for ty in operands if ty and ty[0] in self.INTEGER_TYPES]
                     return typed[0] if typed else ('int',)
-                return CONTROL_RESULTS[name]
+                return CALL_RESULTS[name]
         result = super().call(node)
         receiver = self.t.children(node)[0]
         if self.t.kind(receiver) == 'Member':
