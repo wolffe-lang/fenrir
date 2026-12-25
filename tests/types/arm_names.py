@@ -142,6 +142,10 @@ REFUSED = [
     ('binder-spelled-as-a-raised-tag',
      CAPS + 'fn second(n: int) -> !int {\n    if n > 5 { return Io }\n    match n { Io => { return Io } }\n}\n' + SHOW,
      'F0001', '8:15'),
+    ('outer-binder-spelled-as-a-raised-tag',
+     CAPS + 'fn second(n: int) -> !int {\n    match n { Io => {\n        let v = first(n) else |e| match e {\n'
+     '            Eof => { return 0 },\n            Io => { return Io },\n        }\n        return v\n    } }\n}\n' + SHOW,
+     'F0001', '7:15'),
 ]
 
 
