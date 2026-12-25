@@ -5,11 +5,11 @@ use host
 // A tool's standard output goes to a staging file ([os.proc.fds]) and reaches
 // fenrir's standard error only when the tool fails, so a successful build
 // prints nothing and `fenrir run`'s streams carry only the program's bytes.
-fn invoke(directory: str, argv: List[str]) -> bool {
+fn invoke(directory: str, tool: str, args: List[str]) -> bool {
     let log = "{directory}/tool.out"
     let fd = fs_create(log) else |_| { eprint("fenrir: FIR_LINK cannot create the staged tool output"); return false }
     defer fs_close(fd) else |_| {}
-    let child = os_spawn_fds(argv[0], argv[1..], [1, fd]) else |_| { eprint("fenrir: FIR_LINK cannot start selected tool"); return false }
+    let child = os_spawn_fds(tool, args, [1, fd]) else |_| { eprint("fenrir: FIR_LINK cannot start selected tool"); return false }
     let status = os_wait_status(child) else |_| { eprint("fenrir: FIR_LINK cannot reap selected tool"); return false }
     if status != 0 {
         let said = fs_read_text(log) else |_| { "" }
@@ -103,7 +103,7 @@ fn finish(root: str, directory: str, output: str, count: int) -> int {
     var k: int = 0
     while k < count {
         let object = unit_path(directory, k, count, "o")
-        if !invoke(directory, ["{root}/bin/clef", "--64", "-o", object, unit_path(directory, k, count, "s")]) { return 2 }
+        if !invoke(directory, "{root}/bin/clef", ["--64", "-o", object, unit_path(directory, k, count, "s")]) { return 2 }
         if !nonempty(object) { eprint("fenrir: FIR_LINK assembler produced no object"); return 2 }
         (mut objects).push(object)
         k += 1
@@ -111,14 +111,14 @@ fn finish(root: str, directory: str, output: str, count: int) -> int {
     env_set("LIGATURE_SYSROOT", "{root}/bundle/sysroot") else |_| { eprint("fenrir: FIR_LINK invalid sysroot path"); return 2 }
     // The provenance stays inside the executable, so the output is one file and the
     // staging directory holds only the files cleanup names.
-    var argv = ["{root}/bin/ligature", "--provenance=embed", "-o", candidate]
+    var argv = ["--provenance=embed", "-o", candidate]
     for o in objects { (mut argv).push(o) }
     for a in ["{root}/musl/libwolf_rt.a", "-lpthread", "-ldl", "-lm", "-Wl,--gc-sections"] { (mut argv).push(a) }
-    if !invoke(directory, argv) { return 2 }
+    if !invoke(directory, "{root}/bin/ligature", argv) { return 2 }
     if !elf_header(candidate) { eprint("fenrir: FIR_LINK linker produced no static x86-64 ELF"); return 2 }
     // Ligature verifies segment coverage, entry placement and provenance, beyond
     // the independently checked ELF class/machine/type header above.
-    if !invoke(directory, ["{root}/bin/ligature", "verify", candidate]) { return 2 }
+    if !invoke(directory, "{root}/bin/ligature", ["verify", candidate]) { return 2 }
     fs_rename(candidate, output) else |_| { eprint("fenrir: FIR_LINK cannot publish linked output"); return 2 }
     0
 }

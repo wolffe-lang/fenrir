@@ -14,7 +14,7 @@ pub fn read_bytes(path: str) -> List[byte] ! Unreadable {
     while true {
         let chunk = fs_read_chunk(fd, 65536) else |e| match e {
             eof => { return out },
-            io => { return io },
+            _ => { return io },
         }
         for b in chunk { (mut out).push(b) }
     }
