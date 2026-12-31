@@ -627,6 +627,8 @@ fn check_for(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -
         let hi = last_of(s, header)
         let a = expr(s, mut r, mut c, lo)
         let b = expr(s, mut r, mut c, hi)
+        if literal_only(s, lo) { mark_bound_literals(s, mut c, lo) }
+        if literal_only(s, hi) { mark_bound_literals(s, mut c, hi) }
         item = unify(mut c, r.decls, b, a, hi, "the range's start makes its end")
         let its = solved(mut c, item)
         if c.code == "" && !integer(c, its) {
