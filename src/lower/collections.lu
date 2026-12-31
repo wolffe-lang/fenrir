@@ -609,9 +609,11 @@ fn bind_name(mut l: Lowering, d: int, f: int, v: int, at: int) {
 // ---- for ------------------------------------------------------------------------
 
 /// `for pat in a..b` and `a..=b`: both endpoints once, left to right, then
-/// ascending by checked steps of one ([mem.iter.range]); `..=` ends past its
-/// bound, checked where the loop starts. `for pat in xs`: each element by
-/// index while the index is below the list's length.
+/// ascending by steps of one ([mem.iter.range]). `..=` never adds one to its
+/// end, which may be its type's last value ([type.range.value]): the loop is
+/// entered unless the end is below the start, and a pass that has reached the
+/// end leaves. `for pat in xs`: each element by index while the index is below
+/// the list's length.
 fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
     let at = site(s, t, mut l, n)
     let pat = next_of(s, first_of(s, n))
@@ -625,8 +627,10 @@ fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
     var end: int = -1
     var element: int = -1
     var kind: int = 1
+    var inclusive = false
     let view = byte_view(s, t, header_expr)
     if kind_of(s, header_expr) == "Range" {
+        inclusive = spell_of(s, next_of(s, first_of(s, header_expr))) == "..="
         item_ty = t.node_type[header_expr]
         kind = place(t, mut l, item_ty)
         let lo = first_of(s, header_expr)
@@ -635,12 +639,8 @@ fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
         if l.current < 0 { return }
         let sh = splits(s, t, mut l, hi)
         let ha = hold(mut l, a, kind, sh, at)
-        var b = value(s, t, mut l, hi)
+        let b = value(s, t, mut l, hi)
         if l.current < 0 { return }
-        if spell_of(s, next_of(s, lo)) == "..=" {
-            let one = constant(mut l, kind, 1, at)
-            b = put(mut l, "add", kind, at, List[int](), [b, one])
-        }
         let first = back(mut l, ha)
         index = new_slot(mut l, kind)
         store(mut l, index, List[int](), first, at)
@@ -674,8 +674,13 @@ fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
     } else {
         limit = load(mut l, end, List[int](), kind, at)
     }
-    let more = put(mut l, "lt", 2, at, List[int](), [i, limit])
-    let _ = put(mut l, "branch", 0, at, [inside, exit, 0], [more])
+    if inclusive {
+        let past = put(mut l, "lt", 2, at, List[int](), [limit, i])
+        let _ = put(mut l, "branch", 0, at, [exit, inside, 0], [past])
+    } else {
+        let more = put(mut l, "lt", 2, at, List[int](), [i, limit])
+        let _ = put(mut l, "branch", 0, at, [inside, exit, 0], [more])
+    }
     start(mut l, inside)
     var x: int = -1
     if source >= 0 {
@@ -695,11 +700,17 @@ fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
     (mut l.loops).pop() else Loop { header: -1, exit: -1 }
     if l.current >= 0 { jump(mut l, step, List[int](), at) }
     start(mut l, step)
+    if inclusive {
+        let last = load(mut l, end, List[int](), kind, at)
+        let count = load(mut l, index, List[int](), kind, at)
+        let below = put(mut l, "lt", 2, at, List[int](), [count, last])
+        require(mut l, below, exit, at)
+    }
     let j = load(mut l, index, List[int](), kind, at)
     let one = constant(mut l, kind, 1, at)
     let next = put(mut l, "add", kind, at, List[int](), [j, one])
     store(mut l, index, List[int](), next, at)
-    jump(mut l, header, List[int](), at)
+    jump(mut l, if inclusive then inside else header, List[int](), at)
     start(mut l, exit)
 }
 
