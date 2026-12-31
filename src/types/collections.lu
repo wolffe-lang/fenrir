@@ -615,7 +615,8 @@ fn check_tuple(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int)
 }
 
 /// `for pat in a..b` and `for pat in xs`: the body runs per item; a range's
-/// endpoints are one integer type, evaluated once ([mem.iter.range]).
+/// endpoints are one integer type, evaluated once ([mem.iter.range]). A header binds nothing, so its literals take
+/// the type the body gives the item, and `i32` only when nothing does ([type.numlit.default]).
 fn check_for(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -> int {
     let pat = next_of(s, first_of(s, n))
     let header = next_of(s, pat)
@@ -626,8 +627,6 @@ fn check_for(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, n: int) -
         let hi = last_of(s, header)
         let a = expr(s, mut r, mut c, lo)
         let b = expr(s, mut r, mut c, hi)
-        if literal_only(s, lo) { mark_bound_literals(s, mut c, lo) }
-        if literal_only(s, hi) { mark_bound_literals(s, mut c, hi) }
         item = unify(mut c, r.decls, b, a, hi, "the range's start makes its end")
         let its = solved(mut c, item)
         if c.code == "" && !integer(c, its) {
