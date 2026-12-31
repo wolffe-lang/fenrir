@@ -703,7 +703,11 @@ fn for_loop(s: front.Syntax, t: types.Typed, mut l: Lowering, n: int) {
     if inclusive {
         let last = load(mut l, end, List[int](), kind, at)
         let count = load(mut l, index, List[int](), kind, at)
-        let below = put(mut l, "lt", 2, at, List[int](), [count, last])
+        let unit = constant(mut l, kind, 1, at)
+        let after = put(mut l, "add", kind, at, List[int](), [count, unit])
+        let below0 = put(mut l, "lt", 2, at, List[int](), [last, after])
+        let no = constant(mut l, 2, 0, at)
+        let below = put(mut l, "eq", 2, at, List[int](), [below0, no])
         require(mut l, below, exit, at)
     }
     let j = load(mut l, index, List[int](), kind, at)
