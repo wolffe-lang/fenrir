@@ -98,6 +98,8 @@ REFUSED = [
                                 '    break', '}']), 'E0415', '2:14'),
     ('places-end-inside', body(['var xs = [[1], [2], [3]]', 'for i in 1..=2 { add(mut xs[i], xs[2]) }',
                                 'print("{xs[1].len}")'], LEND), 'E1002', '4:37'),
+    ('places-last-inside', body(['var xs = [[1], [2], [3]]', f'for i in 1..={MAX} {{ add(mut xs[i], xs[2]) }}',
+                                 'print("{xs[1].len}")'], LEND), 'E1002', '4:55'),
 ]
 
 # (name, inclusive header, exclusive header) over a count `k` known only when it runs.
