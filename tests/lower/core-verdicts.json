@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 521
+    "same": 522
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 515,
-    "same": 515
+    "run_rows": 516,
+    "same": 516
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -478,6 +478,11 @@
     {
       "expected": "pass",
       "file": "corpus/grammar/newline_trailing.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"first 0\\ntail 3\\n\")",
+      "file": "corpus/grammar/range_header_inclusive_max.lu",
       "verdict": "same"
     },
     {
