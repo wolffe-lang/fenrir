@@ -259,7 +259,7 @@ fn range_pattern(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, p: in
     while e >= 0 && c.code == "" {
         if kind_of(s, e) != "RangeOperator" {
             let word = if kind_of(s, e) == "Literal" then token_of(s, e) else ""
-            if word != "int" && word != "char" {
+            if word != "int" && word != "char" && e != last_of(s, p) {
                 fail(mut c, "E0808", "a range pattern's endpoints are integer or `char` literals; `{source_of(s, e)}` has no order a range can test", e)
                 return
             }
