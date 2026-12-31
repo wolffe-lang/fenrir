@@ -39,11 +39,11 @@ bytes, case conversion, formatting and direct split/words/lines iteration;
 lists and byte views take open and from-end slices. Composite rendering and binding alternatives
 have dedicated execution checks. Map-containing interpolation is a named
 refusal, matching the native reference rather than inventing Map output.
-The [live census](tests/types/census.json) identifies 521 core rows, 515 of them run rows; all
-521 measure `same` natively and through the bounded interpreter, with zero
+The [live census](tests/types/census.json) identifies 522 core rows, 516 of them run rows; all
+522 measure `same` natively and through the bounded interpreter, with zero
 differences, crashes or refusals ([verdicts](tests/lower/core-verdicts.json)).
-That is **59.68% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
-46 of those rows are `corpus/grammar/` entries fenrir once read as one module, because a
+That is **59.79% of the released corpus's 863 run rows** (wolf 0.2.42), not whole-corpus parity.
+47 of those rows are `corpus/grammar/` entries fenrir once read as one module, because a
 byte order mark and a `#!` line hid two siblings' headers; they enter through a
 [frozen correction](tests/types/standalone-correction.json), named before the fix.
 Two more are modules of two files in one directory, which fenrir reads and parses as one unit
@@ -75,9 +75,9 @@ returns, writes and other escapes still keep that copy. The
 core rows this changes and holds every other row to its earlier output. One
 row is held as a [named difference](tests/types/core-differences.json): fenrir runs
 `faults/stack_overflow.lu` as the reference's native run does, but the row is declared `check: pass` and the
-comparison reads a record with no trap site. Two
-grammar rows are held as [named refusals](tests/types/core-refusals.json) until fenrir#40 and
-fenrir#41 land.
+comparison reads a record with no trap site. One
+grammar row is held as a [named refusal](tests/types/core-refusals.json) until fenrir#40
+lands.
 The [latest delta](tests/types/byte-layout-language-delta.json) restores the
 byte-ledger row after width-1 storage on both engines, with no other gain or
 regression. Its sole classification change is `named-difference` to `core`, not

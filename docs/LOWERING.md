@@ -227,8 +227,10 @@ placement planner retains its narrower predicate, so this repair does not
 widen or narrow its named refusals.
 
 **`for`.** `for p in a..b` evaluates both endpoints once, left to right,
-then counts up by checked steps of one; `a..=b` checks `b + 1` where the loop
-starts. `for p in xs` reads each element by index while the index is below
+then counts up by steps of one. `a..=b` never computes `b + 1`, which its type
+may not hold (`[type.range.value]`): the loop is entered unless `b < a`, and
+the end of each pass leaves the loop once the counter has reached `b`. Both
+forms run the same number of instructions for each pass. `for p in xs` reads each element by index while the index is below
 the list's length, read again on every pass. A tuple pattern binds each item
 through the tuple's fields.
 

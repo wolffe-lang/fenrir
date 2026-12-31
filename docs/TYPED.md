@@ -479,7 +479,10 @@ These are the facts the lowering may rely on after a successful check.
     time. A literal whose only
     context is an unannotated binding (directly, or through a term made only of
     literals) also fits `i32` (E0415), as `[type.numlit.value]` requires, even
-    when a later use gives the binding a wider type.
+    when a later use gives the binding a wider type. A `for` header binds
+    nothing: the literals of `a..b` take the type the body gives the item, so
+    `0..=9223372036854775807` is an `int` range where an `int` is wanted, and
+    `i32` only when nothing decides.
 11. **Interpolation.** A hole renders its value by type: an integer in decimal
     with `-` only on a negative value (unsigned values are never negative);
     `true`/`false`; a `str` as its bytes; `()` as `()`; a struct as

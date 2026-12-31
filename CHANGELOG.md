@@ -1,5 +1,12 @@
 ## Unreleased
 
+- `for x in a..=b` runs the last value of its type and stops there: `0..=hi`
+  with `hi: u8 = 255` runs 256 times. It trapped `overflow` before the first
+  pass. The literals of a `for` header take the type the loop's body decides,
+  so `0..=9223372036854775807` is an `int` range where an `int` is wanted; it
+  was E0415 (fenrir#41). fenrir no longer traps itself on such a literal end
+  when the body lends two elements of one list. The core is now 522 rows.
+
 - A `!T` function's row holds the tags of every value it returns, not only of the
   plain calls it takes under `?`: a returned call, variable, parameter or map
   read, in any branch or arm, and a call of an imported function with or without
