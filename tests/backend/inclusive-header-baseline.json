@@ -1,0 +1,21 @@
+{
+ "baseline_compiler_head": "fc52f9f9477ba78a31120771035a227f2ad0c420",
+ "baseline_compiler_sha256": "2d119a10338181ff49d35a2cf0de39c41f0dd80728497f266ae57e94b0d6537d",
+ "format": 1,
+ "rows": [
+  {
+   "asm_sha256": "054a8a9fa521f41e806bff0cd3263646be44614975e42a443069615047667fea",
+   "file": "corpus/grammar/intdot_range.lu",
+   "fir_sha256": "f329fed8ee939819e06ccf32680653339fa633533d6062d4fb8946df1a494574",
+   "source_sha256": "87176aab8c44a5120f5e9ae6469cf4ce7557508728a8ca24733f4dcf128d207f"
+  },
+  {
+   "asm_sha256": "5dc74eaa2d878b688d020e56529fc5ae9745585ffd7cac1715b848580672f3b9",
+   "file": "corpus/memory/elem_dyn_proofs_legs.lu",
+   "fir_sha256": "f5529258627974fd52eec19f228fabcb725547f62e46c523c131c16f9264dfad",
+   "source_sha256": "ff95da05bf30af523c48b1613553380f1c262a36d3f40bf845cbe6d9af8888b7"
+  }
+ ],
+ "scope": "the two core rows with an inclusive `for` header, before such a loop stops at its end without adding one: assembly and FIR text of the compiler before the change. own-value-let-alias-baseline.json holds the same digests for both, and holds every other row.",
+ "source_argument_prefix": ".wolf-bin/reference/"
+}

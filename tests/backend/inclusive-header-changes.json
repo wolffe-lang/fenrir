@@ -1,0 +1,75 @@
+{
+ "baseline_compiler_head": "fc52f9f9477ba78a31120771035a227f2ad0c420",
+ "format": 1,
+ "rows": [
+  {
+   "change": {
+    "add": -1,
+    "branch": 1,
+    "const": -1,
+    "load": 2,
+    "lt": 1
+   },
+   "file": "corpus/grammar/intdot_range.lu",
+   "fir_sha256": "f329fed8ee939819e06ccf32680653339fa633533d6062d4fb8946df1a494574",
+   "loops": 1,
+   "opcodes": {
+    "add": 5,
+    "branch": 3,
+    "call": 1,
+    "case": 1,
+    "const": 11,
+    "enum": 1,
+    "eq": 1,
+    "field": 1,
+    "jump": 8,
+    "load": 14,
+    "lt": 2,
+    "return": 2,
+    "store": 12,
+    "struct": 1,
+    "trap": 1
+   },
+   "why": "1 inclusive `for` header: the end is kept as it is, and the step block compares with it before it adds one"
+  },
+  {
+   "change": {
+    "add": -1,
+    "branch": 1,
+    "const": -1,
+    "load": 2,
+    "lt": 1
+   },
+   "file": "corpus/memory/elem_dyn_proofs_legs.lu",
+   "fir_sha256": "f5529258627974fd52eec19f228fabcb725547f62e46c523c131c16f9264dfad",
+   "loops": 1,
+   "opcodes": {
+    "add": 16,
+    "branch": 3,
+    "call": 15,
+    "case": 1,
+    "const": 82,
+    "enum": 1,
+    "field": 16,
+    "format": 9,
+    "get": 39,
+    "jump": 8,
+    "len": 4,
+    "list": 14,
+    "load": 226,
+    "lt": 3,
+    "print": 1,
+    "push": 36,
+    "return": 6,
+    "set": 15,
+    "slice": 1,
+    "store": 123,
+    "string": 18,
+    "struct": 4,
+    "trap": 1
+   },
+   "why": "1 inclusive `for` header: the end is kept as it is, and the step block compares with it before it adds one"
+  }
+ ],
+ "scope": "the core rows with an inclusive `for` header. For each such loop the `const` and `add` that made an exclusive end are gone, and the step block loads the counter and the end, compares them and branches before it adds one: a `const` and an `add` fewer, two `load`, one `lt` and one `branch` more. No other row moves. Written before the source change and never edited after it."
+}
