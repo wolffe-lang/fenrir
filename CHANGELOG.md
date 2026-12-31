@@ -1,5 +1,10 @@
 ## Unreleased
 
+- A `match` arm can test a range of `char`s: `'a'..='z'` matches by scalar
+  value, inside any pattern an integer range can stand in. It was E0808
+  (fenrir#40). An end of another type is E0401 at that end, and an empty range
+  E0815. The core is now 523 rows, and no row is held as a named refusal.
+
 - `for x in a..=b` runs the last value of its type and stops there: `0..=hi`
   with `hi: u8 = 255` runs 256 times. It trapped `overflow` before the first
   pass. The literals of a `for` header take the type the loop's body decides,

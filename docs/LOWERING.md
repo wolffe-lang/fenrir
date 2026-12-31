@@ -108,7 +108,8 @@ unreachable.
 
 - A literal is `eq` against a constant of the scrutinee's type (a `str`
   literal compares by its decoded bytes).
-- A range is two comparisons on the scrutinee, signed or unsigned by its type
+- A range is two comparisons on the scrutinee, signed or unsigned by its type,
+  and by scalar value for a `char`
   (`[gram.pat.range]`).
 - A struct pattern tests its fields through field paths into the same slot.
 - A constructor pattern is a `case` on the tag. Only the matched edge receives

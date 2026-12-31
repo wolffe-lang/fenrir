@@ -566,7 +566,7 @@ left to right. Bare payload-carrying constructor values follow the pinned
 language's default-payload behavior, independently of a bare constructor
 *pattern*, which must have arity zero (E0808 otherwise).
 
-Accepted match patterns are wildcard, binder, literal, integer range,
+Accepted match patterns are wildcard, binder, literal, integer or `char` range,
 constructor, struct, tuple, `@` and or-patterns over the extended core's types.
 An or-pattern's alternatives bind the same names at the same types. A name
 missing from an alternative is E0828 at that alternative; a later binding at a
@@ -625,8 +625,9 @@ including a guard spelled `true`. Unguarded arms extend coverage in source
 order. E0801 rejects missing cases; E0802 is an unreachable-arm warning and
 never by itself changes successful status 0.
 
-Integer columns follow `[gram.pat.range]`, not finite-machine-domain inference:
-a wildcard or binder is required even for a bounded integer type. Empty ranges
+Integer and `char` columns follow `[gram.pat.range]`, not finite-machine-domain inference:
+a wildcard or binder is required even for a bounded integer type, or after a
+range over every `char`. A `char` is ordered by its scalar value. Empty ranges
 are E0815. Range usefulness warnings follow the spec's conservative
 single-earlier-arm subsumption rule: coverage only by a union of prior ranges
 is not reported as E0802. The generic kernel does not decide this policy.
