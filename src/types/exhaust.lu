@@ -249,6 +249,7 @@ fn predicate(s: front.Syntax, r: resolve.Resolved, mut c: Checker, mut st: cover
             if low < last { note_interval(mut st, mut sp, path, low, last)? }
             return 1
         }
+        if kind == "char" && low == 0 && top == 1114111 && inclusive { return 1 }
         return interval_test(mut st, mut sp, path, low, if inclusive then top else top - 1)?
     }
     if k == "ConstructorPattern" {
