@@ -161,6 +161,10 @@
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
     },
+    "tests/types/ranges.py": {
+      "how": "resolves its output root and writes each program inside it",
+      "evidence": "out = a.out.resolve()"
+    },
     "tests/types/modules.py": {
       "how": "resolves its output root and writes each program inside it",
       "evidence": "out = a.out.resolve()"
