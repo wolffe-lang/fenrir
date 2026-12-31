@@ -266,7 +266,7 @@ fn range_pattern(s: front.Syntax, mut r: resolve.Resolved, mut c: Checker, p: in
             var t = unit_type()
             if word == "char" { t = expr(s, mut r, mut c, e) }
             else { t = literal(mut c, e); c.in_pattern[e] = true }
-            let _ = unify(mut c, r.decls, t, expected, e, "the matched value is")
+            if word != "char" { let _ = unify(mut c, r.decls, t, expected, e, "the matched value is") }
         }
         e = next_of(s, e)
     }
