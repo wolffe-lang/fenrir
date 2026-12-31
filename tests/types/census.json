@@ -482,10 +482,10 @@
   ]
  ],
  "counts": {
-  "core": 522,
+  "core": 523,
   "files": 1409,
   "named-difference": 1,
-  "named-refusal": 1,
+  "named-refusal": 0,
   "oracle-refused": 257,
   "oracle-refused-fenrir-accepts": 112,
   "oracle-refused-same-code": 145,
@@ -11764,19 +11764,15 @@
    "ast": 0,
    "at": null,
    "blockers": [],
-   "cls": "named-refusal",
-   "code": [
-    "E0808",
-    12,
-    9
-   ],
+   "cls": "core",
+   "code": null,
    "construct": null,
    "file": "corpus/grammar/match_range_char.lu",
    "oracle": "accepted",
    "oracle_at": null,
    "oracle_code": null,
    "sha256": "adf38154b834c93d0daab0ab277666e449502d5afc78be678a1a03c1ebf8bf0e",
-   "typed": 2
+   "typed": 0
   },
   {
    "ast": 2,

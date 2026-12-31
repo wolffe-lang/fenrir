@@ -3,12 +3,12 @@
     "differs": 0,
     "fenrir-crashes": 0,
     "fenrir-refuses": 0,
-    "same": 522
+    "same": 523
   },
   "coverage": {
     "fraction": 1.0,
-    "run_rows": 516,
-    "same": 516
+    "run_rows": 517,
+    "same": 517
   },
   "identity": {
     "oracle_pins_sha256": "386587c05bf29beb39f755a5b40a8af9cf0e6a286e277600712eb59868695b44",
@@ -468,6 +468,11 @@
     {
       "expected": "run(exit=0, stdout=\"low\\nlow\\nteens\\nteens\\nround\\nbig even\\nbig odd\\n30\\n0\\n\")",
       "file": "corpus/grammar/match_range.lu",
+      "verdict": "same"
+    },
+    {
+      "expected": "run(exit=0, stdout=\"lower\\nupper\\ndigit\\nother\\n\")",
+      "file": "corpus/grammar/match_range_char.lu",
       "verdict": "same"
     },
     {

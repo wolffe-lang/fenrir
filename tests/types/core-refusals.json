@@ -1,13 +1,6 @@
 {
- "count": 1,
+ "count": 0,
  "format": 1,
- "refusals": [
-  {
-   "code": "E0808",
-   "file": "corpus/grammar/match_range_char.lu",
-   "issue": "fenrir#40",
-   "why": "a `char` range pattern ('a'..='z') at 12:9: fenrir refuses it, while [type.char.order] orders `char` by scalar value and both released tools run the row"
-  }
- ],
+ "refusals": [],
  "scope": "census rows fenrir refuses with the stated code while the reference accepts them, until the issue each entry names lands; each is outside the core and the corpus selection (tools/censuslib.py named_refusals). A refusal by any other code is not accepted. The count is held: adding an entry is a visible change that requires review."
 }
