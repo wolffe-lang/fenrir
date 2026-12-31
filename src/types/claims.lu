@@ -109,7 +109,7 @@ fn outside_range(s: front.Syntax, r: resolve.Resolved, d: int, v: int) -> bool {
                 let lo = literal_int(s, lo_node)
                 let hi = literal_int(s, last_of(s, range))
                 if lo < 0 || hi < 0 || kind_of(s, lo_node) == "Operator" || writes(s, r, body, d) { return false }
-                return v < lo || v > hi || (v == hi && spell_of(s, op) != "..=")
+                return v < lo || v >= (if spell_of(s, op) == "..=" then hi + 1 else hi)
             }
         }
         n += 1
